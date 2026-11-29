@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import useBoite from '@/hooks/useBoite.js';
 import { avisRecu, salonRecu } from '@/services/serveur/salon.js';
+import { estVictoireForfait } from '@/utils/salon/victoireForfait.js';
 
 const DUREE = 7000; // ms
 const PERSISTANTS = ['ferme'];
@@ -22,7 +23,8 @@ function useAvis() {
 
   const dejaMasque = avis === masque;
   const dansUnNouveauSalon = important && salon !== null;
-  const visible = avis && !dejaMasque && !dansUnNouveauSalon ? avis : null;
+  const aSaPage = estVictoireForfait(avis); // ForfaitPage l'affiche déjà
+  const visible = avis && !dejaMasque && !dansUnNouveauSalon && !aSaPage ? avis : null;
 
   return { avis: visible, important, fermer: () => setMasque(avis) };
 }

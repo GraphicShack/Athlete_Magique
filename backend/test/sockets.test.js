@@ -135,6 +135,7 @@ test("l'hôte quitte : les autres reçoivent l'avis, pis « aucun salon »", asy
   await zoe.demander('salon:rejoindre', { code, pseudo: 'Zoé' });
 
   await alec.demander('salon:quitter');
+  assert.equal((await alec.attendre('salon:avis')).type, 'quitte'); // l'hôte n'est pas un gagnant
   const avis = await zoe.attendre('salon:avis');
   assert.equal(avis.raison, 'hote-parti');
   assert.equal(await zoe.attendre('salon:etat', (etat) => etat === null), null);

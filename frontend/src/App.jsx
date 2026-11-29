@@ -7,6 +7,7 @@ import AccesRegles from './components/regles/AccesRegles.jsx';
 import MusiqueFond from './components/son/MusiqueFond.jsx';
 import FondAnime from './components/commun/ui/FondAnime.jsx';
 import BandeauAvis from './components/commun/ui/BandeauAvis.jsx';
+import useVictoireForfait from './hooks/salon/useVictoireForfait.js';
 import useRideauAuHasard from './hooks/useRideauAuHasard.js';
 import useAnimationsReduites from './hooks/useAnimationsReduites.js';
 import { Cadre, CoinFlottant } from './App.styles.js';
@@ -24,6 +25,8 @@ function App() {
   const [numerosVisibles, setNumerosVisibles] = useState(true);
   const [animationsReduites, setAnimationsReduites] = useAnimationsReduites();
   const affichage = { numerosVisibles, setNumerosVisibles, animationsReduites, setAnimationsReduites };
+
+  useVictoireForfait(); // l'hôte part : les autres vont à l'écran de victoire
 
   return (
     <Cadre>

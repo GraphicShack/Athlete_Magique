@@ -283,11 +283,15 @@ export class Salon {
     this.#partie?.arreter();
     this.#partie = null;
 
-    const gagnants = this.#membres.filter(({ bot, hote, connecte }) => !bot && !hote && connecte).map(({ nom }) => nom);
+    const hote = this.#membres.find(({ hote: estHote }) => estHote);
+    const gagnants = this.#membres.filter(({ bot, hote: estHote, connecte }) => !bot && !estHote && connecte).map(({ nom }) => nom);
     const message = !enPartie
       ? "L'hôte a quitté : le salon est fermé."
       : `L'hôte a quitté : la partie est finie.${gagnants.length ? ` Victoire pour ${gagnants.join(', ')} !` : ''}`;
-    this.#annoncer('salonFerme', { type: 'ferme', raison: 'hote-parti', message, gagnants: enPartie ? gagnants : [] });
+
+    // L'hôte reçoit son propre message (sinon il verrait l'écran de victoire des autres).
+    this.#annoncer('membreRetire', hote.id, { type: 'quitte', message: enPartie ? 'Tu as quitté : la partie est finie.' : 'Tu as fermé le salon.' });
+    this.#annoncer('salonFerme', { type: 'ferme', raison: 'hote-parti', nomHote: hote.nom, message, gagnants: enPartie ? gagnants : [] });
   }
 
   #msgDeconnexion({ nom, hote }) {

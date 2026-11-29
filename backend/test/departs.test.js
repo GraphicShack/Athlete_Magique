@@ -53,7 +53,10 @@ test("l'hôte part en pleine partie : après la grâce, la partie finit et les a
   const [{ avis }] = espion.de('ferme');
   assert.equal(avis.raison, 'hote-parti');
   assert.deepEqual(avis.gagnants, ['Zoé']);
+  assert.equal(avis.nomHote, 'Alec');
   assert.match(avis.message, /Victoire pour Zoé/);
+  // L'hôte, lui, a son propre message (pas l'écran de victoire).
+  assert.deepEqual(espion.de('retire').at(-1), { type: 'retire', idMembre: 'j1', avis: { type: 'quitte', message: 'Tu as quitté : la partie est finie.' } });
 });
 
 test("l'hôte recharge la page (revient pendant la grâce) : rien ne ferme", () => {
