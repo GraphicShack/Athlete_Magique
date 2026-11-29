@@ -8,6 +8,7 @@ export class MembreSalon {
     this.hote = hote;
     this.connecte = true; // un bot est toujours « connecté »
     this.pret = true;
+    this.aAbandonne = false; // parti pour de bon : un bot le remplace, il ne peut pas revenir
   }
 
   get deconnecte() {

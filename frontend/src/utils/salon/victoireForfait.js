@@ -1,6 +1,6 @@
-// L'hôte a quitté en pleine partie : ceux qui restent gagnent par forfait.
+// Un joueur part en pleine partie (et l'hôte, ou il ne reste qu'un humain) : victoire par forfait.
 
-export const estVictoireForfait = (avis) => avis?.type === 'ferme' && avis.gagnants?.length > 0;
+export const estVictoireForfait = (avis) => avis?.type === 'victoire';
 
 // « Zoé » → « Tu gagnes », « Zoé, Max » → « Vous gagnez à 2 : Zoé et Max ».
 export function texteGagnants(gagnants) {

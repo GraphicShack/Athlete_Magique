@@ -7,7 +7,7 @@ import { PLACES_POSSIBLES } from '../regles/reglesPartie.js';
 import { PAUSES_BOTS, VITESSES, VITESSE_PAR_DEFAUT } from '../regles/cadence.js';
 import { vueSalon } from '../vues/vueSalon.js';
 
-export const DELAI_GRACE = 20_000; // ms : le temps de recharger la page sans tout perdre
+export const DELAI_GRACE = 3000; // ms : le temps d'un F5, pas plus
 
 export class Salon {
   #code;
@@ -153,48 +153,27 @@ export class Salon {
     this.#finirPartie();
   }
 
-  // Bouton « Quitter la partie ».
+  // Bouton « Quitter la partie » : il part tout de suite.
   quitter(idMembre) {
-    const membre = this.#getMembre(idMembre);
-    if (membre.hote) {
-      this.#fermer();
-    } else if (this.#partie) {
-      membre.connecte = false; // il reste dans la partie, mais un bot joue pour lui
-      this.#annoncer('membreRetire', membre.id, { type: 'quitte', message: 'Tu as quitté la partie.' });
-      this.#annoncer('avis', { type: 'depart', idMembre, message: `${membre.nom} a quitté la partie. Un bot joue à sa place.` });
-      this.#partie.controleChange();
-      this.#rafraichir();
-    } else {
-      this.#enlever(membre, { type: 'quitte', message: 'Tu as quitté le salon.' });
-    }
+    this.#abandonner(this.#getMembre(idMembre));
   }
 
-  // Connexion coupée (onglet fermé, F5, Wi-Fi) : il peut revenir.
+  // Connexion coupée : il a « delaiGrace » (3 s) pour revenir, le temps d'un F5.
   deconnecter(idMembre) {
     const membre = this.membre(idMembre);
-    if (!membre || membre.bot || this.#ferme) return;
+    if (!membre || membre.bot || membre.aAbandonne || this.#ferme) return;
     membre.connecte = false;
-
-    // Un bot joue à sa place tout de suite (l'hôte aussi, pendant sa grâce).
-    if (this.#partie) {
-      this.#partie.controleChange();
-      this.#annoncer('avis', { type: 'deconnexion', idMembre, message: this.#msgDeconnexion(membre) });
-    }
-    if (membre.hote) this.#planifierDepart(membre, () => this.#fermer());
-    else if (!this.#partie) this.#planifierDepart(membre, () => this.#enlever(membre));
+    this.#planifierDepart(membre, () => this.#abandonner(membre));
     this.#rafraichir();
   }
 
   reconnecter(idMembre) {
     const membre = this.membre(idMembre);
-    if (!membre || membre.bot || membre.connecte) return;
+    if (!membre || membre.bot || membre.connecte || membre.aAbandonne) return;
     membre.connecte = true;
     this.#graces.get(idMembre)?.();
     this.#graces.delete(idMembre);
-    if (this.#partie) {
-      this.#partie.controleChange();
-      this.#annoncer('avis', { type: 'reconnexion', idMembre, message: `${membre.nom} est de retour.` });
-    }
+    this.#partie?.controleChange();
     this.#rafraichir();
   }
 
@@ -272,34 +251,59 @@ export class Salon {
     this.#annoncer('salonChange');
   }
 
-  // L'hôte est parti : les autres gagnent s'il y avait une partie.
-  #fermer() {
+  // Il est parti pour de bon (bouton Quitter, ou pas revenu à temps).
+  #abandonner(membre) {
+    if (membre.aAbandonne || this.#ferme) return;
+    const avisParti = { type: 'quitte', message: this.#partie ? 'Tu as quitté : la partie est finie.' : 'Tu as quitté le salon.' };
+    if (!this.#partie) {
+      if (membre.hote) this.#fermer(membre, avisParti);
+      else this.#enlever(membre, avisParti);
+      return;
+    }
+
+    const restants = this.#membres.filter((autre) => autre !== membre && !autre.bot && autre.connecte);
+    if (membre.hote || restants.length <= 1) {
+      this.#victoireParForfait(membre, restants, avisParti);
+      return;
+    }
+
+    // Encore au moins 2 humains : un bot le remplace pour de bon.
+    membre.connecte = false;
+    membre.aAbandonne = true;
+    this.#annoncer('membreRetire', membre.id, avisParti);
+    this.#annoncer('avis', { type: 'depart', idMembre: membre.id, message: `${membre.nom} a quitté la partie. Un bot joue à sa place.` });
+    this.#partie.controleChange();
+    this.#rafraichir();
+  }
+
+  // La partie s'arrête : ceux qui restent gagnent.
+  #victoireParForfait(parti, gagnants, avisParti) {
+    this.#partie.arreter();
+    this.#partie = null;
+    const noms = gagnants.map(({ nom }) => nom);
+    const avis = noms.length
+      ? { type: 'victoire', nomParti: parti.nom, gagnants: noms, message: `${parti.nom} a quitté : victoire par forfait pour ${noms.join(', ')} !` }
+      : null;
+
+    if (parti.hote) {
+      this.#fermer(parti, avisParti, avis ?? undefined);
+      return;
+    }
+    this.#enlever(parti, avisParti);
+    if (avis) this.#annoncer('avis', avis);
+    this.#finirPartie();
+  }
+
+  // L'hôte est parti : le salon ferme. L'hôte a son propre message.
+  #fermer(hote, avisHote, avisAutres = { type: 'ferme', raison: 'hote-parti', message: "L'hôte a quitté : le salon est fermé." }) {
     if (this.#ferme) return;
     this.#ferme = true;
     this.#graces.forEach((annuler) => annuler());
     this.#graces.clear();
-
-    const enPartie = this.#partie !== null;
     this.#partie?.arreter();
     this.#partie = null;
-
-    const hote = this.#membres.find(({ hote: estHote }) => estHote);
-    const gagnants = this.#membres.filter(({ bot, hote: estHote, connecte }) => !bot && !estHote && connecte).map(({ nom }) => nom);
-    const message = !enPartie
-      ? "L'hôte a quitté : le salon est fermé."
-      : `L'hôte a quitté : la partie est finie.${gagnants.length ? ` Victoire pour ${gagnants.join(', ')} !` : ''}`;
-
-    // L'hôte reçoit son propre message (sinon il verrait l'écran de victoire des autres).
-    this.#annoncer('membreRetire', hote.id, { type: 'quitte', message: enPartie ? 'Tu as quitté : la partie est finie.' : 'Tu as fermé le salon.' });
-    this.#annoncer('salonFerme', { type: 'ferme', raison: 'hote-parti', nomHote: hote.nom, message, gagnants: enPartie ? gagnants : [] });
-  }
-
-  #msgDeconnexion({ nom, hote }) {
-    if (hote) {
-      const secondes = Math.round(this.#deps.delaiGrace / 1000);
-      return `${nom} (l'hôte) s'est déconnecté. Un bot joue à sa place ; s'il ne revient pas d'ici ${secondes} s, la partie se termine.`;
-    }
-    return `${nom} s'est déconnecté. Un bot joue à sa place en attendant son retour.`;
+    this.#annoncer('membreRetire', hote.id, avisHote);
+    this.#annoncer('salonFerme', avisAutres);
   }
 
   #planifierDepart(membre, partir) {

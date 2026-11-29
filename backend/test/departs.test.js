@@ -1,82 +1,102 @@
-// Tests : déconnexions, retours, l'hôte qui part, annuler.
+// Tests : départs, victoire par forfait, F5, annuler.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { preparerSalon, jouerJusqua, GRACE } from './outils/preparer.js';
 
-// Alec (hôte), Zoé, 1 bot, rendus à la course.
-function salonEnCourse() {
+// Alec (hôte) + d'autres humains + des bots, rendus à la course.
+function salonEnCourse(autres = ['Zoé'], places = 3) {
   const outils = preparerSalon();
-  const zoe = outils.salon.ajouterHumain('Zoé');
-  outils.salon.changerPlaces(3);
+  const humains = autres.map((nom) => outils.salon.ajouterHumain(nom));
+  outils.salon.changerPlaces(places);
   outils.salon.lancer();
-  jouerJusqua(outils.salon, outils.horloge, ['j1', zoe.id], () => outils.salon.statut === 'course');
-  return { ...outils, zoe };
+  jouerJusqua(outils.salon, outils.horloge, ['j1', ...humains.map(({ id }) => id)], () => outils.salon.statut === 'course');
+  return { ...outils, zoe: humains[0], humains };
 }
 
-test('un joueur déconnecté pendant la course : un bot joue à sa place', () => {
-  const { salon, horloge, espion, zoe } = salonEnCourse();
-  salon.deconnecter(zoe.id);
+test('2 joueurs : Zoé quitte → Alec gagne par forfait tout de suite', () => {
+  const { salon, espion, zoe } = salonEnCourse();
+  salon.quitter(zoe.id);
 
-  assert.equal(espion.de('avis').at(-1).avis.type, 'deconnexion');
-  assert.equal(salon.vueCourse('j1').joueurs.find(({ id }) => id === zoe.id).deconnecte, true);
-
-  const tourAvant = salon.vueCourse('j1').tour.numero;
-  jouerJusqua(salon, horloge, ['j1'], () => salon.vueCourse('j1')?.tour.numero >= tourAvant + 3 || salon.statut !== 'course');
+  const { avis } = espion.de('avis').at(-1);
+  assert.equal(avis.type, 'victoire');
+  assert.deepEqual(avis.gagnants, ['Alec']);
+  assert.equal(avis.nomParti, 'Zoé');
+  assert.equal(salon.statut, 'attente'); // la partie est arrêtée
+  assert.equal(salon.membre(zoe.id), undefined);
+  assert.equal(espion.de('retire').at(-1).avis.type, 'quitte'); // Zoé a son propre message
 });
 
-test('il revient : il rejoue lui-même, pis tout le monde est averti', () => {
-  const { salon, horloge, espion, zoe } = salonEnCourse();
-  salon.deconnecter(zoe.id);
-  salon.reconnecter(zoe.id);
+test("2 joueurs : l'hôte quitte → Zoé gagne par forfait, le salon ferme", () => {
+  const { salon, espion } = salonEnCourse();
+  salon.quitter('j1');
 
-  assert.equal(espion.de('avis').at(-1).avis.type, 'reconnexion');
-  assert.equal(salon.membre(zoe.id).connecte, true);
-
-  jouerJusqua(salon, horloge, ['j1'], () => salon.vueCourse('j1')?.idActif === zoe.id || salon.statut !== 'course');
-  if (salon.statut === 'course' && !salon.vueCourse('j1').duel) {
-    const avant = JSON.stringify(salon.vueCourse('j1').tour);
-    horloge.avancer(60_000);
-    assert.equal(JSON.stringify(salon.vueCourse('j1').tour), avant);
-  }
-});
-
-test("l'hôte part en pleine partie : après la grâce, la partie finit et les autres gagnent", () => {
-  const { salon, horloge, espion } = salonEnCourse();
-  salon.deconnecter('j1');
-
-  horloge.avancer(GRACE - 1);
-  assert.equal(salon.estFerme, false); // il a peut-être juste rechargé la page
-
-  horloge.avancer(1);
   assert.equal(salon.estFerme, true);
   const [{ avis }] = espion.de('ferme');
-  assert.equal(avis.raison, 'hote-parti');
+  assert.equal(avis.type, 'victoire');
   assert.deepEqual(avis.gagnants, ['Zoé']);
-  assert.equal(avis.nomHote, 'Alec');
-  assert.match(avis.message, /Victoire pour Zoé/);
-  // L'hôte, lui, a son propre message (pas l'écran de victoire).
-  assert.deepEqual(espion.de('retire').at(-1), { type: 'retire', idMembre: 'j1', avis: { type: 'quitte', message: 'Tu as quitté : la partie est finie.' } });
+  assert.equal(avis.nomParti, 'Alec');
 });
 
-test("l'hôte recharge la page (revient pendant la grâce) : rien ne ferme", () => {
-  const { salon, horloge } = salonEnCourse();
-  salon.deconnecter('j1');
-  horloge.avancer(5000);
-  salon.reconnecter('j1');
+test('déconnexion : victoire par forfait après la grâce (3 s), pas avant', () => {
+  const { salon, horloge, espion, zoe } = salonEnCourse();
+  salon.deconnecter(zoe.id);
+
+  horloge.avancer(GRACE - 1);
+  assert.equal(salon.statut, 'course');
+  horloge.avancer(1);
+  assert.equal(espion.de('avis').at(-1).avis.type, 'victoire');
+  assert.equal(salon.statut, 'attente');
+});
+
+test('F5 : il revient pendant la grâce, la partie continue', () => {
+  const { salon, horloge, espion, zoe } = salonEnCourse();
+  salon.deconnecter(zoe.id);
+  horloge.avancer(GRACE / 2);
+  salon.reconnecter(zoe.id);
   horloge.avancer(GRACE * 2);
-  assert.equal(salon.estFerme, false);
+
+  assert.equal(espion.de('avis').length, 0);
+  assert.ok(['course', 'fin', 'selection'].includes(salon.statut));
 });
 
-test("l'hôte clique « Quitter » : le salon ferme tout de suite", () => {
+test('3 humains : Zoé quitte → un bot la remplace pour de bon, la partie continue', () => {
+  const { salon, horloge, espion, zoe, humains } = salonEnCourse(['Zoé', 'Max'], 4);
+  salon.quitter(zoe.id);
+
+  assert.equal(espion.de('avis').at(-1).avis.type, 'depart');
+  assert.equal(salon.statut, 'course');
+  assert.equal(salon.membre(zoe.id).estAuto, true);
+
+  salon.reconnecter(zoe.id); // trop tard : elle a abandonné
+  assert.equal(salon.membre(zoe.id).connecte, false);
+
+  // Ses tours se jouent tout seuls.
+  const actionsDeZoe = () => salon.vueCourse('j1')?.journal.filter(({ acteur }) => acteur === zoe.id).length ?? 0;
+  const avant = actionsDeZoe();
+  jouerJusqua(salon, horloge, ['j1', humains[1].id], () => salon.statut !== 'course' || actionsDeZoe() > avant);
+});
+
+test('3 humains : Zoé puis Max partent → Alec, le dernier, gagne par forfait', () => {
+  const { salon, espion, zoe, humains } = salonEnCourse(['Zoé', 'Max'], 4);
+  salon.quitter(zoe.id);
+  salon.quitter(humains[1].id);
+
+  const { avis } = espion.de('avis').at(-1);
+  assert.equal(avis.type, 'victoire');
+  assert.deepEqual(avis.gagnants, ['Alec']);
+  assert.equal(salon.statut, 'attente');
+});
+
+test("salle d'attente : l'hôte quitte → le salon ferme, sans gagnant", () => {
   const { salon, espion } = preparerSalon();
   salon.ajouterHumain('Zoé');
   salon.quitter('j1');
   assert.equal(salon.estFerme, true);
-  assert.deepEqual(espion.de('ferme')[0].avis.gagnants, []); // pas de partie : pas de gagnant
+  assert.equal(espion.de('ferme')[0].avis.type, 'ferme');
 });
 
-test('avant la partie, un joueur déconnecté trop longtemps est enlevé du salon', () => {
+test("salle d'attente : un joueur déconnecté plus que la grâce est enlevé", () => {
   const { salon, horloge } = preparerSalon();
   const zoe = salon.ajouterHumain('Zoé');
   salon.deconnecter(zoe.id);
@@ -84,40 +104,9 @@ test('avant la partie, un joueur déconnecté trop longtemps est enlevé du salo
   assert.equal(salon.membre(zoe.id), undefined);
 });
 
-test("n'importe qui peut annuler la partie : retour à la salle d'attente, les absents sont enlevés", () => {
-  const { salon, espion, zoe } = salonEnCourse();
-  salon.deconnecter(zoe.id);
+test("n'importe qui peut annuler la partie : retour à la salle d'attente", () => {
+  const { salon, espion } = salonEnCourse();
   salon.annulerPartie('j1');
-
   assert.equal(salon.statut, 'attente');
   assert.equal(espion.de('avis').at(-1).avis.type, 'annulee');
-  assert.equal(salon.membre(zoe.id), undefined);
-  assert.equal(salon.membres.length, 2); // Alec + le bot
-});
-
-test('un joueur qui clique « Quitter » pendant la partie est remplacé par un bot', () => {
-  const { salon, espion, zoe } = salonEnCourse();
-  salon.quitter(zoe.id);
-  assert.equal(salon.membre(zoe.id).estAuto, true);
-  assert.equal(espion.de('retire').at(-1).idMembre, zoe.id);
-});
-
-test("l'hôte se déconnecte pendant la course : un bot joue pour lui pendant sa grâce", () => {
-  const { salon, horloge, espion, zoe } = salonEnCourse();
-  salon.deconnecter('j1');
-  assert.match(espion.de('avis').at(-1).avis.message, /l'hôte.*Un bot joue à sa place/);
-
-  // Le bot doit jouer pour Alec avant la fin de sa grâce.
-  const actionsDAlec = () => salon.vueCourse(zoe.id)?.journal.filter(({ acteur }) => acteur === 'j1').length ?? 0;
-  const avant = actionsDAlec();
-  jouerJusqua(salon, horloge, [zoe.id], () => salon.estFerme || salon.statut !== 'course' || actionsDAlec() > avant);
-  assert.equal(salon.estFerme, false);
-});
-
-test('« Quitter la partie » : les autres reçoivent « X a quitté la partie »', () => {
-  const { salon, espion, zoe } = salonEnCourse();
-  salon.quitter(zoe.id);
-  const { avis } = espion.de('avis').at(-1);
-  assert.equal(avis.type, 'depart');
-  assert.equal(avis.message, 'Zoé a quitté la partie. Un bot joue à sa place.');
 });

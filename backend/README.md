@@ -187,14 +187,15 @@ Tout est décrit dans `frontend/README.md` (marque « Serveur prêt ») :
 
 | Qui | Quand | Ce qui se passe |
 |---|---|---|
-| un joueur | pendant la partie, il se déconnecte | un bot joue à sa place jusqu'à son retour ; tout le monde reçoit un avis ; n'importe qui peut annuler la partie |
-| un joueur | il revient (même onglet, ou page rechargée) | il reprend sa place, l'écran reprend où il était |
-| un joueur | dans la salle d'attente, absent plus de 20 s | il est enlevé du salon |
-| l'hôte | il clique « Quitter la partie » | le salon ferme tout de suite ; s'il y avait une partie, les autres gagnent |
-| l'hôte | il se déconnecte pendant la partie | un bot joue pour lui ; s'il n'est pas revenu après 20 s, le salon ferme et les autres gagnent |
+| un joueur (hôte ou non) | il clique « Quitter la partie » | il part tout de suite |
+| un joueur (hôte ou non) | sa connexion coupe | il a 3 s pour revenir (le temps d'un F5) ; après, il est parti |
+| un joueur part pendant la partie | c'est l'hôte, ou il ne reste qu'un humain | **victoire par forfait** pour ceux qui restent : la partie s'arrête, écran `/forfait` |
+| un joueur part pendant la partie | il reste au moins 2 humains (et l'hôte) | un bot le remplace pour de bon ; il ne peut pas revenir |
+| l'hôte part | dans la salle d'attente | le salon ferme (bandeau rouge chez les autres) |
+| un joueur part | dans la salle d'attente | il est enlevé du salon |
 | n'importe qui | lancer, retirer, course suivante, annuler | permis (décision d'équipe) |
 
-Les 20 s de grâce existent parce que recharger la page coupe la connexion une seconde.
+Les 3 s de grâce existent parce que recharger la page coupe la connexion une seconde. On les change avec `DELAI_GRACE_MS`.
 
 ## Les tests
 
@@ -207,7 +208,7 @@ npm test
 | `test/regles.test.js` | les pions (2 par joueur à 2), l'ordre de choix aller-retour, le classement et ses égalités |
 | `test/salon.test.js` | la salle d'attente : places, bots, plein, retirer, lancer |
 | `test/partie.test.js` | 3 courses jusqu'au bout, l'ordre de choix annoncé = l'ordre réel, « pas ton tour », la pause des bots |
-| `test/departs.test.js` | déconnexion → bot, retour, l'hôte part (avec grâce), annuler, quitter |
+| `test/departs.test.js` | victoire par forfait (quitter, déconnexion après 3 s), F5, bot permanent à 3 humains, annuler |
 | `test/contrats.test.js` | les interfaces, et les adaptateurs temporaires qui les respectent |
 | `test/sockets.test.js` | le vrai serveur avec 2 vrais clients Socket.IO : `idMoi` de chacun, refus, reconnexion par jeton, REST |
 

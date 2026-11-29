@@ -24,7 +24,7 @@ export function lireConfig(env = process.env) {
     port: Number(env.PORT ?? 3001),
     hote: env.HOTE ?? '0.0.0.0', // 0.0.0.0 : les autres ordis du réseau peuvent se connecter
     originesPermises: lireOrigines(env.ORIGINES_PERMISES),
-    delaiGrace: Number(env.DELAI_GRACE_MS ?? 20_000),
+    delaiGrace: Number(env.DELAI_GRACE_MS ?? 3000),
     dossierInterface: env.DOSSIER_INTERFACE ?? DOSSIER_FRONT,
   };
 }

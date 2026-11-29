@@ -1,4 +1,4 @@
-// Amène les gagnants à l'écran de victoire quand l'hôte quitte en pleine partie.
+// Amène les gagnants à l'écran de victoire par forfait.
 
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';

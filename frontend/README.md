@@ -281,10 +281,10 @@ C'est le `statut` du salon qui décide. Une seule règle : si le statut a une pa
 |---|---|---|
 | je reçois de nouveau l'état au complet | l'écran reprend où j'étais | Branché |
 | dire au serveur qui je suis quand je reviens | rien : `serveurEnLigne.js` garde le jeton (`session:jeton`) pis le renvoie tout seul | Branché |
-| un joueur s'est déconnecté | un bot joue à sa place jusqu'à son retour ; `deconnecte: true` sur ses pions → « Zoé (bot à sa place) » | Branché |
-| un message pour tout le monde | `salon:avis` : `{ type, message }`, affiché par `BandeauAvis` (en bas, par-dessus toutes les pages ; disparaît après 7 s). `type` : `'depart'`, `'deconnexion'`, `'reconnexion'`, `'annulee'`, `'ferme'` (avec `gagnants`), `'retire'`, `'quitte'` | Branché |
+| un joueur est parti | 3 s pour revenir (F5). Après : victoire par forfait si c'était l'hôte ou s'il ne reste qu'un humain (`salon:avis` type `'victoire'`, écran `/forfait`) ; sinon un bot le remplace pour de bon (`deconnecte: true` → « Zoé (bot à sa place) ») | Branché |
+| un message pour tout le monde | `salon:avis` : `{ type, message }`, affiché par `BandeauAvis` (en bas, par-dessus toutes les pages ; disparaît après 7 s). `type` : `'depart'`, `'annulee'`, `'ferme'` (salle d'attente fermée), `'retire'`, `'quitte'` ; `'victoire'` (`{ nomParti, gagnants }`) a sa propre page, `/forfait` | Branché |
 | la partie est annulée | le statut redevient `'attente'` : il faudrait ramener à la salle d'attente | À faire |
-| l'hôte part | « Quitter la partie » : tout de suite. Déconnecté : un bot joue pour lui, puis après 20 s sans revenir, `salon:avis` type `'ferme'` (les autres gagnent, bandeau rouge avec « Retour à l'accueil ») puis `salon:etat` = `null` | Branché |
+| l'hôte part | pendant la partie : victoire par forfait pour les autres, puis `salon:etat` = `null`. Dans la salle d'attente : `'ferme'` (bandeau rouge) | Branché |
 
 ---
 

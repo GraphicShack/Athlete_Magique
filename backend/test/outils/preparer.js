@@ -6,7 +6,7 @@ import { FabriqueMoteurSimulation } from '../../src/adaptateurs/MoteurCourseSimu
 import { BotSimple } from '../../src/adaptateurs/BotSimple.js';
 import { HorlogeManuelle } from './HorlogeManuelle.js';
 
-export const GRACE = 20_000;
+export const GRACE = 3000;
 
 export class Espion extends ObservateurSalon {
   evenements = [];

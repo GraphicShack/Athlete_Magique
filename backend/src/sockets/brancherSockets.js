@@ -37,6 +37,7 @@ export function brancherSockets(io, { sessions, controleurs }) {
     const session = sessions.ouvrir(socket, socket.handshake.auth?.jeton);
     socket.emit(MESSAGES.JETON, session.jeton);
     controleurs.salon.reconnecter(session); // s'il était déjà dans un salon, il y revient
+    if (!session.estDansUnSalon) socket.emit(MESSAGES.SALON, null); // ex. il a abandonné pendant son absence
 
     Object.entries(demandes).forEach(([message, traiter]) => {
       socket.on(message, (donnees, repondre) => {

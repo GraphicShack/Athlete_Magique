@@ -26,7 +26,7 @@ function App() {
   const [animationsReduites, setAnimationsReduites] = useAnimationsReduites();
   const affichage = { numerosVisibles, setNumerosVisibles, animationsReduites, setAnimationsReduites };
 
-  useVictoireForfait(); // l'hôte part : les autres vont à l'écran de victoire
+  useVictoireForfait(); // un joueur part : ceux qui restent vont à l'écran de victoire
 
   return (
     <Cadre>
