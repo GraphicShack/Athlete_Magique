@@ -50,6 +50,24 @@ Serveur d'Athlète Magique démarré sur le port 3001.
 
 Les réglages (port, délai de grâce, CORS) sont dans `.env.example`.
 
+### Un lien fixe (toujours le même)
+
+L'adresse `http://192.168.x.x:3001` change avec le réseau. Pour un lien qui ne change jamais, et qui marche
+même sur le Wi-Fi de l'université :
+
+**Option 1 : ngrok (le serveur roule sur ton PC).**
+1. Créer un compte gratuit sur ngrok.com, installer ngrok, puis `ngrok config add-authtoken <ton jeton>`.
+2. Dans le tableau de bord ngrok, « Domains » : ton domaine gratuit (ex. `abc123.ngrok-free.dev`). Il ne change jamais.
+3. `npm run build:enligne` (frontend), `npm start` (backend), puis `ngrok http --url=abc123.ngrok-free.dev 3001`.
+4. Tout le monde ouvre `https://abc123.ngrok-free.dev`. La 1re fois, ngrok affiche un avertissement : cliquer « Visit Site ».
+
+**Option 2 : Render (le serveur roule en ligne, ton PC peut être fermé).**
+1. Sur render.com, « New Web Service », relier le dépôt GitHub, branche à déployer.
+2. Build command : `cd frontend && npm ci && npm run build:enligne && cd ../backend && npm ci`
+3. Start command : `cd backend && npm start` ; plan « Free ».
+4. Le lien est `https://<nom>.onrender.com`. Le plan gratuit s'endort après 15 min sans visite et prend environ
+   1 min à se réveiller : l'ouvrir quelques minutes avant la présentation. Les scores (en mémoire) sont perdus à chaque réveil.
+
 ## Les couches
 
 Chaque couche ne parle qu'à celle d'en dessous. Le domaine (`services/`) ne sait pas que Socket.IO existe.

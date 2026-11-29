@@ -5,9 +5,10 @@ import { io } from 'socket.io-client';
 const CLE_JETON = 'athlete-magique:jeton';
 const TIMEOUT = 5000; // ms : après ça, « Le serveur ne répond pas. »
 
-// Même ordi que la page, port 3001.
+// En dev (Vite), le serveur est au port 3001 ; construite, l'interface est donnée par le serveur lui-même.
 export const URL_SERVEUR =
-  import.meta.env.VITE_URL_SERVEUR || `${window.location.protocol}//${window.location.hostname}:3001`;
+  import.meta.env.VITE_URL_SERVEUR ||
+  (import.meta.env.DEV ? `${window.location.protocol}//${window.location.hostname}:3001` : window.location.origin);
 
 function getJeton() {
   try {
