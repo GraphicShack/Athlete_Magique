@@ -1,4 +1,4 @@
-// Responsabilité : le cadre commun de toutes les pages (fond, musique, boutons Règles et Paramètres).
+// Responsabilité : le cadre commun de toutes les pages (fond, musique, messages du serveur, boutons Règles et Paramètres).
 
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
@@ -6,6 +6,8 @@ import AccesParametres from './components/parametres/AccesParametres.jsx';
 import AccesRegles from './components/regles/AccesRegles.jsx';
 import MusiqueFond from './components/son/MusiqueFond.jsx';
 import FondAnime from './components/commun/ui/FondAnime.jsx';
+import BandeauAvis from './components/commun/ui/BandeauAvis.jsx';
+import useVictoireForfait from './hooks/salon/useVictoireForfait.js';
 import useRideauAuHasard from './hooks/useRideauAuHasard.js';
 import useAnimationsReduites from './hooks/useAnimationsReduites.js';
 import { Cadre, CoinFlottant } from './App.styles.js';
@@ -24,6 +26,8 @@ function App() {
   const [animationsReduites, setAnimationsReduites] = useAnimationsReduites();
   const affichage = { numerosVisibles, setNumerosVisibles, animationsReduites, setAnimationsReduites };
 
+  useVictoireForfait(); // un joueur part : ceux qui restent vont à l'écran de victoire
+
   return (
     <Cadre>
       <FondAnime />
@@ -32,6 +36,9 @@ function App() {
       <Outlet context={{ numerosVisibles }} />
 
       <MusiqueFond active={musiqueActive} volume={volume} />
+
+      {/* Messages du serveur, par-dessus toutes les pages. */}
+      <BandeauAvis />
 
       <CoinFlottant>
         <AccesRegles />

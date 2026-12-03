@@ -22,9 +22,10 @@ function texteEtat(etat) {
   return ETATS[etat] ?? '';
 }
 
-// « Félix », ou « Bot 1 (bot) ».
-export function texteNom({ nom, bot }) {
-  return bot ? `${nom} (bot)` : nom;
+// « Félix », « Bot 1 (bot) » ou « Zoé (bot à sa place) ».
+export function texteNom({ nom, bot, deconnecte }) {
+  if (bot) return `${nom} (bot)`;
+  return deconnecte ? `${nom} (bot à sa place)` : nom;
 }
 
 // Pendant la course : « Magicien · Case 12 · tombé ».

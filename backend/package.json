@@ -1,0 +1,23 @@
+{
+  "name": "athlete-magique-backend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Serveur en ligne d'Athlète Magique : salons, Socket.IO, partie de 3 courses.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}

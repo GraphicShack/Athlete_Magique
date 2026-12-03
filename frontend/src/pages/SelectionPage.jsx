@@ -10,6 +10,7 @@ import EcranSelection from '@/components/selection/EcranSelection.jsx';
 import useBoite from '@/hooks/useBoite.js';
 import useSuivrePartie from '@/hooks/salon/useSuivrePartie.js';
 import { selectionRecue } from '@/services/serveur/selection.js';
+import { quitterVite } from '@/services/serveur/salon.js';
 import CHEMINS from '@/chemins.js';
 
 function SelectionPage() {
@@ -19,7 +20,7 @@ function SelectionPage() {
   return (
     <Page>
       <EnTetePage
-        lien={{ libelle: 'Quitter la partie', to: CHEMINS.accueil }}
+        lien={{ libelle: 'Quitter la partie', to: CHEMINS.accueil, surClic: quitterVite }}
         actions={<EtapesPartie etapeCourante={2} />}
       />
       <TitreArcEnCiel>Choisissez votre personnage</TitreArcEnCiel>

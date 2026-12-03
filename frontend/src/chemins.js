@@ -8,6 +8,7 @@ const CHEMINS = {
   finCourse: '/fin-course',
   classement: '/classement',
   regles: '/regles',
+  forfait: '/forfait',
 };
 
 export default CHEMINS;

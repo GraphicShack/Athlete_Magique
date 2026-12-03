@@ -32,6 +32,7 @@ Les règles :
 | Marque | Veut dire |
 |---|---|
 | Branché | l'interface l'attend déjà du serveur (essayé avec un faux serveur) |
+| Serveur prêt | le vrai serveur (`backend/`) le fait déjà ; l'écran ne l'utilise pas encore |
 | À faire | pas encore branché (les noms de champs sont proposés) |
 
 ---
@@ -106,7 +107,7 @@ Encore à faire à l'écran :
 
 | Information | Exemple proposé | |
 |---|---|---|
-| 2 personnages par joueur, à 2 joueurs | | À faire |
+| 2 personnages par joueur, à 2 joueurs | 4 pions : `'j1-1'`, `'j1-2'`… nommés « Alec (1) », « Alec (2) ». `idMoi` = **mon** pion qui doit agir (sinon mon 1er pion) | Serveur prêt |
 
 ### Le duel `partie:etat.duel` (branché)
 
@@ -198,7 +199,13 @@ Qui est là, qui peut faire quoi, et les réponses aux clics.
 
 Côté serveur, permettre l'adresse de l'interface (CORS).
 
-Pour lancer l'interface : `npm install`, puis `npm run dev`
+Pour lancer l'interface : `npm install`, puis :
+
+| Commande | Serveur utilisé |
+|---|---|
+| `npm run dev` | le faux serveur (simulation), pas besoin du backend |
+| `npm run dev:enligne` | le vrai serveur (`backend/`, port 3001), ouvert aux autres ordis du réseau |
+| `npm run build:enligne` | la version que le backend sert lui-même, pour la présentation (voir `backend/README.md`) |
 
 ### La réponse à chaque clic (branché)
 
@@ -236,8 +243,11 @@ L'interface envoie :
 | `salon:retirer` | `{ idJoueur }` | Branché |
 | `salon:lancer` | `{}` | Branché |
 | `course:suivante` | `{}` | Branché |
-| `salon:pret` | `{ pret: true }` | À faire |
-| quitter le salon | | À faire |
+| `salon:pret` | `{ pret: true }` | Serveur prêt (`changerPret`) |
+| `salon:quitter` | `{}` | Branché : le lien « Quitter la partie » (sélection, course). L'hôte qui quitte ferme le salon |
+| `partie:annuler` | `{}` | Serveur prêt (`annulerPartie`). N'importe qui ; retour à la salle d'attente (statut `'attente'`) |
+
+`salon:etat` peut valoir **`null`** : je ne suis plus dans aucun salon (retiré, j'ai quitté, ou l'hôte est parti).
 
 ### La sélection des personnages `selection:etat` (branché)
 
@@ -270,8 +280,11 @@ C'est le `statut` du salon qui décide. Une seule règle : si le statut a une pa
 | Information | À l'écran | |
 |---|---|---|
 | je reçois de nouveau l'état au complet | l'écran reprend où j'étais | Branché |
-| dire au serveur qui je suis quand je reviens | rien : l'interface n'envoie pas encore d'identifiant | À faire |
-| un joueur s'est déconnecté | un message, ou un bot le remplace | À faire |
+| dire au serveur qui je suis quand je reviens | rien : `serveurEnLigne.js` garde le jeton (`session:jeton`) pis le renvoie tout seul | Branché |
+| un joueur est parti | 3 s pour revenir (F5). Après : victoire par forfait si c'était l'hôte ou s'il ne reste qu'un humain (`salon:avis` type `'victoire'`, écran `/forfait`) ; sinon un bot le remplace pour de bon (`deconnecte: true` → « Zoé (bot à sa place) ») | Branché |
+| un message pour tout le monde | `salon:avis` : `{ type, message }`, affiché par `BandeauAvis` (en bas, par-dessus toutes les pages ; disparaît après 7 s). `type` : `'depart'`, `'annulee'`, `'ferme'` (salle d'attente fermée), `'retire'`, `'quitte'` ; `'victoire'` (`{ nomParti, gagnants }`) a sa propre page, `/forfait` | Branché |
+| la partie est annulée | le statut redevient `'attente'` : il faudrait ramener à la salle d'attente | À faire |
+| l'hôte part | pendant la partie : victoire par forfait pour les autres, puis `salon:etat` = `null`. Dans la salle d'attente : `'ferme'` (bandeau rouge) | Branché |
 
 ---
 
@@ -293,7 +306,7 @@ Ce qui reste après une partie. L'interface le demande au serveur, jamais direct
 | `date` | `'2026-10-09T18:00:00Z'` | « 9 oct. » |
 | `vous` | `true` | ma ligne en évidence, « (vous) » |
 
-`vous` : l'interface ne dit pas encore au serveur qui demande la liste. À décider avec l'équipe.
+`vous` : l'interface ne dit pas encore au serveur qui demande la liste. À décider avec l'équipe. (Le serveur envoie `false` pour l'instant.)
 
 ### Les comptes (à faire)
 
