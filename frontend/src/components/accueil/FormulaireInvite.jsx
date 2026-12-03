@@ -5,18 +5,22 @@ import { useNavigate } from 'react-router-dom';
 import ChampTexte from '@/components/commun/ui/ChampTexte.jsx';
 import Bouton from '@/components/commun/ui/Bouton.jsx';
 import useDemande from '@/hooks/useDemande.js';
+import { preparerSessionInvite } from '@/services/serveur/auth.js';
 import { creerSalon } from '@/services/serveur/salon.js';
 import CHEMINS from '@/chemins.js';
 import { Bloc, SousTitre, Aide } from './FormulaireInvite.styles.js';
 
-// Affiche le formulaire invité ; « Jouer » crée le salon, pis va à la salle d'attente si ça a marché.
+// Affiche le formulaire invité ; « Jouer » initialise la session invité, crée le salon, pis va à la salle d'attente.
 function FormulaireInvite() {
   const [pseudo, setPseudo] = useState('');
   const { enCours, erreur, faire } = useDemande();
   const naviguer = useNavigate();
 
   const jouer = async () => {
-    const reussi = await faire(() => creerSalon(pseudo));
+    const reussi = await faire(async () => {
+      await preparerSessionInvite(pseudo);
+      await creerSalon(pseudo);
+    });
     if (reussi) naviguer(CHEMINS.configuration, { viewTransition: true });
   };
 

@@ -1,6 +1,7 @@
-// Relie chaque message Socket.IO à son contrôleur et répond à l'interface.
+// Relie chaque message Socket.IO à son contrôleur et résout l'identité (JWT ou session invité).
 
 import { CODES, ErreurJeu } from '../services/erreurs/ErreurJeu.js';
+import { nettoyerIdSessionInvite } from '../services/auth/ServiceInvite.js';
 import { MESSAGES } from './DiffuseurSocket.js';
 
 // message → contrôleur (s : session, d : données)
@@ -30,20 +31,69 @@ export function reponseErreur(erreur) {
   return { erreur: { code: CODES.ERREUR_INTERNE, message: 'Erreur du serveur. Réessaie.' } };
 }
 
-export function brancherSockets(io, { sessions, controleurs }) {
+async function resoudreIdentite({ jwt, guestSessionId }, { serviceAuth, serviceInvite }) {
+  if (typeof jwt === 'string' && jwt.trim() && serviceAuth) {
+    try {
+      const compte = await serviceAuth.verifierJeton(jwt.trim());
+      return {
+        type: 'compte',
+        userId: compte.userId,
+        guestSessionId: null,
+        pseudo: compte.pseudo,
+      };
+    } catch {
+      // Jeton invalide ou expiré : repli sur session invité ou anonyme
+    }
+  }
+
+  const propreGuestId = nettoyerIdSessionInvite(guestSessionId);
+  if (propreGuestId) {
+    const sessionInvite = serviceInvite ? await serviceInvite.trouverSession(propreGuestId) : null;
+    return {
+      type: 'invite',
+      userId: null,
+      guestSessionId: propreGuestId,
+      pseudo: sessionInvite?.pseudo ?? null,
+    };
+  }
+
+  return null;
+}
+
+export function brancherSockets(io, { sessions, controleurs, serviceAuth = null, serviceInvite = null }) {
   const demandes = creerDemandes(controleurs);
 
+  io.use(async (socket, next) => {
+    try {
+      socket.data.identite = await resoudreIdentite(socket.handshake.auth ?? {}, { serviceAuth, serviceInvite });
+    } catch {
+      socket.data.identite = null;
+    }
+    next();
+  });
+
   io.on('connection', (socket) => {
-    const session = sessions.ouvrir(socket, socket.handshake.auth?.jeton);
+    const session = sessions.ouvrir(socket, socket.handshake.auth?.jeton, socket.data.identite);
     socket.emit(MESSAGES.JETON, session.jeton);
     controleurs.salon.reconnecter(session); // s'il était déjà dans un salon, il y revient
     if (!session.estDansUnSalon) socket.emit(MESSAGES.SALON, null); // ex. il a abandonné pendant son absence
 
+    socket.on('session:authentifier', async (donnees, repondre) => {
+      const accuser = typeof repondre === 'function' ? repondre : () => {};
+      try {
+        const identite = await resoudreIdentite(donnees ?? {}, { serviceAuth, serviceInvite });
+        session.identite = identite;
+        accuser();
+      } catch (erreur) {
+        accuser(reponseErreur(erreur));
+      }
+    });
+
     Object.entries(demandes).forEach(([message, traiter]) => {
-      socket.on(message, (donnees, repondre) => {
+      socket.on(message, async (donnees, repondre) => {
         const accuser = typeof repondre === 'function' ? repondre : () => {};
         try {
-          traiter(session, donnees && typeof donnees === 'object' ? donnees : {});
+          await traiter(session, donnees && typeof donnees === 'object' ? donnees : {});
           accuser();
         } catch (erreur) {
           accuser(reponseErreur(erreur));

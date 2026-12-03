@@ -3,13 +3,13 @@
 import styled from 'styled-components';
 
 // Les éléments l'un sous l'autre.
-export const Bloc = styled.div`
+export const Bloc = styled.form`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.espace(2)};
 `;
 
-// Le courriel pis le mot de passe : côte à côte sur ordi, l'un sous l'autre sur cell.
+// Les champs de connexion/inscription : côte à côte sur ordi, l'un sous l'autre sur cell.
 export const Champs = styled.div`
   display: grid;
   gap: ${({ theme }) => theme.espace(2)};
@@ -19,7 +19,19 @@ export const Champs = styled.div`
   }
 `;
 
-// Bouton qui ressemble à un lien (pas encore de page de création de compte).
+export const Message = styled.p`
+  margin: 0;
+  font-size: ${({ theme }) => theme.texte.xs};
+  color: ${({ theme }) => theme.couleurs.gris700};
+`;
+
+export const ActionsConnecte = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.espace(2)};
+`;
+
+// Bouton qui ressemble à un lien pour basculer connexion <-> inscription ou se déconnecter.
 export const LienCreer = styled.button`
   align-self: center;
   padding: 0;
@@ -29,4 +41,5 @@ export const LienCreer = styled.button`
   font-size: ${({ theme }) => theme.texte.sm};
   text-decoration: underline;
   text-underline-offset: 0.1875rem;
+  cursor: pointer;
 `;

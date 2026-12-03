@@ -8,28 +8,33 @@ export class ControleurSalon {
   #registre;
   #sessions;
   #diffuseur;
+  #serviceInvite;
 
-  constructor({ registre, sessions, diffuseur }) {
+  constructor({ registre, sessions, diffuseur, serviceInvite = null }) {
     this.#registre = registre;
     this.#sessions = sessions;
     this.#diffuseur = diffuseur;
+    this.#serviceInvite = serviceInvite;
   }
 
-  creer(session, { pseudo }) {
-    const nom = validerPseudo(pseudo);
+  async creer(session, { pseudo, guestSessionId } = {}) {
+    const nom = session.identite?.type === 'compte' ? session.identite.pseudo : validerPseudo(pseudo);
+    const identite = await this.#preparerIdentite(session, nom, guestSessionId);
     this.#quitterSalonActuel(session);
-    const salon = this.#registre.creer(nom);
+    const salon = this.#registre.creer(nom, identite);
     this.#entrer(session, salon, salon.idHote);
   }
 
-  rejoindre(session, { code, pseudo }) {
+  async rejoindre(session, { code, pseudo, guestSessionId } = {}) {
     const codeNettoye = validerTexte(code, 'Code').trim().toUpperCase();
     const salon = this.#registre.trouver(codeNettoye) ?? refuser(CODES.SALON_INTROUVABLE, `Aucune partie avec le code ${codeNettoye}.`);
     if (session.code === salon.code) {
       this.#diffuseur.envoyerTout(salon, session.idMembre); // déjà dedans : on renvoie juste tout
       return;
     }
-    const membre = salon.ajouterHumain(validerPseudo(pseudo)); // refuse si plein ou déjà commencé
+    const nom = session.identite?.type === 'compte' ? session.identite.pseudo : validerPseudo(pseudo);
+    const identite = await this.#preparerIdentite(session, nom, guestSessionId);
+    const membre = salon.ajouterHumain(nom, identite); // refuse si plein ou déjà commencé
     this.#quitterSalonActuel(session);
     this.#entrer(session, salon, membre.id);
   }
@@ -39,7 +44,7 @@ export class ControleurSalon {
   }
 
   changerVitesse(session, { vitesse }) {
-    this.#getSalon(session).changerVitesse(validerTexte(vitesse, 'Vitesse'));
+    this.#getSalon(session).changerVitesse(validerTexte(vitesse, 'Vitesse'), session.idMembre);
   }
 
   ajouterBot(session) {
@@ -78,6 +83,41 @@ export class ControleurSalon {
   deconnecter(session) {
     if (!session.estDansUnSalon) return;
     this.#registre.trouver(session.code)?.deconnecter(session.idMembre);
+  }
+
+  async #preparerIdentite(session, nom, guestSessionIdRecu) {
+    if (session.identite?.type === 'compte') {
+      return {
+        type: 'compte',
+        userId: session.identite.userId,
+        guestSessionId: null,
+      };
+    }
+
+    const guestId = guestSessionIdRecu ?? session.identite?.guestSessionId ?? null;
+    if (this.#serviceInvite) {
+      const creee = await this.#serviceInvite.creerOuMajSession({
+        guestSessionId: guestId,
+        pseudo: nom,
+      });
+      session.identite = {
+        type: 'invite',
+        userId: null,
+        guestSessionId: creee.guestSessionId,
+        pseudo: creee.pseudo,
+      };
+      return {
+        type: 'invite',
+        userId: null,
+        guestSessionId: creee.guestSessionId,
+      };
+    }
+
+    return {
+      type: 'invite',
+      userId: null,
+      guestSessionId: guestId,
+    };
   }
 
   #getSalon(session) {
