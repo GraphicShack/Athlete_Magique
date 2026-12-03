@@ -2,7 +2,7 @@
   "name": "athlete-magique-backend",
   "private": true,
   "version": "0.1.0",
-  "description": "Serveur en ligne d'Athlète Magique : salons, Socket.IO, partie de 3 courses.",
+  "description": "Serveur en ligne d'Athlète Magique : salons, Socket.IO, partie de 3 courses, MySQL et bots.",
   "type": "module",
   "main": "src/index.js",
   "engines": {
@@ -11,10 +11,17 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test:mysql": "node --test test/integration.mysql.test.js",
+    "db:init": "node src/database/initialiserBd.js",
+    "db:migrate": "node src/database/migrer.js",
+    "db:setup": "node src/database/initialiserBd.js --avec-migrations"
   },
   "dependencies": {
+    "bcryptjs": "^2.4.3",
     "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.5",
     "socket.io": "^4.8.1"
   },
   "devDependencies": {
