@@ -1,0 +1,164 @@
+@startuml database_erd
+title Athlète Magique (INF1011) — Diagramme Entité-Association (MySQL 8.0 / DreamHost)
+
+hide circle
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A5F
+  ArrowColor #1E3A5F
+  HeaderBackgroundColor #1E3A5F
+  HeaderFontColor #FFFFFF
+  FontColor #0F172A
+  FontName "Segoe UI"
+}
+
+entity "users" as users {
+  * **id** : BIGINT UNSIGNED <<PK, AI>>
+  --
+  * **username** : VARCHAR(32) <<UQ>>
+  * **email** : VARCHAR(255) <<UQ>>
+  * password_hash : VARCHAR(255)
+  * created_at : DATETIME
+  * updated_at : DATETIME
+  last_login_at : DATETIME
+}
+
+entity "characters" as characters {
+  * **id** : VARCHAR(32) <<PK>>
+  --
+  * **name** : VARCHAR(60) <<UQ>>
+  * **initials** : CHAR(2) <<UQ>>
+  * power_description : TEXT
+  * power_timing : ENUM(...)
+  * is_active : BOOLEAN
+  * created_at : DATETIME
+}
+
+entity "games" as games {
+  * **id** : BIGINT UNSIGNED <<PK, AI>>
+  --
+  * room_code : CHAR(6) <<IDX>>
+  host_user_id : BIGINT UNSIGNED <<FK, NULL>>
+  * status : ENUM('waiting','in_progress','finished','abandoned')
+  * max_players : TINYINT UNSIGNED
+  * bot_speed : ENUM('lente','normale','rapide')
+  * total_races : TINYINT UNSIGNED
+  * current_race_number : TINYINT UNSIGNED
+  end_reason : ENUM('completed','forfeit','cancelled','host_left')
+  * created_at : DATETIME
+  started_at : DATETIME
+  finished_at : DATETIME
+}
+
+entity "game_players" as game_players {
+  * **id** : BIGINT UNSIGNED <<PK, AI>>
+  --
+  * game_id : BIGINT UNSIGNED <<FK, UQ1>>
+  user_id : BIGINT UNSIGNED <<FK, NULL>>
+  * player_type : ENUM('account','guest','bot')
+  * display_name : VARCHAR(50)
+  guest_session_id : VARCHAR(64) <<IDX>>
+  * slot_number : TINYINT UNSIGNED <<UQ1>>
+  * is_host : BOOLEAN
+  * replaced_by_bot : BOOLEAN
+  * total_points : SMALLINT UNSIGNED
+  * first_place_count : TINYINT UNSIGNED
+  final_rank : TINYINT UNSIGNED
+  * is_winner : BOOLEAN
+  * joined_at : DATETIME
+  left_at : DATETIME
+}
+
+entity "races" as races {
+  * **id** : BIGINT UNSIGNED <<PK, AI>>
+  --
+  * game_id : BIGINT UNSIGNED <<FK, UQ1>>
+  * race_number : TINYINT UNSIGNED <<UQ1>>
+  * status : ENUM('selection','in_progress','finished','abandoned')
+  * rock_tiles : JSON
+  drawn_characters : JSON
+  * ended_by_elimination : BOOLEAN
+  * total_turns : SMALLINT UNSIGNED
+  * started_at : DATETIME
+  finished_at : DATETIME
+}
+
+entity "race_entries" as race_entries {
+  * **id** : BIGINT UNSIGNED <<PK, AI>>
+  --
+  * race_id : BIGINT UNSIGNED <<FK, UQ1,UQ2,UQ3,UQ4,UQ5>>
+  * game_player_id : BIGINT UNSIGNED <<FK, UQ1>>
+  * character_id : VARCHAR(32) <<FK, UQ2>>
+  * pawn_slot : TINYINT UNSIGNED <<UQ1 (1..2)>>
+  * pawn_number : TINYINT UNSIGNED <<UQ3 (1..4)>>
+  * draft_order : TINYINT UNSIGNED
+  * turn_order : TINYINT UNSIGNED <<UQ4 (1..4)>>
+  * final_position : TINYINT UNSIGNED (0..31)
+  * pawn_status : ENUM('standing','tripped','eliminated','finished')
+  finish_place : TINYINT UNSIGNED <<UQ5 (1..2, NULL)>>
+  * race_points : TINYINT UNSIGNED
+  * star_points : TINYINT UNSIGNED
+  * created_at : DATETIME
+}
+
+entity "leaderboard_entries" as leaderboard_entries {
+  * **id** : BIGINT UNSIGNED <<PK, AI>>
+  --
+  game_id : BIGINT UNSIGNED <<FK, NULL>>
+  game_player_id : BIGINT UNSIGNED <<FK, UQ, NULL>>
+  user_id : BIGINT UNSIGNED <<FK, NULL>>
+  guest_session_id : VARCHAR(64) <<IDX>>
+  * display_name : VARCHAR(50)
+  * entry_type : ENUM('account','guest')
+  * score : SMALLINT UNSIGNED
+  * first_place_count : TINYINT UNSIGNED
+  * achieved_at : DATETIME
+}
+
+entity "race_events" as race_events {
+  * **id** : BIGINT UNSIGNED <<PK, AI>>
+  --
+  * race_id : BIGINT UNSIGNED <<FK, UQ1>>
+  * sequence_number : INT UNSIGNED <<UQ1>>
+  * turn_number : SMALLINT UNSIGNED
+  turn_step : ENUM('debut','lancer','deplacement','fin')
+  * event_type : VARCHAR(40)
+  actor_entry_id : BIGINT UNSIGNED <<FK, NULL>>
+  target_entry_id : BIGINT UNSIGNED <<FK, NULL>>
+  cause_kind : ENUM('de','pouvoir','case')
+  cause_ref : VARCHAR(32)
+  details : JSON
+  * created_at : DATETIME
+}
+
+users ||--o{ games : "héberge (host_user_id, NULL si invité)"
+users ||--o{ game_players : "participe (NULL si invité/bot)"
+users ||--o{ leaderboard_entries : "score compte (NULL si invité)"
+
+games ||--|{ game_players : "contient (2..4)"
+games ||--o{ races : "enchaîne (1..3)"
+games ||--o{ leaderboard_entries : "archive scores"
+
+game_players ||--o{ race_entries : "engage (1 ou 2 pions)"
+game_players |o--o| leaderboard_entries : "publie (si non-bot)"
+
+races ||--|{ race_entries : "aligne (3..4 pions)"
+races ||--o{ race_events : "journalise"
+
+characters ||--o{ race_entries : "est incarné par"
+
+race_entries |o--o{ race_events : "acteur (actor_entry_id)"
+race_entries |o--o{ race_events : "cible (target_entry_id)"
+
+legend right
+  **Cas critiques pris en charge :**
+  1. Mode 2 joueurs (2 persos/joueur) : UQ(race_id, game_player_id, pawn_slot) avec pawn_slot in {1, 2}.
+  2. Fin B.O.U.C.H.E. : races.ended_by_elimination = TRUE, finish_place = NULL sans 2e place, star_points = 0 si éliminé.
+  3. Bris d'égalité & ex-aequo : game_players.first_place_count + final_rank non unique + is_winner multiple.
+  4. Invités sans compte : user_id = NULL, player_type = 'guest', guest_session_id temporaire.
+endlegend
+@enduml

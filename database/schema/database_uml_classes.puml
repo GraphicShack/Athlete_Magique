@@ -1,0 +1,227 @@
+@startuml database_uml_classes
+title Athlète Magique (INF1011) — Diagramme de classes UML (Modèle de persistance)
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam roundcorner 6
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A5F
+  ArrowColor #1E3A5F
+  HeaderBackgroundColor #1E3A5F
+  HeaderFontColor #FFFFFF
+  FontColor #0F172A
+  FontName "Segoe UI"
+}
+skinparam enum {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  HeaderBackgroundColor #1D4ED8
+  HeaderFontColor #FFFFFF
+  FontColor #0F172A
+}
+
+enum GameStatus {
+  waiting
+  in_progress
+  finished
+  abandoned
+}
+
+enum GameEndReason {
+  completed
+  forfeit
+  cancelled
+  host_left
+}
+
+enum BotSpeed {
+  lente
+  normale
+  rapide
+}
+
+enum PlayerType {
+  account
+  guest
+  bot
+}
+
+enum RaceStatus {
+  selection
+  in_progress
+  finished
+  abandoned
+}
+
+enum PawnStatus {
+  standing
+  tripped
+  eliminated
+  finished
+}
+
+enum LeaderboardEntryType {
+  account
+  guest
+}
+
+enum PowerTiming {
+  passive
+  turn_start
+  dice_roll
+  movement
+  stop_on_tile
+  shared_tile
+}
+
+class User {
+  +id : bigint
+  +username : string
+  +email : string
+  -passwordHash : string
+  +createdAt : datetime
+  +updatedAt : datetime
+  +lastLoginAt : datetime?
+  --
+  +verifierMotDePasse(clair : string) : boolean
+  +toucherConnexion() : void
+}
+
+class Character {
+  +id : string
+  +name : string
+  +initials : string
+  +powerDescription : string
+  +powerTiming : PowerTiming
+  +isActive : boolean
+  +createdAt : datetime
+}
+
+class Game {
+  +id : bigint
+  +roomCode : string
+  +hostUserId : bigint?
+  +status : GameStatus
+  +maxPlayers : int
+  +botSpeed : BotSpeed
+  +totalRaces : int
+  +currentRaceNumber : int
+  +endReason : GameEndReason?
+  +createdAt : datetime
+  +startedAt : datetime?
+  +finishedAt : datetime?
+  --
+  +demarrer() : void
+  +passerCourseSuivante() : Race
+  +cloturer(reason : GameEndReason) : void
+  +calculerClassementFinal() : void
+}
+
+class GamePlayer {
+  +id : bigint
+  +gameId : bigint
+  +userId : bigint?
+  +playerType : PlayerType
+  +displayName : string
+  +guestSessionId : string?
+  +slotNumber : int
+  +isHost : boolean
+  +replacedByBot : boolean
+  +totalPoints : int
+  +firstPlaceCount : int
+  +finalRank : int?
+  +isWinner : boolean
+  +joinedAt : datetime
+  +leftAt : datetime?
+  --
+  +estEligibleTableauHonneur() : boolean
+  +ajouterScoreCourse(points : int, premierePlace : boolean) : void
+}
+
+class Race {
+  +id : bigint
+  +gameId : bigint
+  +raceNumber : int
+  +status : RaceStatus
+  +rockTiles : int[]
+  +drawnCharacters : string[]?
+  +endedByElimination : boolean
+  +totalTurns : int
+  +startedAt : datetime
+  +finishedAt : datetime?
+  --
+  +terminerParArrivees() : void
+  +terminerParEliminationBouche() : void
+}
+
+class RaceEntry {
+  +id : bigint
+  +raceId : bigint
+  +gamePlayerId : bigint
+  +characterId : string
+  +pawnSlot : int
+  +pawnNumber : int
+  +draftOrder : int
+  +turnOrder : int
+  +finalPosition : int
+  +pawnStatus : PawnStatus
+  +finishPlace : int?
+  +racePoints : int
+  +starPoints : int
+  +createdAt : datetime
+  --
+  +eliminerParBouche() : void
+  +totalPointsCourse() : int
+}
+
+class LeaderboardEntry {
+  +id : bigint
+  +gameId : bigint?
+  +gamePlayerId : bigint?
+  +userId : bigint?
+  +guestSessionId : string?
+  +displayName : string
+  +entryType : LeaderboardEntryType
+  +score : int
+  +firstPlaceCount : int
+  +achievedAt : datetime
+  --
+  +toApiDTO(rang : int, estVous : boolean) : object
+}
+
+class RaceEvent {
+  +id : bigint
+  +raceId : bigint
+  +sequenceNumber : int
+  +turnNumber : int
+  +turnStep : string?
+  +eventType : string
+  +actorEntryId : bigint?
+  +targetEntryId : bigint?
+  +causeKind : string?
+  +causeRef : string?
+  +details : json?
+  +createdAt : datetime
+}
+
+User "0..1" <-- "0..*" Game : hostUser
+User "0..1" <-- "0..*" GamePlayer : account
+User "0..1" <-- "0..*" LeaderboardEntry : owner
+
+Game "1" *-- "2..4" GamePlayer : participants
+Game "1" *-- "0..3" Race : courses
+Game "0..1" <-- "0..*" LeaderboardEntry : partie
+
+GamePlayer "1" *-- "0..6" RaceEntry : pions (1 ou 2 / course)
+GamePlayer "0..1" -- "0..1" LeaderboardEntry : score final
+
+Race "1" *-- "3..4" RaceEntry : engagements
+Race "1" *-- "0..*" RaceEvent : journal
+
+Character "1" <-- "0..*" RaceEntry : personnage
+RaceEntry "0..1" <-- "0..*" RaceEvent : actor
+RaceEntry "0..1" <-- "0..*" RaceEvent : target
+
+@enduml
