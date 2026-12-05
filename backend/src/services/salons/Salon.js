@@ -103,10 +103,7 @@ export class Salon {
     this.#annoncer('salonChange');
   }
 
-  changerVitesse(vitesse, idMembre = null) {
-    if (idMembre !== null && idMembre !== undefined && idMembre !== this.idHote) {
-      refuser(CODES.NON_AUTORISE, "Seul l'hôte peut changer la vitesse des bots.");
-    }
+  changerVitesse(vitesse) {
     if (!VITESSES.includes(vitesse)) refuser(CODES.DONNEES_INVALIDES, 'Vitesse inconnue.');
     this.#vitesseBots = vitesse;
     this.#annoncer('salonChange');

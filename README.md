@@ -116,7 +116,7 @@ Commandes disponibles dans `backend/` :
 | `GET /api/historique/:idPartie` | Compte (JWT requis) | Détail complet d'une partie (courses, pions, personnages et journal). |
 
 ### Événements Socket.IO principaux
-- **Client → Serveur :** `salon:creer`, `salon:rejoindre`, `salon:places`, `salon:vitesse` (hôte uniquement), `salon:ajouterBot`, `salon:retirer`, `salon:pret`, `salon:lancer`, `salon:quitter`, `selection:choisir`, `tour:action`, `duel:repondre`, `course:suivante`, `partie:annuler`, `session:authentifier`.
+- **Client → Serveur :** `salon:creer`, `salon:rejoindre`, `salon:places`, `salon:vitesse`, `salon:ajouterBot`, `salon:retirer`, `salon:pret`, `salon:lancer`, `salon:quitter`, `selection:choisir`, `tour:action`, `duel:repondre`, `course:suivante`, `partie:annuler`, `session:authentifier`.
 - **Serveur → Client :** `session:jeton`, `salon:etat`, `selection:etat`, `partie:etat`, `course:fin`, `salon:avis`.
 - **Handshake :** `{ jeton, jwt, guestSessionId }`.
 

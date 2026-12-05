@@ -44,7 +44,7 @@ export class ControleurSalon {
   }
 
   changerVitesse(session, { vitesse }) {
-    this.#getSalon(session).changerVitesse(validerTexte(vitesse, 'Vitesse'), session.idMembre);
+    this.#getSalon(session).changerVitesse(validerTexte(vitesse, 'Vitesse'));
   }
 
   ajouterBot(session) {

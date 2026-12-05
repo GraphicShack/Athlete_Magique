@@ -299,10 +299,6 @@ test('Partie complète 3 courses (compte + invité + 2 bots) : persistance BD, h
   await clientZoe.demander('salon:rejoindre', { code: salonBob.code, pseudo: 'ZoeInvite' });
   await clientZoe.attendre('salon:etat', (s) => s?.joueurs?.length === 2);
 
-  // Vérifier que Zoé (non-hôte) ne peut pas changer la vitesse des bots
-  const refusVitesse = await clientZoe.demander('salon:vitesse', { vitesse: 'rapide' });
-  assert.equal(refusVitesse.erreur.code, 'NON_AUTORISE');
-
   await clientBob.demander('salon:vitesse', { vitesse: 'rapide' });
   await clientBob.demander('salon:lancer');
 
