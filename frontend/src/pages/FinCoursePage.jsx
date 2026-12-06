@@ -15,8 +15,8 @@ import useSuivrePartie from '@/hooks/salon/useSuivrePartie.js';
 import CHEMINS from '@/chemins.js';
 import { Ecran, SousTitre, Grille, Suite } from './FinCoursePage.styles.js';
 
-// Va chercher la fin de course pis la donne aux panneaux.
-// Pour essayer sans jouer : /fin-course?course=1 (ou 2, 3).
+// va chercher la fin de course pis la donne aux panneaux
+// pour tester sans jouer, /fin-course?course=1, 2 ou 3
 function FinCoursePage() {
   const fin = useFinCourse();
   useSuivrePartie(); // amène à la sélection quand l'hôte continue

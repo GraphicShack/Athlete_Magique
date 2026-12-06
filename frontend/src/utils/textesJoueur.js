@@ -2,7 +2,7 @@
 
 import { obtenirPiste } from '@/services/regles.js';
 
-// Texte de chaque état ; un perso « debout » n'affiche rien.
+// le texte de chaque état, un perso debout affiche rien
 const ETATS = { tombe: 'tombé', elimine: 'éliminé' };
 
 // 0 → « Départ », 15 → « Case 15 », plus de 30 → « Arrivé ».
@@ -32,7 +32,7 @@ export function texteDetail({ personnage, position, etat }) {
   return [personnage.nom, textePosition(position), texteEtat(etat)].filter(Boolean).join(' · ');
 }
 
-// À la fin de la course : place 1, 2, ou null s'il n'a pas franchi la ligne.
+// à la fin de la course, place 1, 2 ou null s'il a pas fini
 export function textePlace(place) {
   if (place === 1) return '1re place : a franchi la ligne en premier';
   if (place === 2) return '2e place : a franchi la ligne en deuxième';

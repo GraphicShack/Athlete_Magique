@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Une ligne de réglage. C'est une <label> : cliquer n'importe où sur la ligne active le contrôle.
+// une ligne de réglage. C'est un <label> donc cliquer n'importe où sur la ligne active le contrôle
 export const Ligne = styled.label`
   display: flex;
   flex-wrap: wrap;
@@ -23,19 +23,19 @@ export const Ligne = styled.label`
   }
 `;
 
-// Le texte prend la place libre : un petit contrôle (interrupteur) reste à droite même sur cell.
+// le texte prend la place libre, donc un petit interrupteur reste à droite même sur cell
 export const Textes = styled.span`
   flex: 1 1 8rem;
   display: flex;
   flex-direction: column;
 `;
 
-// Nom du réglage, en gras.
+// le nom du réglage, en gras
 export const Nom = styled.span`
   font-weight: ${({ theme }) => theme.graisses.forte};
 `;
 
-// Petite phrase d'aide sous le nom.
+// petite phrase d'aide sous le nom
 export const Aide = styled.span`
   font-size: ${({ theme }) => theme.texte.sm};
   color: ${({ theme }) => theme.couleurs.gris700};

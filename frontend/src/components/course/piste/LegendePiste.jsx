@@ -5,10 +5,10 @@ import Jeton from '@/components/commun/jeu/Jeton.jsx';
 import imageRocher from '@/assets/images/rocher.png';
 import { ListeLegende, Element, Exemple, Carre, Image } from './LegendePiste.styles.js';
 
-// Affiche les 4 éléments de la légende.
+// les 4 éléments de la légende
 function LegendePiste() {
   const theme = useTheme();
-  // Un élément de légende : un exemple à gauche, son explication à droite.
+  // un élément, l'exemple à gauche pis l'explication à droite
   const elements = [
     { id: 'etoile', exemple: <Carre $couleur={theme.piste.etoile} />, texte: 'Étoile : +1 pt' },
     { id: 'rocher', exemple: <Image src={imageRocher} alt="" />, texte: 'Rocher : on trébuche' },

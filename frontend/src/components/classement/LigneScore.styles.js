@@ -3,14 +3,14 @@
 import styled from 'styled-components';
 import { cacheSurCell, Chiffre } from '@/components/commun/ui/Tableau.styles.js';
 
-// Le score ; sur cell, c'est la dernière case visible (coins arrondis).
+// le score, sur cell c'est la dernière case visible donc les coins sont ronds
 export const Score = styled(Chiffre)`
   @media ${({ theme }) => theme.medias.cell} {
     border-radius: ${({ theme }) => `0 ${theme.rayons.sm} ${theme.rayons.sm} 0`};
   }
 `;
 
-// Le type pis la date : cachés sur cell.
+// le type pis la date, cachés sur cell
 export const Type = styled.td`
   ${cacheSurCell}
 `;

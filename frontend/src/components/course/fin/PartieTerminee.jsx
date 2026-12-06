@@ -7,8 +7,8 @@ import { textePoints } from '@/utils/textesJoueur.js';
 import CHEMINS from '@/chemins.js';
 import { Rangee, Boutons } from './Suite.styles.js';
 
-// Affiche le ou les gagnants (rang 1).
-// Props : joueurs.
+// le ou les gagnants, ceux au rang 1
+// reçoit joueurs
 function PartieTerminee({ joueurs }) {
   const gagnants = joueurs.filter((joueur) => joueur.rang === 1);
   const noms = gagnants.map((joueur) => joueur.nom).join(' et ');

@@ -4,14 +4,14 @@ import styled from 'styled-components';
 import Liste from '@/components/commun/ui/Liste.jsx';
 import { rondCentre } from '@/styles/base/utilitaires.js';
 
-// Les étapes côte à côte ; elles passent à la ligne sur un écran étroit.
+// les étapes côte à côte, elles passent à la ligne sur un petit écran
 export const ListeEtapes = styled(Liste)`
   display: flex;
   flex-wrap: wrap;
   gap: ${({ theme }) => theme.espace(3)} ${({ theme }) => theme.espace(6)};
 `;
 
-// Une étape : sa pastille pis son nom, posés sur le fond noir de la page.
+// une étape, sa pastille pis son nom sur le fond noir
 export const Etape = styled.li`
   display: flex;
   align-items: center;
@@ -20,7 +20,7 @@ export const Etape = styled.li`
   font-weight: ${({ theme, $courante }) => ($courante ? theme.graisses.tresForte : theme.graisses.normale)};
 `;
 
-// Rond numéroté : plein pis blanc pour l'étape en cours, simplement entouré pour les autres.
+// rond avec un numéro, plein pis blanc pour l'étape en cours, juste un contour pour les autres
 export const Pastille = styled.span`
   ${rondCentre}
   width: 2rem;

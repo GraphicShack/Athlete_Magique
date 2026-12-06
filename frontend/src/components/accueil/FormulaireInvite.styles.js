@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Les éléments l'un sous l'autre.
+// les éléments un en dessous de l'autre
 export const Bloc = styled.div`
   display: flex;
   flex-direction: column;
@@ -15,7 +15,7 @@ export const SousTitre = styled.h3`
   font-size: ${({ theme }) => theme.texte.md};
 `;
 
-// Petite phrase d'explication sous le champ.
+// petite phrase d'explication sous le champ
 export const Aide = styled.p`
   margin: 0;
   font-size: ${({ theme }) => theme.texte.xs};

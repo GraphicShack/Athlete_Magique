@@ -5,7 +5,7 @@ import EtapesPartie from '@/components/commun/jeu/EtapesPartie.jsx';
 import CHEMINS from '@/chemins.js';
 import { Bloc } from './EnTeteCourse.styles.js';
 
-// Affiche l'en-tête commun avec le fil d'étapes pis « Quitter la partie ».
+// l'en-tête commun avec les étapes pis le bouton quitter
 function EnTeteCourse() {
   return (
     <Bloc>

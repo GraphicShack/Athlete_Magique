@@ -3,7 +3,7 @@
 import styled from 'styled-components';
 import { flottement } from '@/styles/animations/flottement.js';
 
-// Sur ordi, toujours la même taille (il est souvent à côté du logo) ; sur cell, elle suit la largeur (6vw).
+// sur ordi toujours la même taille parce qu'il est souvent à côté du logo, sur cell ça suit la largeur
 export const Titre = styled.h1`
   margin: 0;
   font-family: ${({ theme }) => theme.polices.titre};
@@ -18,12 +18,12 @@ export const Titre = styled.h1`
   }
 `;
 
-// Un mot du titre : un seul bloc, qui passe à la ligne en entier.
+// un mot du titre, il passe à la ligne au complet
 export const Mot = styled.span`
   display: inline-block;
 `;
 
-// Une lettre du titre, qui flotte (voir styles/animations/flottement.js).
+// une lettre du titre, qui flotte
 export const Lettre = styled.span`
   display: inline-block;
   ${flottement}

@@ -2,8 +2,8 @@
 
 import styled from 'styled-components';
 
-// Fond de la teinte du panneau très diluée ; gris clair si l'encadré est neutre.
-// Pourquoi min-height: 3lh : le texte garde tjrs la place de 3 lignes (lh = 1 ligne), faque le panneau du tour change jamais de hauteur.
+// fond de la couleur du panneau très pâle, ou gris clair si c'est neutre
+// min-height 3lh, le texte garde la place de 3 lignes donc le panneau change jamais de hauteur
 export const Encadre = styled.div`
   padding: ${({ theme }) => theme.espace(3)};
   border-radius: ${({ theme }) => theme.rayons.sm};

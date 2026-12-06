@@ -3,7 +3,7 @@
 import styled from 'styled-components';
 import Liste from '@/components/commun/ui/Liste.jsx';
 
-// La liste défile : elle prend la hauteur disponible dans une mise en page fixe, pis au plus 22rem ailleurs.
+// la liste défile, elle prend la place dispo sur ordi pis max 22rem ailleurs
 export const ListeEvenements = styled(Liste)`
   display: flex;
   flex-direction: column;
@@ -11,7 +11,7 @@ export const ListeEvenements = styled(Liste)`
   max-height: 22rem;
 `;
 
-// Un événement : « Tour N » à gauche, le texte à droite.
+// un événement, « Tour N » à gauche pis le texte à droite
 export const Ligne = styled.li`
   display: grid;
   grid-template-columns: auto 1fr;
@@ -23,7 +23,7 @@ export const Ligne = styled.li`
   font-size: ${({ theme }) => theme.texte.sm};
 `;
 
-// « Tour N », en gras, sans retour à la ligne.
+// « Tour N » en gras, sur une seule ligne
 export const Tour = styled.span`
   font-weight: ${({ theme }) => theme.graisses.forte};
   white-space: nowrap;

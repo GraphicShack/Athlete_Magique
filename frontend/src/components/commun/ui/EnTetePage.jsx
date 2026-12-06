@@ -3,8 +3,8 @@
 import imageLogo from '@/assets/images/logo.webp';
 import { Bandeau, Marque, Droite, Logo, Lien } from './EnTetePage.styles.js';
 
-// Affiche le logo à gauche pis le lien ou les actions à droite.
-// Props : lien ({ libelle, to } à droite), actions (contenu à droite à la place du lien), logo (false = pas de logo), children.
+// le logo à gauche pis le lien ou les actions à droite
+// reçoit lien, actions, logo pis children. logo false = pas de logo
 function EnTetePage({ lien, actions, logo = true, children }) {
   return (
     <Bandeau>

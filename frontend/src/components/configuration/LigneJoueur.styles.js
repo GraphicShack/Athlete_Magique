@@ -3,7 +3,7 @@
 import styled from 'styled-components';
 import { rondCentre } from '@/styles/base/utilitaires.js';
 
-// Carte blanche sur une ligne, avec une bande épaisse à gauche à la couleur du pion (comme CarteJoueur en course).
+// carte blanche sur une ligne, avec une grosse bande à gauche de la couleur du pion comme en course
 export const Carte = styled.li`
   display: flex;
   flex-wrap: wrap;
@@ -17,7 +17,7 @@ export const Carte = styled.li`
   background: ${({ theme }) => theme.couleurs.surface};
 `;
 
-// La pastille pis le nom, côte à côte.
+// la pastille pis le nom côte à côte
 export const NomJoueur = styled.span`
   display: inline-flex;
   align-items: center;
@@ -26,7 +26,7 @@ export const NomJoueur = styled.span`
   white-space: nowrap;
 `;
 
-// Rond numéroté, à la couleur du pion.
+// rond avec un numéro, de la couleur du pion
 export const Pastille = styled.span`
   ${rondCentre}
   width: 2rem;
@@ -36,7 +36,7 @@ export const Pastille = styled.span`
   font-family: ${({ theme }) => theme.polices.titre};
 `;
 
-// « Prêt » (point vert) ou « En attente » (point gris), poussé à droite.
+// « Prêt » avec un point vert ou « En attente » avec un point gris, poussé à droite
 export const Statut = styled.span`
   display: inline-flex;
   align-items: center;

@@ -8,7 +8,7 @@ export const Aide = styled.p`
   color: ${({ theme }) => theme.couleurs.gris700};
 `;
 
-// Le champ, puis le bouton sur toute la largeur. Le code s'écrit en gros pis espacé.
+// le champ, puis le bouton sur toute la largeur. Le code s'écrit en gros pis espacé
 export const Formulaire = styled.form`
   display: flex;
   flex-direction: column;
@@ -22,7 +22,7 @@ export const Formulaire = styled.form`
   }
 `;
 
-// Le message après « Rejoindre ».
+// le message après « Rejoindre »
 export const Message = styled.p`
   margin: ${({ theme }) => theme.espace(3)} 0 0;
   font-size: ${({ theme }) => theme.texte.sm};

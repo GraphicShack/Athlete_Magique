@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 const CHANCE = 1 / 100;
 const DUREE = 10_000; // ms
 
-// Renvoie true pendant la blague, sinon false. Tirée une seule fois, à l'ouverture.
+// send back true pendant la blague. Tirée une seule fois, à l'ouverture
 function useBlague() {
   const [blague, setBlague] = useState(() => Math.random() < CHANCE);
 

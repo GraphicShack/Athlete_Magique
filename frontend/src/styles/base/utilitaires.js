@@ -2,7 +2,7 @@
 
 import { css } from 'styled-components';
 
-// Forme ronde dont le contenu (initiales, chiffre) est centré (pastilles, jetons, avatars).
+// forme ronde avec le contenu centré, pour les pastilles, les jetons pis les avatars
 export const rondCentre = css`
   display: inline-flex;
   align-items: center;
@@ -10,7 +10,7 @@ export const rondCentre = css`
   border-radius: ${({ theme }) => theme.rayons.rond};
 `;
 
-// Cache un élément à l'écran, mais les lecteurs d'écran le lisent quand même.
+// cache un élément à l'écran, mais les lecteurs d'écran le lisent quand même
 export const cacheVisuellement = css`
   position: absolute;
   width: 1px;

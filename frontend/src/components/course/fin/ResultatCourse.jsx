@@ -6,11 +6,11 @@ import CarteJoueur from '@/components/course/joueurs/CarteJoueur.jsx';
 import { texteNom, textePlace, textePoints } from '@/utils/textesJoueur.js';
 import { Resultats } from './ResultatCourse.styles.js';
 
-// Ceux qui n'ont pas franchi la ligne (place null) vont à la fin.
+// ceux qui ont pas fini la course vont à la fin
 const parPlace = (a, b) => (a.place ?? 99) - (b.place ?? 99);
 
-// Affiche les cartes ; le gagnant est en évidence.
-// Props : joueurs.
+// les cartes, le gagnant est mis en évidence
+// reçoit joueurs
 function ResultatCourse({ joueurs }) {
   const theme = useTheme();
 

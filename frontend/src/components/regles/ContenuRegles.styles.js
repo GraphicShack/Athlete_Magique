@@ -3,7 +3,7 @@
 import styled from 'styled-components';
 import Panneau from '@/components/commun/ui/Panneau.jsx';
 
-// Une colonne, puis deux à partir d'un ordinateur portable.
+// une colonne, puis deux à partir d'un portable
 export const Grille = styled.div`
   display: grid;
   gap: ${({ theme }) => theme.espace(6)};
@@ -13,12 +13,12 @@ export const Grille = styled.div`
   }
 `;
 
-// Panneau qui occupe toute la largeur de la grille (les persos).
+// panneau qui prend toute la largeur de la grille, pour les persos
 export const PanneauLarge = styled(Panneau)`
   grid-column: 1 / -1;
 `;
 
-// Autant de colonnes de 15rem que la largeur le permet.
+// autant de colonnes de 15rem que ça rentre
 export const GrillePersonnages = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));

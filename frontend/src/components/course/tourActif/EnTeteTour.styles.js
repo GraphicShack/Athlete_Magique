@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Avatar du perso, puis le petit texte pis son nom.
+// l'avatar du perso, puis le petit texte pis son nom
 export const Bandeau = styled.div`
   display: flex;
   align-items: center;

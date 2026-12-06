@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Les éléments l'un sous l'autre.
+// les éléments un en dessous de l'autre
 export const Bloc = styled.section`
   display: flex;
   flex-direction: column;
@@ -13,14 +13,14 @@ export const Bloc = styled.section`
   }
 `;
 
-// Le logo du jeu, en haut de l'accroche : plus grand que dans l'en-tête des autres pages, mais à l'échelle du slogan.
+// le logo en haut de l'accroche, plus gros que dans l'en-tête des autres pages
 export const GrandLogo = styled.img`
   display: block;
   width: clamp(11rem, 20vw, 15rem);
   height: auto;
 `;
 
-// Gros slogan en italique très gras ; sa taille suit la largeur de l'écran (max 3,25rem).
+// gros slogan en italique très gras, sa taille suit la largeur de l'écran jusqu'à 3,25rem
 export const Slogan = styled.h1`
   margin: 0;
   font-family: ${({ theme }) => theme.polices.titre};
@@ -31,13 +31,13 @@ export const Slogan = styled.h1`
   letter-spacing: -0.02em;
 `;
 
-// Une ligne du slogan, dans une couleur de la palette (ex. $couleur="jaune").
+// une ligne du slogan dans une couleur de la palette, genre $couleur="jaune"
 export const Ligne = styled.span`
   display: block;
   color: ${({ theme, $couleur }) => theme.palette[$couleur]};
 `;
 
-// Court texte en gris clair, sur une largeur limitée pour rester lisible.
+// petit texte gris clair, pas trop large pour rester lisible
 export const Texte = styled.p`
   margin: 0;
   max-width: 36rem;

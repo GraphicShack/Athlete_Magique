@@ -3,7 +3,7 @@
 import styled from 'styled-components';
 import { Page } from '@/components/commun/ui/MiseEnPage.js';
 
-// Le vide en bas (3rem) est pour les boutons Règles pis Paramètres.
+// le vide en bas de 3rem est pour les boutons Règles pis Paramètres
 export const Ecran = styled(Page)`
   @media ${({ theme }) => theme.medias.ordi} {
     gap: ${({ theme }) => theme.espace(2)};
@@ -11,13 +11,13 @@ export const Ecran = styled(Page)`
   }
 `;
 
-// La phrase sous le titre.
+// la phrase sous le titre
 export const SousTitre = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.couleurs.texteSurPageDoux};
 `;
 
-// Une colonne sur cell. Sur ordi, deux colonnes égales ; la rangée du haut prend toute la hauteur qui reste.
+// une colonne sur cell, sur ordi deux colonnes égales, la rangée du haut prend la hauteur qui reste
 export const Grille = styled.div`
   display: grid;
   gap: ${({ theme }) => theme.espace(8)};
@@ -31,7 +31,7 @@ export const Grille = styled.div`
   }
 `;
 
-// La suite (prochaine course ou partie terminée), en dessous sur toute la largeur.
+// la suite, prochaine course ou partie terminée, en dessous sur toute la largeur
 export const Suite = styled.div`
   grid-column: 1 / -1;
 `;

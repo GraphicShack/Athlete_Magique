@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// La page : les blocs l'un sous l'autre. Sur ordi, elle a la hauteur du dessin (moins les marges du cadre, 3rem).
+// la page, les blocs un en dessous de l'autre. Sur ordi elle a la hauteur du dessin moins les marges
 export const Page = styled.div`
   flex: 1;
   padding-bottom: ${({ theme }) => theme.espace(16)};
@@ -17,7 +17,7 @@ export const Page = styled.div`
   }
 `;
 
-// Une colonne sur cell ; à partir de la tablette, le panneau principal (2 parts) pis la colonne de droite (1 part).
+// une colonne sur cell, à partir de la tablette le panneau principal à gauche pis une colonne à droite
 export const GrilleDeuxColonnes = styled.div`
   flex: 1;
   display: grid;

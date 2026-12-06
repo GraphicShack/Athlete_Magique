@@ -6,7 +6,7 @@ import { rideauBalayage } from './rideauBalayage.js';
 import { rideauCascade } from './rideauCascade.js';
 import { rideauVolets } from './rideauVolets.js';
 
-// Les noms possibles de <html data-rideau="…"> (voir hooks/useRideauAuHasard.js).
+// les noms possibles de <html data-rideau>
 export const RIDEAUX = ['arrondi', 'volets', 'balayage', 'cascade'];
 
 export const transitionsDePage = css`

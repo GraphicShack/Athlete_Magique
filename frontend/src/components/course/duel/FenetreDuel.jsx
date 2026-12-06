@@ -8,7 +8,7 @@ import useDuel from '@/hooks/duel/useDuel.js';
 import { messageDuel, boutonsDuel } from '@/utils/duel/textesDuel.js';
 import { Message } from './FenetreDuel.styles.js';
 
-// Props : duel (reçu du serveur, voir README), joueurs, idMoi.
+// reçoit duel, joueurs pis idMoi. Le format du duel est dans le README
 function FenetreDuel({ duel, joueurs, idMoi }) {
   const { etape, ouverte, enCours, erreur, accepter, fermer, surArretDes } = useDuel(duel, duel.idDuelliste === idMoi);
 

@@ -4,7 +4,7 @@ import Etiquette from '@/components/commun/ui/Etiquette.jsx';
 import PetitBouton from '@/components/commun/ui/PetitBouton.jsx';
 import { Carte, NomJoueur, Pastille, Statut } from './LigneJoueur.styles.js';
 
-// Affiche la ligne du joueur ; « Retirer » appelle onRetirer.
+// la ligne du joueur, « Retirer » appelle onRetirer
 function LigneJoueur({ numero, couleur, nom, hote = false, bot = false, pret = false, peutRetirer = false, onRetirer }) {
   return (
     <Carte $couleur={couleur}>

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 
-// React relit la boîte pis redessine le composant chaque fois qu'elle change.
+// React relit la boîte pis redessine le composant chaque fois qu'elle change
 function useBoite(boite) {
   return useSyncExternalStore(boite.abonner, boite.lire);
 }

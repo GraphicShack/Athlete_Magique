@@ -3,7 +3,7 @@
 
 import { Eclat, Scene, Cube, Face, Emplacement, Point, PlaceDe } from './De.styles.js';
 
-// Position des points pour chaque face, dans une grille 3 × 3 (cases numérotées 0 à 8).
+// où sont les points pour chaque face, dans une grille 3 × 3 numérotée de 0 à 8
 const POINTS = {
   1: [4],
   2: [0, 8],
@@ -13,7 +13,7 @@ const POINTS = {
   6: [0, 2, 3, 5, 6, 8],
 };
 
-// Où se trouve chaque face sur le cube (1 devant, 6 derrière, 3 à droite…), pis comment tourner le cube pour l'amener devant (rx, ry en degrés).
+// où est chaque face sur le cube, pis comment tourner le cube pour l'amener devant. rx pis ry en degrés
 const FACES = [
   { valeur: 1, place: 'rotateY(0deg)', rx: 0, ry: 0 },
   { valeur: 6, place: 'rotateY(180deg)', rx: 0, ry: 180 },
@@ -23,8 +23,8 @@ const FACES = [
   { valeur: 5, place: 'rotateX(-90deg)', rx: 90, ry: 0 },
 ];
 
-// Affiche le dé ; s'il roule, il appelle onArret à la fin.
-// Props : valeur (face à montrer, 1 à 6 ; null = juste la place du dé), roule (true = il roule), onArret.
+// le dé, s'il roule il appelle onArret à la fin
+// reçoit valeur, roule pis onArret. valeur null = juste la place du dé
 function De({ valeur, roule, onArret }) {
   if (!valeur) return <PlaceDe aria-hidden="true" />;
 

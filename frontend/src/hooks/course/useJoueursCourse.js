@@ -6,7 +6,7 @@ import usePionsAnimes from '@/hooks/course/usePionsAnimes.js';
 import { obtenirPersonnage } from '@/services/personnages.js';
 import { jetonsDesJoueurs } from '@/utils/piste/jetons.js';
 
-// Renvoie les joueurs, leurs jetons, pis enMouvement (true pendant qu'un pion avance ou se téléporte).
+// send back les joueurs, leurs jetons pis enMouvement, true pendant qu'un pion bouge
 function useJoueursCourse(joueursRecus, idActif) {
   const theme = useTheme();
   const teleportations = useTeleportations(joueursRecus);

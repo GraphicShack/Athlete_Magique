@@ -2,19 +2,19 @@
 
 import { css, keyframes } from 'styled-components';
 
-// Les nombres 0,618, 0,382 pis 0,271 servent juste à « mélanger » : le résultat a l'air aléatoire, mais il est toujours le même pour un même rang.
+// 0,618, 0,382 pis 0,271 servent juste à mélanger, ça a l'air au hasard mais c'est toujours pareil pour un même rang
 const melanger = (rang, nombre) => (rang * nombre) % 1; // entre 0 et 1
 
-// Le joueur a demandé moins d'animations : pas de confettis du tout.
+// le joueur veut moins d'animations -> pas de confettis
 const sansAnimationReduite = css`
   html[data-animations='reduites'] & {
     display: none;
   }
 `;
 
-// ---------- Explosion ----------.
+// ---------- explosion ----------
 
-// Jaillir vite jusqu'au point le plus haut, puis retomber de plus en plus vite en disparaissant.
+// jaillir vite jusqu'en haut, puis retomber de plus en plus vite en disparaissant
 const jaillir = keyframes`
   0% {
     transform: translate(0, 0) rotate(0deg) scale(0.6);
@@ -33,13 +33,13 @@ const jaillir = keyframes`
   }
 `;
 
-// Le style à mettre dans un morceau qui explose.
+// le style à mettre dans un confetti qui explose
 export const explosion = css`
   animation: ${jaillir} forwards;
   ${sansAnimationReduite}
 `;
 
-// Trajectoire d'un morceau qui explose, selon son rang (0, 1, 2…).
+// la trajectoire d'un confetti qui explose, selon son rang
 export function trajectoireConfetti(rang, total) {
   const melange = melanger(rang, 0.618);
   const angle = ((-160 + (140 * (rang + 0.5)) / total) * Math.PI) / 180; // en radians
@@ -55,9 +55,9 @@ export function trajectoireConfetti(rang, total) {
   };
 }
 
-// ---------- Pluie ----------.
+// ---------- pluie ----------
 
-// Tomber du haut de l'écran jusqu'en bas en se balançant de gauche à droite pis en tournant.
+// tomber du haut de l'écran jusqu'en bas en se balançant pis en tournant
 const tomber = keyframes`
   0% {
     transform: translate(0, -1.25rem) rotate(0deg);
@@ -70,13 +70,13 @@ const tomber = keyframes`
   }
 `;
 
-// Le style à mettre dans un morceau de pluie : il tombe à vitesse régulière, sans fin.
+// le style à mettre dans un confetti de pluie, il tombe à vitesse égale sans fin
 export const pluie = css`
   animation: ${tomber} linear infinite;
   ${sansAnimationReduite}
 `;
 
-// Trajectoire d'un morceau de pluie, selon son rang (0, 1, 2…).
+// la trajectoire d'un confetti de pluie, selon son rang
 export function trajectoirePluie(rang) {
   const duree = 3 + melanger(rang, 0.382) * 2.5; // entre 3 et 5,5 s
   const sens = rang % 2 === 0 ? 1 : -1;

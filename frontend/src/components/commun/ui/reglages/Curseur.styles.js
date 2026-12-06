@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Le curseur, au plus 12rem de large.
+// le curseur, max 12rem de large
 export const Glissiere = styled.input`
   width: min(12rem, 100%);
   accent-color: ${({ theme }) => theme.couleurs.encre};

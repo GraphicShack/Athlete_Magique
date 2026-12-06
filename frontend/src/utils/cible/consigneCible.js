@@ -5,7 +5,7 @@ const CONSIGNES = {
   ECHANGER: 'Avec qui veux-tu échanger de place ?',
 };
 
-// Une action inconnue a une question générale.
+// une action inconnue a une question générale
 export function consigneCible(type) {
   return CONSIGNES[type] ?? 'Choisis un personnage.';
 }

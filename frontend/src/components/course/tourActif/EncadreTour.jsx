@@ -2,7 +2,7 @@
 
 import { Encadre, Titre } from './EncadreTour.styles.js';
 
-// Affiche le titre, le texte pis les boutons (children) ; « neutre » = fond gris.
+// le titre, le texte pis les boutons. neutre = fond gris
 function EncadreTour({ titre, texte, neutre = false, children }) {
   return (
     <Encadre $neutre={neutre}>

@@ -2,8 +2,8 @@
 
 import { Pilule } from './Etiquette.styles.js';
 
-// Affiche le texte dans une pilule.
-// Props : children (le texte).
+// le texte dans une pilule
+// reçoit children, le texte
 function Etiquette({ children }) {
   return <Pilule>{children}</Pilule>;
 }

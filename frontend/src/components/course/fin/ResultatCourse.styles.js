@@ -3,9 +3,8 @@
 import styled from 'styled-components';
 import Liste from '@/components/commun/ui/Liste.jsx';
 
-// Les cartes l'une sous l'autre ; elles se partagent la hauteur du panneau.
-// Le cadre du gagnant dépasse de 9px : le padding lui fait de la place, pis la marge négative va chercher
-// cette place dans le bord du panneau.
+// les cartes une en dessous de l'autre, elles se partagent la hauteur
+// le cadre du gagnant dépasse de 9px, le padding lui fait de la place pis la marge négative la reprend sur le bord
 export const Resultats = styled(Liste)`
   flex: 1;
   display: flex;

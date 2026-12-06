@@ -4,7 +4,7 @@ import ChampTexte from '@/components/commun/ui/ChampTexte.jsx';
 import Bouton from '@/components/commun/ui/Bouton.jsx';
 import { Bloc, Champs, LienCreer } from './FormulaireCompte.styles.js';
 
-// Affiche le formulaire de connexion (visuel seulement).
+// le formulaire de connexion, c'est juste visuel pour l'instant
 function FormulaireCompte() {
   return (
     <Bloc>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-// Renvoie vue (la partie à montrer) pis de : { valeur (sa face), roule, surArret (à appeler quand il s'arrête) }.
+// send back vue, la partie à montrer, pis de avec valeur, roule pis surArret
 function usePartieAffichee(partie) {
   const [avant, setAvant] = useState(partie); // la dernière partie montrée au complet
 

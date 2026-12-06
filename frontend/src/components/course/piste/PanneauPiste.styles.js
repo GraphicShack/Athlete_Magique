@@ -2,8 +2,8 @@
 
 import styled from 'styled-components';
 
-// La place réservée au plateau dans le panneau.
-// Pourquoi container-type: size : ça donne au plateau la taille de cette zone (unités cqw/cqh) pour qu'il fit sans dépasser.
+// la place du plateau dans le panneau
+// container-type size donne la taille de la zone au plateau, comme ça il rentre sans dépasser
 export const ZonePlateau = styled.div`
   display: flex;
   align-items: center;
@@ -16,6 +16,6 @@ export const ZonePlateau = styled.div`
   }
 `;
 
-// La légende, en petit sous le plateau.
+// la légende en petit sous le plateau
 export const ZoneLegende = styled.div`
 `;

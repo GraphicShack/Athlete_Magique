@@ -3,7 +3,7 @@
 import styled from 'styled-components';
 import Liste from '@/components/commun/ui/Liste.jsx';
 
-// Les éléments côte à côte, en petit, qui passent à la ligne si besoin.
+// les éléments côte à côte en petit, ils passent à la ligne si besoin
 export const ListeLegende = styled(Liste)`
   margin-top: ${({ theme }) => theme.espace(2)};
   display: flex;
@@ -21,7 +21,7 @@ export const Element = styled.li`
   gap: ${({ theme }) => theme.espace(1.5)};
 `;
 
-// L'exemple à gauche de chaque explication, toujours de la même petite taille (0,9rem).
+// l'exemple à gauche de chaque explication, toujours de la même petite taille
 export const Exemple = styled.span`
   display: inline-flex;
   align-items: center;
@@ -36,7 +36,7 @@ export const Exemple = styled.span`
   }
 `;
 
-// Petit carré de couleur, comme une case de la piste.
+// petit carré de couleur, comme une case de la piste
 export const Carre = styled.span`
   width: 100%;
   height: 100%;
@@ -44,7 +44,7 @@ export const Carre = styled.span`
   background: ${({ $couleur }) => $couleur};
 `;
 
-// Petit dessin (ex. le rocher).
+// petit dessin, genre le rocher
 export const Image = styled.img`
   width: 100%;
   height: 100%;

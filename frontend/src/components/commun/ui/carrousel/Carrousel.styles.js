@@ -4,7 +4,7 @@
 import styled, { css } from 'styled-components';
 import { COURBE } from '@/styles/animations/animations.js';
 
-// Flèche gauche, scène, flèche droite.
+// flèche gauche, scène, flèche droite
 export const Cadre = styled.div`
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -12,7 +12,7 @@ export const Cadre = styled.div`
   gap: ${({ theme }) => theme.espace(2)};
 `;
 
-// La scène donne la perspective ; les diapositives sont toutes posées au centre, puis décalées.
+// la scène donne la perspective, les cartes sont toutes au centre puis décalées
 export const Scene = styled.div`
   position: relative;
   height: 29rem;
@@ -34,7 +34,7 @@ export const Scene = styled.div`
   }
 `;
 
-// Une carte : posée au centre de la scène, puis déplacée par « transform » (voir utils/placement.js).
+// une carte, posée au centre puis déplacée par transform
 export const Diapo = styled.div`
   position: absolute;
   top: 50%;
@@ -70,7 +70,7 @@ export const Diapo = styled.div`
     `}
 `;
 
-// Boutons ronds ‹ pis ›.
+// les boutons ronds ‹ pis ›
 export const Fleche = styled.button`
   width: 2.75rem;
   height: 2.75rem;

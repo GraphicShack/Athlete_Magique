@@ -3,8 +3,8 @@
 import styled from 'styled-components';
 import { COLONNES, RANGEES } from '@/utils/piste/dispositionPiste.js';
 
-// Le plateau garde toujours les proportions de la grille (8 colonnes sur 4 rangées).
-// Pourquoi container-type: inline-size : à l'intérieur, 1cqw = 1 % de la largeur du plateau ; les pions pis les numéros grossissent avec lui.
+// le plateau garde toujours les proportions de la grille, 8 colonnes sur 4 rangées
+// container-type inline-size, 1cqw = 1 % de la largeur du plateau, donc les pions pis les numéros grossissent avec lui
 export const Plateau = styled.div`
   container-type: inline-size;
   width: 100%;
@@ -21,7 +21,7 @@ export const Plateau = styled.div`
     inset 0 0 0 0.375rem ${({ theme }) => theme.piste.contour};
 `;
 
-// Ce qui est commun au Départ pis à l'Arrivée : une case de la grille, à la place donnée.
+// commun au Départ pis à l'Arrivée, une case de la grille à sa place
 const PlaceSpeciale = styled.div`
   grid-column: ${({ $colonne }) => $colonne};
   grid-row: ${({ $rangee }) => $rangee};
@@ -35,13 +35,13 @@ const PlaceSpeciale = styled.div`
   border-radius: min(${({ theme }) => theme.rayons.sm}, 15%);
 `;
 
-// Case Départ, bleue.
+// la case Départ, en bleu
 export const Depart = styled(PlaceSpeciale)`
   background: ${({ theme }) => theme.piste.depart};
   color: ${({ theme }) => theme.piste.departTexte};
 `;
 
-// Case Arrivée : damier noir pis blanc, comme une ligne d'arrivée.
+// la case Arrivée, en damier noir pis blanc comme une vraie ligne d'arrivée
 export const Arrivee = styled(PlaceSpeciale)`
   background: repeating-conic-gradient(
       ${({ theme }) => theme.piste.arrivee} 0% 25%,
@@ -50,7 +50,7 @@ export const Arrivee = styled(PlaceSpeciale)`
     0 0 / 50% 50%;
 `;
 
-// « Départ » ou « Arrivée », en haut de la case.
+// « Départ » ou « Arrivée » en haut de la case
 export const Nom = styled.span`
   position: absolute;
   top: 6%;
@@ -65,7 +65,7 @@ export const Nom = styled.span`
   text-transform: uppercase;
 `;
 
-// Les jetons posés sur le Départ ou l'Arrivée, en bas de la case.
+// les jetons sur le Départ ou l'Arrivée, en bas de la case
 export const Jetons = styled.div`
   position: absolute;
   bottom: 6%;

@@ -13,8 +13,8 @@ import useJoueursCourse from '@/hooks/course/useJoueursCourse.js';
 import { lignesJournal } from '@/utils/journal/lignesJournal.js';
 import { Ecran, EnTete, Colonne, Bloc } from './EcranCourse.styles.js';
 
-// Donne à chaque bloc ce qu'il affiche.
-// Props : partie (reçue du serveur, voir README).
+// donne à chaque bloc ce qu'il affiche
+// reçoit la partie du serveur, le format est dans le README
 function EcranCourse({ partie }) {
   const { numerosVisibles } = useOutletContext(); // réglage gardé dans App
 
@@ -54,7 +54,7 @@ function EcranCourse({ partie }) {
               bloque={de.roule || enMouvement || Boolean(vue.duel)}
             />
           ) : (
-            // key : un nouveau joueur = un nouveau panneau (pis un nouveau tirage de la blague).
+            // key = nouveau joueur -> nouveau panneau pis nouvelle blague
             <AttenteTour key={actif.id} joueur={actif.nom} bot={actif.bot} personnage={actif.personnage} />
           )}
         </Bloc>
@@ -63,7 +63,7 @@ function EcranCourse({ partie }) {
         </Bloc>
       </Colonne>
 
-      {/* Le duel attend que les pions soient rendus. key : un nouveau duel = une nouvelle fenêtre. */}
+      {/* le duel attend que les pions aient fini de bouger. key = nouveau duel -> nouvelle fenêtre */}
       {vue.duel && !enMouvement && <FenetreDuel key={vue.duel.id} duel={vue.duel} joueurs={joueurs} idMoi={vue.idMoi} />}
     </Ecran>
   );

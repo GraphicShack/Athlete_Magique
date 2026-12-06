@@ -2,7 +2,7 @@
 
 import { CARACTERES_CODE, LONGUEUR_CODE } from '@/utils/salon/genererCode.js';
 
-// Garde juste les caractères permis, en majuscules, 6 max.
+// garde juste les caractères permis, en majuscules, 6 max
 export function nettoyerCode(texte) {
   return [...texte.toUpperCase()]
     .filter((caractere) => CARACTERES_CODE.includes(caractere))

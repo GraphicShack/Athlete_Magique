@@ -8,8 +8,8 @@ import Curseur from '@/components/commun/ui/reglages/Curseur.jsx';
 import VitesseBots from './VitesseBots.jsx';
 import { Grille, Actions } from './ContenuParametres.styles.js';
 
-// Affiche les panneaux de réglages (branchés pour l'instant : son, affichage pis vitesse des bots).
-// Props : son, affichage (les réglages), onEnregistrer (appelé au clic sur « Enregistrer »).
+// les panneaux de réglages, pour l'instant le son, l'affichage pis la vitesse des bots marchent
+// reçoit son, affichage pis onEnregistrer, appelé quand on clique sur « Enregistrer »
 function ContenuParametres({ son, affichage, onEnregistrer }) {
   return (
     <>

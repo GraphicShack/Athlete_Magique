@@ -2,10 +2,10 @@
 
 import styled from 'styled-components';
 
-// Couleur de la teinte, ou blanc si le panneau n'en a pas.
+// la couleur de la teinte, ou blanc si y'en a pas
 const couleurTeinte = ({ theme, $teinte }) => theme.teintes[$teinte] ?? theme.couleurs.surface;
 
-// La carte : fond blanc, contour noir, coins arrondis pis cadre rétro.
+// la carte, fond blanc, contour noir, coins ronds pis cadre rétro
 export const Cadre = styled.section`
   --teinte: ${couleurTeinte};
   display: flex;
@@ -19,7 +19,7 @@ export const Cadre = styled.section`
   box-shadow: ${({ theme, $enEvidence }) => ($enEvidence ? theme.ombres.cadreFort : theme.ombres.cadre)};
 `;
 
-// Bandeau de titre, de la couleur du sujet ; le petit texte passe dessous s'il manque de place.
+// bandeau du titre de la couleur du sujet, le petit texte passe en dessous s'il manque de place
 export const Bandeau = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -31,7 +31,7 @@ export const Bandeau = styled.div`
   border-bottom: ${({ theme }) => theme.bordures.contour};
 `;
 
-// Titre en italique très gras, comme les accroches du livret.
+// titre en italique très gras comme dans le livret
 export const Titre = styled.h2`
   margin: 0;
   font-size: ${({ theme }) => theme.texte.lg};
@@ -39,13 +39,13 @@ export const Titre = styled.h2`
   font-weight: 900;
 `;
 
-// Petit texte à droite du titre.
+// petit texte à droite du titre
 export const Aside = styled.span`
   font-size: ${({ theme }) => theme.texte.xs};
   font-weight: ${({ theme }) => theme.graisses.moyenne};
 `;
 
-// Le contenu remplit le reste de la carte.
+// le contenu remplit le reste de la carte
 export const Contenu = styled.div`
   display: flex;
   flex-direction: column;

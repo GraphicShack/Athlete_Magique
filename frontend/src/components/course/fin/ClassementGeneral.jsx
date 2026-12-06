@@ -8,8 +8,8 @@ import { Contenu, TableauPlein, Detail, Points, Explication } from './Classement
 // « 0 victoire », « 2 victoires ».
 const texteVictoires = (nombre) => `${nombre} ${nombre > 1 ? 'victoires' : 'victoire'}`;
 
-// Affiche une ligne par joueur, dans l'ordre du classement.
-// Props : numero (de la course finie), joueurs.
+// une ligne par joueur, dans l'ordre du classement
+// reçoit numero de la course finie pis joueurs
 function ClassementGeneral({ numero, joueurs }) {
   return (
     <Panneau titre="Classement général" teinte="pointage">

@@ -3,11 +3,10 @@
 import { useId } from 'react';
 import { Segments, Segment } from './BarreChoix.styles.js';
 
-// Affiche un bouton radio par option ; onChange reçoit l'option cochée.
-// Props : options (les choix : textes ou nombres), valeur (le choix coché), onChange (reçoit le choix), inactifs (choix grisés),
-// libelle (fonction : le texte d'un choix, sinon le choix lui-même), + aria-label ou aria-labelledby.
+// un bouton radio par option, onChange reçoit l'option cochée
+// reçoit options, valeur, onChange, inactifs, libelle pis aria-label. libelle = une fonction qui donne le texte d'un choix
 function BarreChoix({ options, valeur, onChange, inactifs = [], libelle = (option) => option, ...props }) {
-  // Les boutons radio d'un même groupe doivent partager un nom unique.
+  // les boutons radio d'un même groupe doivent avoir le même nom unique
   const nom = useId();
 
   return (

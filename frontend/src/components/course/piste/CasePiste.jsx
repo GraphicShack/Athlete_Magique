@@ -4,8 +4,8 @@ import { positionCase, estRepere, indiceCouleur } from '@/utils/piste/dispositio
 import imageRocher from '@/assets/images/rocher.png';
 import { Carre, Numero, PetitNumero, Rocher, Jetons } from './CasePiste.styles.js';
 
-// Affiche la case à sa place dans la grille, avec ses jetons (children).
-// Props : numero, type ('normale', 'etoile' ou 'rocher'), numeroVisible (réglage des paramètres), children.
+// la case à sa place dans la grille, avec ses jetons dedans
+// reçoit numero, type, numeroVisible pis children. type = normale, etoile ou rocher
 function CasePiste({ numero, type = 'normale', numeroVisible = true, children }) {
   const { colonne, rangee } = positionCase(numero);
   const repere = estRepere(numero);

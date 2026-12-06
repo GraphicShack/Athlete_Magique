@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Trait horizontal avec le mot « ou » au milieu.
+// une ligne avec le mot « ou » au milieu
 export const Separateur = styled.p`
   display: flex;
   align-items: center;

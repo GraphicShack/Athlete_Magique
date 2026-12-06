@@ -25,7 +25,7 @@ function SelectionPage() {
       <TitreArcEnCiel>Choisissez votre personnage</TitreArcEnCiel>
 
       {selection ? (
-        // key : une nouvelle course = un nouvel écran (le carrousel repart du début).
+        // key = nouvelle course -> nouvel écran, le carrousel repart du début
         <EcranSelection key={selection.course.numero} selection={selection} />
       ) : (
         <Panneau titre="Les personnages" teinte="personnages">

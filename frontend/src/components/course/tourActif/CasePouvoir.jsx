@@ -3,7 +3,7 @@
 import EncadreTour from './EncadreTour.jsx';
 import BoutonsAction from './BoutonsAction.jsx';
 
-// Affiche le pouvoir pis ses boutons.
+// le pouvoir pis ses boutons
 function CasePouvoir({ pouvoir, actions, onAction }) {
   return (
     <EncadreTour titre={pouvoir.titre} texte={pouvoir.description}>

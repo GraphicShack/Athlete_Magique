@@ -5,8 +5,8 @@ import { rondCentre } from '@/styles/base/utilitaires.js';
 import { sautJeton } from '@/styles/animations/sautJeton.js';
 import { FONDUS } from '@/styles/animations/teleportation.js';
 
-// Disque à contour blanc, puis un anneau noir (ou rouge s'il est actif).
-// Pourquoi 5.6cqw : le pion suit la largeur du plateau (cqw), avec un min pis un max (clamp) pour rester lisible.
+// un disque avec contour blanc, puis un anneau noir ou rouge s'il est actif
+// 5.6cqw -> le pion suit la largeur du plateau, clamp lui donne un min pis un max pour rester lisible
 export const Disque = styled.span`
   ${rondCentre}
   flex-shrink: 0;
@@ -30,7 +30,7 @@ export const Disque = styled.span`
   ${({ $fondu }) => FONDUS[$fondu]}
 `;
 
-// L'image du perso, qui remplit le rond.
+// l'image du perso, qui remplit le rond
 export const Image = styled.img`
   display: block;
   width: 100%;

@@ -2,8 +2,8 @@
 
 import styled, { keyframes } from 'styled-components';
 
-// Tout est centré, au milieu de l'écran.
-// Pourquoi 3rem : les marges du cadre (App) ; min-height sert si le cadre lui-même a planté.
+// tout est centré au milieu de l'écran
+// 3rem = les marges du cadre. min-height sert si le cadre lui-même a planté
 export const Ecran = styled.div`
   flex: 1;
   min-height: calc(var(--hauteur-ecran) - 3rem);
@@ -19,7 +19,7 @@ export const Ecran = styled.div`
   }
 `;
 
-// Le perso se balance, couché comme un pion tombé.
+// le perso se balance, couché comme un pion tombé
 const balancer = keyframes`
   from { rotate: 78deg; }
   to { rotate: 100deg; }

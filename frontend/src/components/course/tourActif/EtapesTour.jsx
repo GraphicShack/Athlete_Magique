@@ -3,21 +3,21 @@
 import { ETAPES } from '@/utils/tour/textesTour.js';
 import { ListeEtapes, Etape, Pastille, Libelle } from './EtapesTour.styles.js';
 
-// Statut d'une étape par rapport à l'étape en cours : 'passee', 'courante' ou 'avenir'.
+// le statut d'une étape comparé à celle en cours, passee, courante ou avenir
 function statutEtape(numero, etapeCourante) {
   if (numero === etapeCourante) return 'courante';
   if (numero < etapeCourante) return 'passee';
   return 'avenir';
 }
 
-// Affiche les 4 pastilles ; seul le nom de l'étape en cours est visible.
+// les 4 pastilles, on voit juste le nom de l'étape en cours
 function EtapesTour({ etapeCourante }) {
   return (
     <ListeEtapes>
       {Object.values(ETAPES).map(({ numero, titre }) => {
         const statut = statutEtape(numero, etapeCourante);
         return (
-          // aria-current : les lecteurs d'écran annoncent l'étape en cours.
+          // aria-current = les lecteurs d'écran annoncent l'étape en cours
           <Etape
             key={numero}
             $statut={statut}

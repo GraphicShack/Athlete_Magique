@@ -2,7 +2,7 @@
 
 import styled, { css } from 'styled-components';
 
-// Fond pis texte de la case selon son type (le thème donne toutes les couleurs de la piste).
+// le fond pis le texte selon le type de case, les couleurs viennent du thème
 const couleurs = ({ theme, $type, $repere, $indice }) => {
   if ($type === 'etoile') return css`background: ${theme.piste.etoile}; color: ${theme.piste.etoileTexte};`;
   if ($type === 'rocher') return css`background: ${theme.piste.rocher}; color: ${theme.piste.rocherTexte};`;
@@ -10,7 +10,7 @@ const couleurs = ({ theme, $type, $repere, $indice }) => {
   return css`background: ${theme.piste.cases[$indice]}; color: ${theme.piste.texteCase};`;
 };
 
-// La case : un carré placé dans la grille du plateau.
+// la case, un carré placé dans la grille du plateau
 export const Carre = styled.div`
   grid-column: ${({ $colonne }) => $colonne};
   grid-row: ${({ $rangee }) => $rangee};
@@ -24,7 +24,7 @@ export const Carre = styled.div`
   ${couleurs}
 `;
 
-// Gros numéro (repères pis étoiles) ; sa taille suit la largeur du plateau (cqw).
+// gros numéro pour les repères pis les étoiles, il grossit avec le plateau
 export const Numero = styled.span`
   font-family: ${({ theme }) => theme.polices.titre};
   font-size: clamp(0.6rem, 3.6cqw, 1.8rem);
@@ -33,7 +33,7 @@ export const Numero = styled.span`
   white-space: nowrap;
 `;
 
-// Petit numéro, en haut à gauche des autres cases.
+// petit numéro en haut à gauche des autres cases
 export const PetitNumero = styled.span`
   position: absolute;
   z-index: 1; /* au-dessus du rocher */
@@ -44,7 +44,7 @@ export const PetitNumero = styled.span`
   opacity: 0.85;
 `;
 
-// Le dessin du rocher, centré dans la case (les jetons passent par-dessus).
+// le dessin du rocher au centre, les jetons passent par-dessus
 export const Rocher = styled.img`
   position: absolute;
   inset: 12%;
@@ -54,7 +54,7 @@ export const Rocher = styled.img`
   pointer-events: none;
 `;
 
-// Les jetons, centrés par-dessus la case.
+// les jetons centrés par-dessus la case
 export const Jetons = styled.div`
   position: absolute;
   inset: 0;

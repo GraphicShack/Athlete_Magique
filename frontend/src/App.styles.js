@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Le cadre de toutes les pages : centré, pis au moins de la hauteur du dessin (voir StyleGlobal.js).
+// le cadre de toutes les pages, centré pis au moins de la hauteur du dessin
 export const Cadre = styled.main`
   display: flex;
   flex-direction: column;
@@ -13,8 +13,8 @@ export const Cadre = styled.main`
   padding: ${({ theme }) => theme.espace(6)};
 `;
 
-// Coin en bas à droite du dessin, qui reste en place quand la page défile.
-// --marge-x pis --marge-y : sur un écran plus large ou plus haut que le dessin, le coin reste à la même place dans le dessin.
+// le coin en bas à droite du dessin, il bouge pas quand la page défile
+// --marge-x pis --marge-y -> sur un écran plus large ou plus haut que le dessin, le coin reste à la même place
 export const CoinFlottant = styled.div`
   position: fixed;
   right: calc(var(--marge-x) + ${({ theme }) => theme.espace(4)});

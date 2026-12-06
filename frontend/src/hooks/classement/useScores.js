@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { obtenirScores } from '@/services/serveur/scores.js';
 
-// Renvoie les scores, l'état ('chargement', 'pret' ou 'erreur'), pis reessayer.
+// send back les scores, l'état pis reessayer. état = chargement, pret ou erreur
 function useScores(filtre) {
   const [scores, setScores] = useState([]);
   const [etat, setEtat] = useState('chargement');

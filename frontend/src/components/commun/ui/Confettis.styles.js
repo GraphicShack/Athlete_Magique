@@ -3,7 +3,7 @@
 import styled, { css } from 'styled-components';
 import { explosion } from '@/styles/animations/confettis.js';
 
-// Calque transparent posé sur tout le parent. pointer-events: none : les clics passent au travers.
+// calque transparent sur tout le parent. pointer-events none -> les clics passent au travers
 export const Zone = styled.span`
   position: absolute;
   inset: 0;
@@ -11,7 +11,7 @@ export const Zone = styled.span`
   pointer-events: none;
 `;
 
-// Forme d'un morceau : petit rectangle, ou rond un morceau sur trois ($rond), avec un contour noir comme le reste du jeu.
+// la forme d'un confetti, un petit rectangle ou un rond une fois sur trois, avec un contour noir
 export const formeConfetti = css`
   position: absolute;
   width: 0.5rem;
@@ -20,7 +20,7 @@ export const formeConfetti = css`
   border-radius: ${({ $rond, theme }) => ($rond ? theme.rayons.rond : '0.125rem')};
 `;
 
-// Un morceau qui explose : posé au centre du calque, puis lancé par l'animation « explosion ».
+// un confetti qui explose, il part du centre pis l'anim le lance
 export const Morceau = styled.span`
   ${formeConfetti}
   top: 50%;

@@ -3,10 +3,10 @@
 import { nomJoueur, nomPersonnage } from '@/utils/journal/nomsJournal.js';
 import { PHRASES } from '@/utils/journal/phrasesJournal.js';
 
-// Les cases à préciser entre parenthèses (les autres causes sont évidentes).
+// les cases à préciser entre parenthèses, les autres causes sont évidentes
 const CASES = { rocher: 'rocher', etoile: 'case Étoile' };
 
-// Ajoute la cause à la fin de la phrase : un pouvoir, un rocher ou une case Étoile.
+// ajoute la cause à la fin de la phrase, un pouvoir, un rocher ou une étoile
 function ajouterCause(phrase, cause) {
   const sansPoint = phrase.slice(0, -1);
   if (cause?.genre === 'pouvoir') return `${sansPoint} (pouvoir : ${nomPersonnage(cause.id)}).`;
@@ -14,7 +14,7 @@ function ajouterCause(phrase, cause) {
   return phrase;
 }
 
-// Renvoie la phrase de l'événement ; joueurs sert à trouver les noms.
+// send back la phrase de l'événement, joueurs sert à trouver les noms
 export function texteEvenement(evenement, joueurs) {
   const ecrire = PHRASES[evenement.type];
   if (!ecrire) return `Événement : ${evenement.type}.`;

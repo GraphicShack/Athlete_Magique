@@ -4,14 +4,14 @@ import styled from 'styled-components';
 import Liste from '@/components/commun/ui/Liste.jsx';
 import { rondCentre, cacheVisuellement } from '@/styles/base/utilitaires.js';
 
-// Couleur de la pastille numérotée selon le statut.
+// la couleur de la pastille selon le statut
 const COULEURS_PASTILLE = {
   passee: (theme) => theme.couleurs.gris700,
   courante: (theme) => theme.couleurs.encre,
   avenir: (theme) => theme.couleurs.gris300,
 };
 
-// Les étapes côte à côte, sur une ligne.
+// les étapes côte à côte sur une ligne
 export const ListeEtapes = styled(Liste)`
   display: flex;
   flex-wrap: wrap;
@@ -19,7 +19,7 @@ export const ListeEtapes = styled(Liste)`
   gap: ${({ theme }) => theme.espace(1.5)};
 `;
 
-// Une étape : sa pastille et son nom ; l'étape en cours est en noir et en gras.
+// une étape, sa pastille pis son nom, celle en cours est en noir pis en gras
 export const Etape = styled.li`
   display: flex;
   align-items: center;
@@ -28,7 +28,7 @@ export const Etape = styled.li`
   font-weight: ${({ theme, $statut }) => ($statut === 'courante' ? theme.graisses.tresForte : theme.graisses.normale)};
 `;
 
-// Petit rond avec le numéro de l'étape.
+// petit rond avec le numéro de l'étape
 export const Pastille = styled.span`
   ${rondCentre}
   width: 1.5rem;
@@ -39,7 +39,7 @@ export const Pastille = styled.span`
   font-weight: ${({ theme }) => theme.graisses.forte};
 `;
 
-// Le nom de l'étape ; caché à l'écran (mais lu par les lecteurs d'écran) si $cache est vrai.
+// le nom de l'étape, caché à l'écran mais lu par les lecteurs d'écran si $cache
 export const Libelle = styled.span`
   ${({ $cache }) => $cache && cacheVisuellement}
 `;

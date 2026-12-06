@@ -5,7 +5,7 @@ import FormulaireInvite from './FormulaireInvite.jsx';
 import FormulaireCompte from './FormulaireCompte.jsx';
 import { Separateur } from './PanneauConnexion.styles.js';
 
-// Affiche les 2 formulaires séparés par « ou ».
+// les 2 formulaires séparés par « ou »
 function PanneauConnexion() {
   return (
     <Panneau titre="Commencer une partie" teinte="preparation" enEvidence>

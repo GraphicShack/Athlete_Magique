@@ -3,7 +3,7 @@
 import { envoyer, ecouter } from '@/services/serveur/serveur.js';
 import { creerBoite } from '@/utils/creerBoite.js';
 
-// La dernière sélection reçue (null si aucune).
+// la dernière sélection reçue, ou null
 export const selectionRecue = creerBoite(null);
 ecouter('selection:etat', selectionRecue.changer);
 

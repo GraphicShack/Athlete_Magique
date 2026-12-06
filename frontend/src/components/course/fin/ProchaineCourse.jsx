@@ -10,8 +10,8 @@ import { textePoints } from '@/utils/textesJoueur.js';
 import CHEMINS from '@/chemins.js';
 import { Rangee, Boutons } from './Suite.styles.js';
 
-// « Course suivante » le demande au serveur ; c'est lui qui amène tout le monde à la sélection (voir useSuivrePartie.js).
-// Props : numero (de la course finie), nombreCourses, ordreChoix (les noms).
+// « Course suivante » envoie la demande, c'est le serveur qui amène tout le monde à la sélection, voir useSuivrePartie
+// reçoit numero de la course finie, nombreCourses pis ordreChoix
 function ProchaineCourse({ numero, nombreCourses, ordreChoix }) {
   const { enCours, erreur, faire } = useDemande();
 
