@@ -2,7 +2,7 @@
 
 import { DepotParties } from '../contrats/DepotParties.js';
 import { executerDansTransaction } from '../config/database.js';
-import { CODES, refuser } from '../services/erreurs/ErreurJeu.js';
+import { CODES_API as CODES, refuserApi as refuser } from '../services/erreurs/erreursAuthBd.js';
 
 const TYPE_API_VERS_BD = {
   compte: 'account',

@@ -15,8 +15,8 @@ export class RegistreSalons extends ObservateurSalon {
     this.#observateurs = observateurs;
   }
 
-  creer(pseudoHote, identiteHote = {}) {
-    const salon = new Salon({ code: this.#nouveauCode(), pseudoHote, identiteHote, ...this.#deps });
+  creer(pseudoHote) {
+    const salon = new Salon({ code: this.#nouveauCode(), pseudoHote, ...this.#deps });
     [this, ...this.#observateurs].forEach((observateur) => salon.abonner(observateur));
     this.#salons.set(salon.code, salon);
     return salon;

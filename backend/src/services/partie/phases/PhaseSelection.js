@@ -66,19 +66,13 @@ export class PhaseSelection extends Phase {
     const idPersonnage = this.partie.strategieBot.choisirPersonnage({
       idPion,
       personnagesLibres: this.#selection.personnagesLibres,
-      choixActuels: this.#selection.choix,
-      numeroCourse: this.#numero,
     });
     this.#selection.choisir(idPersonnage);
   }
 
   #lancerCourse() {
     this.partie.changerPhase(
-      new PhaseCourse(this.partie, {
-        numeroCourse: this.#numero,
-        choix: this.#selection.choix,
-        personnagesTires: this.#selection.personnagesTires,
-      })
+      new PhaseCourse(this.partie, { numeroCourse: this.#numero, choix: this.#selection.choix })
     );
   }
 }

@@ -1,78 +1,93 @@
 # Backend - Athlète Magique
 
-Serveur Node.js + Express + Socket.IO + MySQL 8.0 pour jouer en ligne sur `localhost` ou sur le réseau local. Il gère les salons, l'authentification (comptes JWT et sessions invité), les tours, les bots tactiques, les déconnexions et la persistance transactionnelle des parties.
+Serveur Node.js + Socket.IO pour jouer en ligne. Il gère les salons, les tours, les bots et les déconnexions.
+Il connait pas les règles d'une course : il les demande au moteur de jeu (personne 1).
 
-## Lancer en local (`localhost`)
+## Lancer
 
 ```bash
-# 1. À la racine : démarrer MySQL 8.0 local
-docker compose up -d
-
-# 2. Dans backend/ : configurer, migrer et démarrer
 cd backend
-cp .env.example .env      # Sous PowerShell : Copy-Item .env.example .env
 npm install
-npm run db:setup          # Schéma + 10 personnages + migrations 001..005
-npm start                 # ou `npm run dev` pour rechargement automatique
+npm start        # ou npm run dev pour redémarrer quand on modifie
+npm test
 ```
 
-Pour exécuter tous les tests (unitaires, bots, Socket.IO et intégration MySQL sur `athlete_magique_test`) :
+Pour l'interface branchée sur le serveur : dans `frontend`, `npm run dev:enligne`.
+(`npm run dev` utilise encore le faux serveur.)
+
+## Jouer sur plusieurs ordis
+
+Un seul ordi roule le serveur, les autres ont juste besoin d'un navigateur.
 
 ```bash
-npm test
-# Ou pour échouer explicitement si MySQL n'est pas joignable :
-# PowerShell : $env:REQUIRE_MYSQL_TESTS="true"; npm test
+cd frontend && npm run build:enligne
+cd ../backend && npm start
 ```
 
-Pour l'interface React branchée sur ce serveur : dans `frontend/`, lancer `npm run dev:enligne` (ou `npm run build:enligne` pour que le backend serve aussi l'interface sur `http://localhost:3001`).
+Le serveur affiche l'adresse à donner aux autres (ex. `http://192.168.6.77:3001`).
 
-## Configuration (`.env`)
+- Les ordis doivent être sur le même Wi-Fi (eduroam bloque souvent, prendre le partage de connexion d'un cell)
+- Windows : accepter Node.js dans le pare-feu, réseau en mode « Privé »
+- Chaque onglet = un joueur, donc on peut tester à 2 sur le même ordi
 
-Voir `backend/.env.example`.
-- `DB_ENABLED=true` : active MySQL (`false` pour repli en mémoire dans les tests).
-- `DB_AUTO_MIGRATE=true` : vérifie et applique automatiquement le schéma, le seed et les migrations au démarrage.
-- `JWT_SECRET` : secret de signature des jetons JWT.
+### Lien fixe
+
+L'adresse change selon le réseau. Pour avoir toujours le même lien :
+
+- **ngrok** : compte gratuit, on a un domaine fixe (ex. `abc123.ngrok-free.dev`). Après `npm start` :
+  `ngrok http --url=abc123.ngrok-free.dev 3001`. La 1re fois il faut cliquer « Visit Site ».
+- **Render** : héberge le serveur en ligne. Build : `cd frontend && npm ci && npm run build:enligne && cd ../backend && npm ci`,
+  start : `cd backend && npm start`. Le plan gratuit s'endort après 15 min, l'ouvrir un peu avant la présentation.
+
+Réglages (port, délai, CORS) : voir `.env.example`.
 
 ## Structure
 
-```text
+```
 src/
-  index.js, application.js      Démarrage, test BD au lancement, assemblage Express & Socket.IO
-  config/                       config.js (.env) et database.js (pool mysql2/promise + transactions)
-  database/                     initialiserBd.js, migrer.js, executerMigrations.js
-  middlewares/                  authMiddleware.js (JWT Bearer + X-Guest-Session)
-  routes/                       routesAuth.js, routesHonneur.js, routesHistorique.js
-  controllers/                  ControleurAuth.js, ControleurSalon.js, ControleurPartie.js
-  services/auth/                ServiceAuth.js (bcrypt + JWT + révocation), ServiceInvite.js
-  services/bots/                BotTactique.js, selectionPersonnage.js, heuristiquesPouvoirs.js
-  services/salons/              Salon, RegistreSalons, EnregistreurParties (file sérialisée BD)
-  services/partie/              Partie, Classement, ServiceChampionnat (barème 3/1, 4/2, 5/3), phases
-  sockets/                      brancherSockets.js (handshake auth.jwt/guestSessionId), Sessions, DiffuseurSocket
-  contrats/                     MoteurCourse, StrategieBot, DepotParties
-  adaptateurs/                  DepotMySQL.js, DepotMemoire.js, MoteurCourseSimulation.js (temporaire P1)
+  index.js, application.js   démarrage, c'est là qu'on choisit les classes à utiliser
+  sockets/                   Socket.IO : messages, sessions (reconnexion), envoi aux joueurs
+  controllers/               valident les demandes pis les passent au salon
+  services/salons/           Salon, joueurs, départs
+  services/partie/           Partie de 3 courses, sélection, classement, phases
+  contrats/                  interfaces pour brancher le travail des autres
+  adaptateurs/               versions temporaires (moteur, bot, scores)
 test/
 ```
 
-## Endpoints REST (`/api`)
-
-- `GET /api/sante` : état serveur + mode BD (`mysql` / `memoire`).
-- `POST /api/comptes`, `POST /api/connexion`, `GET /api/profil`, `POST /api/deconnexion`, `POST /api/invites/session`.
-- `GET /api/honneur?filtre=tous|comptes|invites` (`vous` calculé pour comptes et invités) et `POST /api/honneur/invite`.
-- `GET /api/historique` et `GET /api/historique/:idPartie` (comptes authentifiés via JWT).
+Une demande passe par : socket → contrôleur → Salon → Partie → phase → moteur.
 
 ## Patrons utilisés
 
 | Patron | Où |
 |---|---|
-| État | `Partie` et les phases (`PhaseSelection`, `PhaseCourse`, `PhaseFinCourse`) |
+| État | `Partie` et les phases (sélection, course, fin de course) |
 | Observateur | `ObservateurSalon`, `DiffuseurSocket`, `EnregistreurParties` |
-| Stratégie | `StrategieBot` (`BotTactique`) |
+| Stratégie | `StrategieBot` |
 | Fabrique | `FabriqueMoteurCourse` |
-| Adaptateur | `MoteurCourseSimulation`, `DepotMySQL` |
+| Adaptateur | `MoteurCourseSimulation` |
 | Façade | `Salon` |
-| Contrôleur (GRASP) | `ControleurAuth`, `ControleurSalon`, `ControleurPartie` |
-| Injection de dépendances | `creerApplication` (permet tests mémoire et tests MySQL réels) |
+| Contrôleur (GRASP) | `ControleurSalon`, `ControleurPartie` |
+| Injection de dépendances | `creerApplication` (les tests donnent une fausse horloge) |
 
-## Brancher le moteur de jeu (Personne 1)
+## Brancher votre partie
 
-- Créer une classe héritant de `MoteurCourse` et une fabrique héritant de `FabriqueMoteurCourse` (`src/contrats/`), puis remplacer `FabriqueMoteurSimulation` dans `application.js` et lancer `npm test`.
+- **Personne 1 (moteur)** : faire une classe qui hérite de `MoteurCourse` et une fabrique qui hérite de
+  `FabriqueMoteurCourse` (`src/contrats/`). La remplacer dans `application.js`, puis `npm test`.
+  Le moteur temporaire dans `adaptateurs/` peut servir d'exemple.
+- **Personne 4 (bots, BD)** : hériter de `StrategieBot` et de `DepotParties`, puis les donner à `creerApplication`.
+  Le classement des 3 courses est dans `services/partie/Classement.js`.
+
+## Règles des départs
+
+- « Quitter la partie » : on part tout de suite
+- Connexion coupée : 3 s pour revenir (le temps d'un F5)
+- Si c'est l'hôte qui part, ou s'il reste juste un humain : victoire par forfait pour ceux qui restent
+- À 3-4 humains, celui qui part est remplacé par un bot pour le reste de la partie
+- Dans la salle d'attente : si l'hôte part, le salon ferme
+- N'importe qui du salon peut lancer, retirer un joueur, passer à la course suivante ou annuler
+
+## Temporaire
+
+`adaptateurs/MoteurCourseSimulation.js` + `moteurTemporaire/`, `BotSimple.js` et `DepotMemoire.js` sont là en attendant
+le vrai moteur, les bots pis la BD. Les scores en mémoire sont perdus quand le serveur redémarre.

@@ -122,21 +122,16 @@ export class Partie {
     return { id, numero, nom, bot: membre.bot, deconnecte: membre.deconnecte };
   }
 
-  // Classement final, pour le tableau d'honneur et l'historique.
+  // Classement final, pour le tableau d'honneur.
   annoncerFin() {
     const joueurs = this.classement.ordreRang().map((idMembre) => {
       const membre = this.#membre(idMembre);
       return {
-        idMembre: membre.id,
         nom: membre.nom,
-        type: membre.bot ? 'bot' : (membre.type ?? 'invite'),
+        type: 'invite', // les comptes viendront de la personne 4
         bot: membre.bot,
-        userId: membre.userId ?? null,
-        guestSessionId: membre.guestSessionId ?? null,
-        replacedByBot: Boolean(membre.aAbandonne),
         total: this.classement.pointsDe(idMembre),
         victoires: this.classement.victoiresDe(idMembre),
-        etoilesTotal: this.classement.etoilesDe(idMembre),
         rang: this.classement.rangDe(idMembre),
       };
     });

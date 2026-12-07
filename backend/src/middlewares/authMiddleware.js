@@ -1,6 +1,6 @@
 // Middleware Express d'authentification : distingue compte (JWT), invité (guestSessionId) et anonyme.
 
-import { CODES, refuser } from '../services/erreurs/ErreurJeu.js';
+import { CODES_API as CODES, refuserApi as refuser } from '../services/erreurs/erreursAuthBd.js';
 import { nettoyerIdSessionInvite } from '../services/auth/ServiceInvite.js';
 
 export function extraireJetonBearer(requete) {

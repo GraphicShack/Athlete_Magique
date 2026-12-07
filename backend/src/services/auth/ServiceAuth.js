@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { CODES, ErreurJeu, refuser } from '../erreurs/ErreurJeu.js';
+import { CODES_API as CODES, ErreurApi as ErreurJeu, refuserApi as refuser } from '../erreurs/erreursAuthBd.js';
 
 const COUT_BCRYPT = 10;
 const REGEX_COURRIEL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

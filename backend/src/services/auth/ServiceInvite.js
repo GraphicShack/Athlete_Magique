@@ -1,7 +1,7 @@
 // Service de gestion des sessions invités temporaires (sans création de compte dans users).
 
 import { randomUUID } from 'node:crypto';
-import { CODES, refuser } from '../erreurs/ErreurJeu.js';
+import { CODES_API as CODES, refuserApi as refuser } from '../erreurs/erreursAuthBd.js';
 
 const MAX_PSEUDO = 20;
 

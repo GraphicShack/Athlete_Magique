@@ -1,4 +1,4 @@
-// Assemble le serveur : Express, Socket.IO, persistance MySQL, auth, bots et moteur de jeu.
+// Assemble le serveur : Express, Socket.IO et les vraies classes (seul endroit où on les choisit).
 
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
@@ -7,12 +7,8 @@ import express from 'express';
 import { Server } from 'socket.io';
 
 import { FabriqueMoteurSimulation } from './adaptateurs/MoteurCourseSimulation.js';
+import { BotSimple } from './adaptateurs/BotSimple.js';
 import { DepotMemoire } from './adaptateurs/DepotMemoire.js';
-import { BotTactique } from './services/bots/BotTactique.js';
-import { ServiceAuthMemoire } from './services/auth/ServiceAuth.js';
-import { ServiceInviteMemoire } from './services/auth/ServiceInvite.js';
-import { creerMiddlewareAuth } from './middlewares/authMiddleware.js';
-import { statutHttpErreur } from './services/erreurs/ErreurJeu.js';
 import { Horloge } from './services/temps/Horloge.js';
 import { RegistreSalons } from './services/salons/RegistreSalons.js';
 import { EnregistreurParties } from './services/salons/EnregistreurParties.js';
@@ -22,34 +18,23 @@ import { brancherSockets } from './sockets/brancherSockets.js';
 import { ControleurSalon } from './controllers/ControleurSalon.js';
 import { ControleurPartie } from './controllers/ControleurPartie.js';
 import { creerRoutesHonneur } from './routes/routesHonneur.js';
-import { creerRoutesAuth } from './routes/routesAuth.js';
-import { creerRoutesHistorique } from './routes/routesHistorique.js';
 
 export function creerApplication({
   config,
   fabriqueMoteur = new FabriqueMoteurSimulation(), // personne 1 : remplacer par la fabrique de game-engine
-  strategieBot = new BotTactique(), // personne 4 : stratégie de bots couvrant les 10 personnages
-  depot = new DepotMemoire(), // personne 4 : DepotMySQL en production locale
-  serviceAuth = new ServiceAuthMemoire({
-    jwtSecret: config?.auth?.jwtSecret ?? 'athlete_magique_dev_secret',
-    jwtExpiresIn: config?.auth?.jwtExpiresIn ?? '7d',
-  }),
-  serviceInvite = new ServiceInviteMemoire(),
+  strategieBot = new BotSimple(), // personne 4 : remplacer par sa stratégie de bots
+  depot = new DepotMemoire(), // personne 4 : remplacer par le dépôt MySQL
   horloge = new Horloge(),
   tirer = Math.random,
-  typeBd = 'memoire',
 }) {
   const sessions = new Sessions();
   const diffuseur = new DiffuseurSocket(sessions);
-  const enregistreur = new EnregistreurParties(depot);
-  const middlewareAuth = creerMiddlewareAuth({ serviceAuth, serviceInvite });
-
   const registre = new RegistreSalons({
     dependances: { fabriqueMoteur, strategieBot, horloge, tirer, delaiGrace: config.delaiGrace },
-    observateurs: [diffuseur, enregistreur],
+    observateurs: [diffuseur, new EnregistreurParties(depot)],
   });
   const controleurs = {
-    salon: new ControleurSalon({ registre, sessions, diffuseur, serviceInvite }),
+    salon: new ControleurSalon({ registre, sessions, diffuseur }),
     partie: new ControleurPartie({ registre }),
   };
 
@@ -58,23 +43,12 @@ export function creerApplication({
   const io = new Server(serveurHttp, { cors: { origin: config.originesPermises } });
 
   app.use(autoriserOrigines(config.originesPermises));
-  app.use(express.json());
-
-  app.get('/api/sante', (_requete, reponse) => {
-    reponse.json({ ok: true, bd: typeBd });
-  });
-
-  app.use('/api', creerRoutesAuth({ serviceAuth, serviceInvite, middlewareAuth }));
-  app.use('/api', creerRoutesHonneur(depot, { middlewareAuth }));
-  app.use('/api', creerRoutesHistorique(depot, { middlewareAuth }));
-  app.use(gestionnaireErreurs);
-
+  app.use('/api', creerRoutesHonneur(depot));
   servirFront(app, config.dossierInterface);
-  brancherSockets(io, { sessions, controleurs, serviceAuth, serviceInvite });
+  brancherSockets(io, { sessions, controleurs });
 
   return {
     registre,
-    enregistreur,
     serveurHttp,
     io,
     // Renvoie le port (utile avec le port 0 des tests).
@@ -97,25 +71,9 @@ function autoriserOrigines(originesPermises) {
     if (origine && (originesPermises === true || originesPermises.includes(origine))) {
       reponse.setHeader('Access-Control-Allow-Origin', origine);
       reponse.setHeader('Vary', 'Origin');
-      reponse.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-      reponse.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Guest-Session');
-    }
-    if (requete.method === 'OPTIONS') {
-      reponse.status(204).end();
-      return;
     }
     suivant();
   };
-}
-
-function gestionnaireErreurs(erreur, _requete, reponse, _suivant) {
-  const statut = statutHttpErreur(erreur);
-  if (statut >= 500) {
-    console.error('[api] Erreur serveur :', erreur);
-  }
-  const code = erreur?.code ?? 'ERREUR_INTERNE';
-  const message = statut >= 500 ? 'Erreur interne du serveur.' : (erreur?.message ?? 'Requête invalide.');
-  reponse.status(statut).json({ erreur: { code, message } });
 }
 
 // Si l'interface est construite (build:enligne), le serveur la donne aussi.

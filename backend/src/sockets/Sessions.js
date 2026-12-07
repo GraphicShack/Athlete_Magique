@@ -1,4 +1,4 @@
-// Retrouve le joueur derrière une connexion, même après un rechargement (jeton + identité compte/invité).
+// Retrouve le joueur derrière une connexion, même après un rechargement (jeton).
 
 import { randomUUID } from 'node:crypto';
 
@@ -8,7 +8,6 @@ class Session {
     this.socket = null; // la connexion en cours (null si déconnecté)
     this.code = null; // le salon où il est (null si aucun)
     this.idMembre = null; // qui il est dans ce salon
-    this.identite = null; // { type: 'account' | 'guest', userId, guestSessionId, pseudo }
   }
 
   get estDansUnSalon() {
@@ -21,12 +20,11 @@ export class Sessions {
   #parMembre = new Map(); // « code:idMembre » → Session
 
   // Session du jeton reçu, ou une nouvelle.
-  ouvrir(socket, jetonRecu, identite = null) {
+  ouvrir(socket, jetonRecu) {
     const connue = typeof jetonRecu === 'string' ? this.#parJeton.get(jetonRecu) : undefined;
     const session = connue ?? new Session(randomUUID());
     this.#parJeton.set(session.jeton, session);
     session.socket = socket; // si un vieil onglet avait la même session, c'est le nouveau qui l'a
-    if (identite) session.identite = identite;
     return session;
   }
 

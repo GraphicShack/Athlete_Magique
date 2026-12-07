@@ -1,10 +1,10 @@
 // Script CLI : applique uniquement les migrations incrémentales (npm run db:migrate).
 
-import { lireConfig } from '../config/config.js';
+import { lireConfigBd } from '../config/configBd.js';
 import { creerPoolMysql, testerConnexionBd } from '../config/database.js';
 import { executerMigrations } from './executerMigrations.js';
 
-const config = lireConfig();
+const config = lireConfigBd();
 const pool = creerPoolMysql(config.bd);
 
 try {

@@ -1,11 +1,11 @@
 // Script CLI : initialise le schéma 01_schema.sql, le seed 01_characters.sql et (avec --avec-migrations) les migrations.
 
-import { lireConfig } from '../config/config.js';
+import { lireConfigBd } from '../config/configBd.js';
 import { creerPoolMysql, testerConnexionBd } from '../config/database.js';
 import { initialiserEtMigrerBd } from './executerMigrations.js';
 
 const avecMigrations = process.argv.includes('--avec-migrations');
-const config = lireConfig();
+const config = lireConfigBd();
 const pool = creerPoolMysql(config.bd);
 
 try {

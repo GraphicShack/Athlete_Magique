@@ -147,8 +147,7 @@ export async function envoyer(message, donnees) {
 
 export async function demander(route) {
   await attendre(DELAI);
-  if (route.startsWith('/api/honneur')) return repondreScores(route);
-  throw new Error('Connecte-toi au vrai serveur (npm run dev:enligne) pour cette fonctionnalité.');
+  return repondreScores(route);
 }
 
 export function ecouter(message, recevoir) {

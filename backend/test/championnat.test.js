@@ -83,18 +83,26 @@ test('transitions de championnat : ProchaineCourse (1, 2) -> PartieTerminee (3)'
   assert.equal(determinerTransitionCourse(3), 'PartieTerminee');
 });
 
-test('Classement intégré suit les étoiles et calcule classementFinal()', () => {
+test('ServiceChampionnat reste cohérent avec le Classement d’origine du serveur', () => {
   const classement = new Classement(['j1', 'j2']);
-  classement.enregistrerCourse(
-    [
-      { idPion: 'j1', place: 1, etoiles: 2 },
-      { idPion: 'j2', place: 2, etoiles: 1 },
-    ],
-    (id) => id,
-    { numeroCourse: 1, finParElimination: true }
+  const pions = [
+    { idPion: 'j1', place: 1, pointsCourse: 3, etoiles: 2 },
+    { idPion: 'j2', place: 2, pointsCourse: 1, etoiles: 1 },
+  ];
+  classement.enregistrerCourse(pions, (id) => id);
+
+  const evalCourse = evaluerResultatsCourse(1, pions, (id) => id);
+  const general = calculerClassementGeneral(
+    [...evalCourse.parMembre.values()].map((m) => ({
+      idMembre: m.idMembre,
+      totalPoints: m.pointsTotal,
+      firstPlaceCount: m.victoires,
+    }))
   );
-  assert.equal(classement.pointsDe('j1'), 5); // 3 + 2 étoiles
-  assert.equal(classement.etoilesDe('j1'), 2);
-  assert.equal(classement.pointsDe('j2'), 1); // B.O.U.C.H.E. : 0 pt de 2e place + 1 étoile
-  assert.equal(classement.classementFinal()[0].isWinner, true);
+
+  assert.equal(general[0].idMembre, 'j1');
+  assert.equal(general[0].totalPoints, classement.pointsDe('j1'));
+  assert.equal(general[0].finalRank, classement.rangDe('j1'));
+  assert.equal(general[1].totalPoints, classement.pointsDe('j2'));
+  assert.equal(general[1].finalRank, classement.rangDe('j2'));
 });
