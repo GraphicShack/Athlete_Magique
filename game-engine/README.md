@@ -187,7 +187,7 @@ attend une réponse, `partie.duel` contient notamment :
 }
 ```
 
-Le serveur fait répondre le **propriétaire du pion cible** (et non un client
+Le serveur fait répondre le **propriétaire du pion Duelliste** (et non un client
 quelconque). Pour protéger contre une réponse périmée, transmettre l'ID du duel :
 
 ```js
@@ -282,7 +282,7 @@ et `express.json()`), par exemple sous `/api/parties`.
 La création de sélection, les choix, la création de course, les réponses aux duels
 et le passage à la course suivante se gèrent de la même manière, avec les méthodes
 de la section 2. Pour les duels, le serveur doit autoriser **le propriétaire de
-`duel.idCible`** à accepter/refuser, puis contrôler séparément le déclenchement
+`duel.idDuelliste`** à accepter/refuser, puis contrôler séparément le déclenchement
 de `jouerFinDuel`.
 
 ### Responsabilités à laisser dans le serveur

@@ -17,14 +17,15 @@ function EcranSelection({ selection }) {
   const [indexActif, setIndexActif] = useState(0); // la carte au centre du carrousel
   const { enCours, erreur, faire } = useDemande(selection);
 
-  const { course, joueurs } = selection;
+  const { course, joueurs, ordreChoix } = selection;
+  const ordre = ordreChoix.map((id) => joueurs.find((joueur) => joueur.id === id));
   const { personnages, mesPersonnages, choisit, monTour } = lireSelection(selection);
   const auCentre = personnages[indexActif];
 
   return (
     <>
       <Consigne>
-        Course {course.numero} sur {course.nombreCourses}. Ordre de choix : {joueurs.map(texteNom).join(', ')}.
+        Course {course.numero} sur {course.nombreCourses}. Ordre de choix : {ordre.map(texteNom).join(', ')}.
       </Consigne>
 
       <Choix>

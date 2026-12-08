@@ -11,6 +11,7 @@ import JournalEvenements from '@/components/course/JournalEvenements.jsx';
 import usePartieAffichee from '@/hooks/course/usePartieAffichee.js';
 import useJoueursCourse from '@/hooks/course/useJoueursCourse.js';
 import { lignesJournal } from '@/utils/journal/lignesJournal.js';
+import { estMonTour } from '@/utils/course/joueurs.js';
 import { Ecran, EnTete, Colonne, Bloc } from './EcranCourse.styles.js';
 
 // donne à chaque bloc ce qu'il affiche
@@ -45,7 +46,7 @@ function EcranCourse({ partie }) {
 
       <Colonne $cote="droite">
         <Bloc $taille="contenu">
-          {vue.idActif === vue.idMoi ? (
+          {estMonTour(vue) ? (
             <MonTour
               tour={vue.tour}
               joueur={actif}
