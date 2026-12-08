@@ -8,7 +8,7 @@ import LigneJoueur from './LigneJoueur.jsx';
 import PlaceLibre from './PlaceLibre.jsx';
 import { Aide, SousTitre, ListePlaces, Actions } from './PanneauJoueurs.styles.js';
 
-// Affiche le nb de places, les joueurs pis les places libres ; chaque clic est renvoyé au parent.
+// le nb de places, les joueurs pis les places libres, chaque clic est renvoyé au parent
 function PanneauJoueurs({
   joueurs,
   placesMax,
@@ -43,7 +43,7 @@ function PanneauJoueurs({
       <SousTitre>Qui joue ?</SousTitre>
       <ListePlaces>
         {joueurs.map((joueur, rang) => (
-          // Chaque joueur prend la couleur de pion du thème selon son rang.
+          // chaque joueur prend la couleur de pion du thème selon son rang
           <LigneJoueur
             key={joueur.id}
             numero={rang + 1}

@@ -2,8 +2,8 @@
 
 import { Base } from './PetitBouton.styles.js';
 
-// Affiche un petit bouton.
-// Props : children (le texte), + le reste va au <button> (onClick, aria-label…).
+// un petit bouton
+// reçoit children, le reste va au <button>
 function PetitBouton({ children, ...props }) {
   return (
     <Base type="button" {...props}>

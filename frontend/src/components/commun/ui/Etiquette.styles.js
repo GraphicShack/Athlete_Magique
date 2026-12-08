@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Pilule blanche à contour noir ; le texte ne passe jamais à la ligne.
+// pilule blanche avec contour noir, le texte passe jamais à la ligne
 export const Pilule = styled.span`
   display: inline-flex;
   align-items: center;

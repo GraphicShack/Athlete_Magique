@@ -9,7 +9,7 @@ import useScores from '@/hooks/classement/useScores.js';
 import CHEMINS from '@/chemins.js';
 import { Scene, SousTitre, Scores } from './ClassementPage.styles.js';
 
-// Va chercher les scores, pis affiche l'en-tête, le titre, les meilleurs scores pis la pluie de confettis.
+// va chercher les scores, pis affiche l'en-tête, le titre, les scores pis les confettis
 function ClassementPage() {
   const [filtre, setFiltre] = useState('tous');
   const { scores, etat, reessayer } = useScores(filtre);

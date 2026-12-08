@@ -3,7 +3,7 @@
 import styled from 'styled-components';
 import { rondCentre } from '@/styles/base/utilitaires.js';
 
-// Rang (s'il y en a un), avatar, infos pis points sur une ligne.
+// rang, avatar, infos pis points sur une ligne
 export const Carte = styled.li`
   display: flex;
   align-items: center;
@@ -17,13 +17,13 @@ export const Carte = styled.li`
   box-shadow: ${({ theme, $actif }) => ($actif ? theme.ombres.cadre : 'none')};
 `;
 
-// Les infos prennent la place qui reste.
+// les infos prennent la place qui reste
 export const Infos = styled.div`
   flex: 1;
   min-width: 0;
 `;
 
-// Nom du joueur ; « … » s'il est trop long.
+// le nom du joueur, avec « … » s'il est trop long
 export const Nom = styled.div`
   font-size: ${({ theme }) => theme.texte.sm};
   font-weight: ${({ theme }) => theme.graisses.tresForte};
@@ -32,7 +32,7 @@ export const Nom = styled.div`
   text-overflow: ellipsis;
 `;
 
-// « Personnage · Case 12 · tombé », en petit.
+// « Personnage · Case 12 · tombé » en petit
 export const Detail = styled.div`
   font-size: ${({ theme }) => theme.texte.xs};
   color: ${({ theme }) => theme.couleurs.gris700};
@@ -41,7 +41,7 @@ export const Detail = styled.div`
   text-overflow: ellipsis;
 `;
 
-// Les points, en grand, italique très gras.
+// les points en gros, italique pis très gras
 export const Points = styled.div`
   font-family: ${({ theme }) => theme.polices.titre};
   font-size: ${({ theme }) => theme.texte.md};
@@ -50,7 +50,7 @@ export const Points = styled.div`
   white-space: nowrap;
 `;
 
-// Le rang, dans un rond gris.
+// le rang est dans un rond gris
 export const Rang = styled.span`
   ${rondCentre}
   flex-shrink: 0;

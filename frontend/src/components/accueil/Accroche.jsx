@@ -6,7 +6,7 @@ import CHEMINS from '@/chemins.js';
 import imageLogo from '@/assets/images/logo.webp';
 import { Bloc, GrandLogo, Slogan, Ligne, Texte } from './Accroche.styles.js';
 
-// Affiche le logo, le slogan pis l'aperçu des persos.
+// le logo, le slogan pis l'aperçu des persos
 function Accroche() {
   return (
     <Bloc>

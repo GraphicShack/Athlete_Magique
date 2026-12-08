@@ -6,12 +6,12 @@ export function creerBoite(valeurDepart) {
 
   return {
     lire: () => valeur,
-    // Met une nouvelle valeur dans la boîte, pis prévient tout le monde.
+    // met une nouvelle valeur dans la boîte pis prévient tout le monde
     changer: (nouvelle) => {
       valeur = nouvelle;
       abonnes.forEach((prevenir) => prevenir());
     },
-    // Être prévenu des changements. Renvoie une fonction pour arrêter.
+    // pour être prévenu des changements, send back une fonction pour arrêter
     abonner: (prevenir) => {
       abonnes.add(prevenir);
       return () => abonnes.delete(prevenir);

@@ -19,13 +19,13 @@ export const PALETTE = {
   gris: '#b2b0b2',
 };
 
-// Comment la palette est utilisée : - noir : fond des pages ; texte des cartes blanches - blanc : cartes, et texte posé directement sur le fond noir - orange et rose : liserés du cadre rétro autour des panneaux - toutes les couleurs : lettres des grands titres (titre arc-en-ciel) - or (très dilué) : fonds secondaires à l'intérieur des cartes - une couleur par sujet: bandeau de titre des panneaux (voir « teintes ») - rouge : action principale et rideau entre les pages - rose, or, vert de piste, bleu, jaune, gris : réservés à la piste - magenta, violet, cyan, orange : réservés aux pions des joueurs.
+// la palette. noir = fond des pages pis texte des cartes, blanc = cartes, orange pis rose = cadre rétro, rouge = action principale pis rideau, rose, or, vert, bleu, jaune pis gris = la piste, magenta, violet, cyan pis orange = les pions
 
-// Mélange une couleur avec du blanc (ou une autre couleur de fond).
+// mélange une couleur avec du blanc ou une autre couleur de fond
 const melange = (couleur, proportion, fond = PALETTE.blanc) =>
   `color-mix(in srgb, ${couleur} ${proportion}%, ${fond})`;
 
-// Couleurs de l'interface (texte, fonds, actions).
+// les couleurs de l'interface, texte, fonds pis actions
 const couleurs = {
   encre: PALETTE.noir, // texte sur les cartes blanches
   gris700: melange(PALETTE.noir, 75), // texte secondaire sur carte blanche
@@ -40,7 +40,7 @@ const couleurs = {
   accentFonce: melange(PALETTE.rouge, 92, PALETTE.noir), // bouton rouge survolé
 };
 
-// Couleurs de la piste de course.
+// les couleurs de la piste
 const piste = {
   fond: PALETTE.noir,
   contour: PALETTE.blanc,
@@ -60,10 +60,10 @@ const piste = {
   rocherTexte: PALETTE.noir,
 };
 
-// Une couleur par joueur, choisie parmi celles que la piste n'utilise pas : un pion ne se confond jamais avec la case sur laquelle il se trouve.
+// une couleur par joueur, jamais une couleur de la piste, comme ça un pion se perd jamais sur sa case
 const joueurs = [PALETTE.magenta, PALETTE.violet, PALETTE.cyan, PALETTE.orange];
 
-// Teinte de chaque sujet : la couleur du bandeau de titre des panneaux (voir Panneau.jsx).
+// la couleur de chaque sujet, pour le bandeau des panneaux
 const teintes = {
   apercu: PALETTE.rose, // vue d'ensemble
   preparation: PALETTE.bleu, // mise en place, avant la course
@@ -82,7 +82,7 @@ const teintes = {
   compte: PALETTE.bleu, // paramètres : pseudo (même bleu que la connexion)
 };
 
-// Couleurs des lettres des grands titres, dans l'ordre (voir TitreArcEnCiel.jsx).
+// les couleurs des lettres des grands titres, dans l'ordre
 const arcEnCiel = [
   PALETTE.violet,
   PALETTE.rose,
@@ -101,7 +101,7 @@ const polices = {
   texte: "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", // tout le reste
 };
 
-// Tailles de texte.
+// tailles de texte
 const texte = {
   xs: '0.75rem', // 12 px : étiquettes, aide
   sm: '0.875rem', // 14 px : légendes, journal
@@ -110,7 +110,7 @@ const texte = {
   xl: '1.75rem', // 28 px : titres de fenêtres, logo
 };
 
-// Épaisseurs de texte.
+// épaisseurs de texte
 const graisses = {
   normale: 400,
   moyenne: 500,
@@ -118,10 +118,10 @@ const graisses = {
   tresForte: 700,
 };
 
-// Espacements, par pas de 0,25rem : espace(1) = 0.25rem, espace(4) = 1rem, espace(6) = 1.5rem…
+// espacements par pas de 0,25rem, espace(4) = 1rem
 const espace = (n) => `${n * 0.25}rem`;
 
-// Arrondis des coins.
+// arrondis des coins
 const rayons = {
   sm: '0.375rem',
   md: '0.75rem',
@@ -136,18 +136,18 @@ const bordures = {
 
 const ombres = {
   douce: `0 0.125rem 0.5rem color-mix(in srgb, ${PALETTE.noir} 10%, transparent)`, // cartes du carrousel
-  // Ombre « carton » : décalée pis sans flou (boutons flottants, bulle).
+  // ombre carton, décalée pis sans flou
   bloc: `0.25rem 0.25rem 0 ${PALETTE.noir}`,
   blocPetit: `0.125rem 0.125rem 0 ${PALETTE.noir}`,
-  // Même ombre, réduite à rien : bouton enfoncé (voir Bouton.jsx).
+  // la même ombre réduite à rien, pour un bouton enfoncé
   blocEnfonce: `0 0 0 ${PALETTE.noir}`,
-  // Cadre rétro du livret : fins liserés de couleur autour d'une carte, séparés par du noir.
+  // cadre rétro du livret, des fines lignes de couleur séparées par du noir
   cadre: `0 0 0 0.1875rem ${PALETTE.noir}, 0 0 0 0.3125rem ${PALETTE.orange}, 0 0 0 0.4375rem ${PALETTE.noir}, 0 0 0 0.5625rem ${PALETTE.rose}`,
-  // Cadre de la carte la plus importante de l'écran : un liseré jaune de plus.
+  // cadre de la carte la plus importante, avec une ligne jaune de plus
   cadreFort: `0 0 0 0.1875rem ${PALETTE.noir}, 0 0 0 0.3125rem ${PALETTE.orange}, 0 0 0 0.4375rem ${PALETTE.noir}, 0 0 0 0.5625rem ${PALETTE.rose}, 0 0 0 0.6875rem ${PALETTE.noir}, 0 0 0 0.8125rem ${PALETTE.jaune}`,
 };
 
-// Largeurs d'écran où la mise en page change ; les mêmes que Bootstrap, pour que tout s'accorde.
+// largeurs d'écran où la mise en page change, pas mal la même affaire que Bootstrap pour que tout fonctionne ensemble
 const ecrans = {
   sm: '576px', // grand téléphone
   md: '768px', // tablette
@@ -155,11 +155,10 @@ const ecrans = {
   xl: '1200px', // grand écran
 };
 
-// Le dessin de l'app : 90 × 50,625 rem (1440 × 810 px, du 16:9). À l'horizontale, 1rem grossit ou rapetisse
-// pour que ce dessin rentre dans la fenêtre : tous les écrans montrent donc la même chose (voir StyleGlobal.js).
+// le dessin de l'app fait 90 × 50,625 rem, du 16:9. À l'horizontale 1rem grossit ou rapetisse pour que le dessin rentre, donc tous les écrans montrent la même chose
 const dessin = { largeur: 90, hauteur: 50.625 };
 
-// Les mises en page, pour @media. Un écran horizontal est toujours un « ordi » ; les largeurs servent à la verticale.
+// les mises en page pour @media. Un écran horizontal est toujours un ordi, les largeurs servent à la verticale
 const medias = {
   ordi: '(orientation: landscape)',
   tablette: `(orientation: landscape), (min-width: ${ecrans.md})`,
@@ -167,10 +166,10 @@ const medias = {
   cell: `(orientation: portrait) and (max-width: ${ecrans.sm})`,
 };
 
-// Durée pis courbe des petites transitions (survol, changement de couleur).
+// durée pis courbe des petites transitions, survol pis couleur
 const transition = '150ms ease';
 
-// Le thème complet, fourni par ThemeProvider.
+// le thème au complet, donné par ThemeProvider
 const theme = {
   palette: PALETTE, // couleurs brutes, quand aucun rôle de « couleurs » ne convient (ex. focus clavier)
   couleurs,

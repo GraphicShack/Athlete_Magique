@@ -2,8 +2,7 @@
 
 import styled from 'styled-components';
 
-// Tout est centré. min-height : la hauteur du contenu de ControleurDeTourActif, pour que le panneau
-// garde la même taille quand c'est le tour d'un autre (plus bas sur tablette, où il est en 2 colonnes).
+// tout est centré. min-height = la hauteur du tour actif, pour que le panneau garde sa taille quand c'est le tour d'un autre
 export const Contenu = styled.div`
   flex: 1;
   min-height: 20.5625rem;

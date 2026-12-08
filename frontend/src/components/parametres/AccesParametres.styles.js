@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Bouton rond jaune à contour noir pis ombre « carton ».
+// bouton rond jaune avec contour noir pis ombre carton
 export const BoutonRond = styled.button`
   --fond-bouton: ${({ theme }) => theme.teintes.parametres};
   display: inline-flex;

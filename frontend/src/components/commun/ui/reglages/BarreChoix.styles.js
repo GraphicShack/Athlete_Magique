@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// La barre : une pilule à contour noir qui contient les choix.
+// la barre, une pilule avec contour noir qui contient les choix
 export const Segments = styled.span`
   display: inline-flex;
   flex-shrink: 0;
@@ -12,7 +12,7 @@ export const Segments = styled.span`
   overflow: hidden;
 `;
 
-// Un choix : son bouton radio caché, pis son texte.
+// un choix, son bouton radio caché pis son texte
 export const Segment = styled.label`
   position: relative;
   cursor: pointer;

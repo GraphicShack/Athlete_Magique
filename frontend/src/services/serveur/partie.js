@@ -3,12 +3,12 @@
 import { envoyer, ecouter } from '@/services/serveur/serveur.js';
 import { creerBoite } from '@/utils/creerBoite.js';
 
-// La dernière course reçue (null si aucune).
+// la dernière course reçue, ou null
 export const partieRecue = creerBoite(null);
 ecouter('partie:etat', partieRecue.changer);
 
-// Dit au serveur ce que le joueur a choisi (ex. 'LANCER'), pis sur qui s'il y a une cible.
+// dit au serveur ce que le joueur a choisi, genre LANCER, pis sur qui s'il y a une cible
 export const faireAction = (type, cible) => envoyer('tour:action', { type, cible });
 
-// Répond à la question « Veux-tu déclarer un duel ? » (accepter : true ou false).
+// répond à « Veux-tu déclarer un duel ? », accepter = true ou false
 export const repondreDuel = (id, accepter) => envoyer('duel:repondre', { id, accepter });

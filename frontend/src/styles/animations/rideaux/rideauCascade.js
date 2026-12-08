@@ -8,13 +8,13 @@ const COLONNES = [0, 1, 2, 3, 4];
 const RETARD = 12; // % de l'anim entre le départ de 2 colonnes
 const DUREE = 100 - RETARD * (COLONNES.length - 1); // % de l'anim que prend une colonne
 
-// Où en est une colonne (0 à 100) à un moment de l'anim (0 à 100), avec un départ pis une arrivée en douceur.
+// où en est une colonne de 0 à 100 à un moment de l'anim, avec un départ pis une arrivée en douceur
 function avance(colonne, moment) {
   const part = Math.min(Math.max((moment - colonne * RETARD) / DUREE, 0), 1);
   return 100 * part * part * (3 - 2 * part);
 }
 
-// Les étapes de l'anim, une tous les 5 %. hauteur : transforme l'avance en hauteur de colonne.
+// les étapes de l'anim, une tous les 5 %. hauteur change l'avance en hauteur de colonne
 const etapes = (hauteur) =>
   Array.from({ length: 21 }, (_, i) => i * 5)
     .map((moment) => `${moment}% { ${tailleColonnes(COLONNES.map((colonne) => hauteur(avance(colonne, moment))))} }`)

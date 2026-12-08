@@ -2,14 +2,14 @@
 
 import styled from 'styled-components';
 
-// Les joueurs côte à côte (l'un sous l'autre s'ils manquent de place).
+// les joueurs côte à côte, ou un en dessous de l'autre s'il manque de place
 export const Grille = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   gap: ${({ theme }) => theme.espace(5)};
 `;
 
-// Un joueur : sa carte, pis le reste au centre en dessous.
+// un joueur, sa carte pis le reste centré en dessous
 export const Colonne = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* la carte dépasse jamais sa colonne */
@@ -20,7 +20,7 @@ export const Colonne = styled.div`
   color: ${({ theme }) => theme.couleurs.texteSurPage};
 `;
 
-// La liste autour de la carte (CarteJoueur est un <li>).
+// la liste autour de la carte, parce que CarteJoueur est un <li>
 export const Carte = styled.ul`
   width: 100%;
   margin: 0;

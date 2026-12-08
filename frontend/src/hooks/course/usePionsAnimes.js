@@ -4,32 +4,32 @@ import { useEffect, useState } from 'react';
 import { DUREE_PAS } from '@/styles/animations/sautJeton.js';
 import { moinsDAnimations } from '@/utils/moinsDAnimations.js';
 
-// Renvoie les joueurs comme on les affiche, le saut en cours ({ id, depuis } ou null), pis enMouvement.
+// send back les joueurs comme on les affiche, le saut en cours pis enMouvement
 function usePionsAnimes(joueurs) {
   const [affiches, setAffiches] = useState(joueurs); // les joueurs tels qu'affichés la dernière fois
   const [saut, setSaut] = useState(null);
 
-  // Un joueur qui vient d'arriver dans la partie est affiché tout de suite, sur sa vraie case.
+  // un joueur qui vient d'arriver dans la partie est affiché direct sur sa vraie case
   const joueurAffiche = (joueur) => affiches.find(({ id }) => id === joueur.id) ?? joueur;
-  // Un téléporté marche pas : il est déjà rendu (voir useTeleportations.js).
+  // un téléporté marche pas, il est déjà rendu
   const estRendu = (joueur) => {
     const { position, teleportations } = joueurAffiche(joueur);
     return position === joueur.position || teleportations !== joueur.teleportations;
   };
 
-  // Tant qu'un pion est pas rendu, on garde l'ancien joueur (sinon on dévoile ses points, sa chute…).
+  // tant qu'un pion est pas rendu on garde l'ancien joueur, sinon on montrerait ses points ou sa chute trop tôt
   const aAfficher = joueurs.map((joueur) => (estRendu(joueur) ? joueur : joueurAffiche(joueur)));
 
-  // Le premier pion qui est pas encore rendu : où il est, pis où il va.
+  // le premier pion pas encore rendu, où il est pis où il va
   const enRoute = joueurs.find((joueur) => !estRendu(joueur));
   const id = enRoute?.id;
   const but = enRoute?.position;
   const depuis = enRoute && joueurAffiche(enRoute).position;
 
-  // Nouvel état reçu, ou un pion vient d'arriver : on retient ce qu'on affiche.
+  // nouvel état ou un pion vient d'arriver -> on retient ce qu'on affiche
   useEffect(() => setAffiches(aAfficher), [joueurs, id]);
 
-  // Fait le prochain saut.
+  // fait le prochain saut
   useEffect(() => {
     if (moinsDAnimations()) {
       setAffiches(joueurs);
@@ -39,7 +39,7 @@ function usePionsAnimes(joueurs) {
     if (!enRoute && !saut) return;
 
     const faireUnSaut = () => {
-      // Tous rendus : le dernier saut est fini.
+      // tous rendus -> le dernier saut est fini
       if (!enRoute) {
         setSaut(null);
         return;
@@ -49,7 +49,7 @@ function usePionsAnimes(joueurs) {
       setAffiches((avant) => avant.map((joueur) => (joueur.id === id ? { ...joueur, position: depuis + pas } : joueur)));
     };
 
-    // Le 1er saut part tout de suite, les autres attendent la fin du saut d'avant.
+    // le 1er saut part direct, les autres attendent la fin du saut d'avant
     const minuterie = setTimeout(faireUnSaut, saut ? DUREE_PAS : 0);
     return () => clearTimeout(minuterie);
   }, [id, but, depuis, saut]);

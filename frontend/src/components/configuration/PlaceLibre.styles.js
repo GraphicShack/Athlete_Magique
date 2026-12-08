@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Carte au contour pointillé : la place est libre.
+// carte avec un contour pointillé, la place est libre
 export const Carte = styled.li`
   display: flex;
   flex-wrap: wrap;

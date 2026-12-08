@@ -5,8 +5,8 @@ import { trajectoirePluie } from '@/styles/animations/confettis.js';
 import { Zone } from './Confettis.styles.js';
 import { Goutte } from './PluieConfettis.styles.js';
 
-// Fait tomber « nombre » confettis en boucle, chacun à sa place pis son rythme.
-// Props : nombre (de confettis, 60 par défaut).
+// fait tomber des confettis en boucle, chacun à sa place pis à son rythme
+// reçoit nombre, 60 par défaut
 function PluieConfettis({ nombre = 60 }) {
   const { arcEnCiel } = useTheme();
 

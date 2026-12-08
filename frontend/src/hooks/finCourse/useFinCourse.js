@@ -2,15 +2,12 @@
 
 import useBoite from '@/hooks/useBoite.js';
 import { finRecue } from '@/services/serveur/finCourse.js';
-import { obtenirPersonnage } from '@/services/personnages.js';
+import { lireFinCourse } from '@/utils/finCourse/lireFinCourse.js';
 
-// Renvoie { numero, nombreCourses, joueurs, ordreChoix }, ou null si aucune course est finie.
+// send back numero, nombreCourses, joueurs pis ordreChoix, ou null si aucune course est finie
 function useFinCourse() {
   const fin = useBoite(finRecue);
-  return fin && {
-    ...fin,
-    joueurs: fin.joueurs.map((joueur) => ({ ...joueur, personnage: obtenirPersonnage(joueur.idPersonnage) })),
-  };
+  return lireFinCourse(fin);
 }
 
 export default useFinCourse;

@@ -6,10 +6,10 @@ import { obtenirPersonnage } from '@/services/personnages.js';
 import CHEMINS from '@/chemins.js';
 import { Ecran, Tombe, SousTitre, Message, Actions } from './EcranErreur.styles.js';
 
-// C'est toujours Banana qui fait trébucher.
+// c'est toujours Banana qui fait trébucher
 const BANANA = obtenirPersonnage('banana');
 
-// Props : titre (ex. « 404 »), sousTitre, message, children (un bouton de plus, optionnel).
+// reçoit titre, sousTitre, message pis children, un bouton de plus si besoin
 function EcranErreur({ titre, sousTitre, message, children }) {
   return (
     <Ecran>

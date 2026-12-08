@@ -3,10 +3,10 @@
 
 import { css, keyframes } from 'styled-components';
 
-// Durée d'un lancer, en millisecondes.
+// la durée d'un lancer en ms
 const DUREE_ROULEMENT = 2200;
 
-// Partir d'un seul tour d'avance sur chaque axe (1 tour en X, 1 en Y), puis ralentir en douceur jusqu'à la face voulue : le dé culbute calmement au lieu de tourbillonner.
+// on part d'un tour d'avance sur chaque axe pis on ralentit jusqu'à la bonne face, comme ça le dé culbute au lieu de tourbillonner
 const rouler = keyframes`
   from {
     transform: rotateX(calc(var(--rx) + 360deg)) rotateY(calc(var(--ry) + 360deg));
@@ -16,7 +16,7 @@ const rouler = keyframes`
   }
 `;
 
-// Le style à mettre dans le cube pour le faire rouler une fois.
+// le style à mettre dans le cube pour le faire rouler une fois
 export const roulement = css`
   animation: ${rouler} ${DUREE_ROULEMENT}ms cubic-bezier(0.33, 1, 0.68, 1);
 

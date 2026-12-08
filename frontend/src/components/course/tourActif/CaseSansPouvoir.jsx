@@ -3,7 +3,7 @@
 import EncadreTour from './EncadreTour.jsx';
 import BoutonsAction from './BoutonsAction.jsx';
 
-// Affiche le nom de l'étape pis ses boutons.
+// le nom de l'étape pis ses boutons
 function CaseSansPouvoir({ titre, actions, onAction }) {
   return (
     <EncadreTour neutre titre={titre} texte="Ton personnage n’a pas de pouvoir à utiliser à cette étape.">

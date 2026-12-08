@@ -4,10 +4,10 @@
 import styled from 'styled-components';
 import { roulement } from '@/styles/animations/roulementDe.js';
 
-// Côté du cube.
+// le côté du cube
 const COTE = '3.5rem';
 
-// Forme d'éclat (étoile à 20 branches) posée derrière le dé, comme dans le livret.
+// forme d'éclat derrière le dé, comme dans le livret
 function formeEclat(branches = 20) {
   const points = [];
   for (let i = 0; i < branches * 2; i += 1) {
@@ -18,7 +18,7 @@ function formeEclat(branches = 20) {
   return `polygon(${points.join(', ')})`;
 }
 
-// L'éclat bleu derrière le dé.
+// l'éclat bleu derrière le dé
 export const Eclat = styled.div`
   position: relative;
   flex-shrink: 0;
@@ -36,7 +36,7 @@ export const Eclat = styled.div`
   }
 `;
 
-// La « scène » 3D : la perspective donne de la profondeur au cube.
+// la scène est en 3D, la perspective donne de la profondeur
 export const Scene = styled.div`
   position: relative;
   width: ${COTE};
@@ -44,7 +44,7 @@ export const Scene = styled.div`
   perspective: 18rem;
 `;
 
-// Le cube : ses 6 faces gardent leur position en 3D (preserve-3d).
+// le cube, ses 6 faces gardent leur place en 3D
 export const Cube = styled.div`
   position: relative;
   width: 100%;
@@ -54,7 +54,7 @@ export const Cube = styled.div`
   ${({ $roule }) => $roule && roulement}
 `;
 
-// Une face blanche du dé : une grille de 3 × 3 emplacements, placée sur un côté du cube (--place), puis avancée d'un demi-côté pour former le cube.
+// une face blanche, une grille de 3 × 3 placée sur un côté du cube puis avancée d'un demi-côté
 export const Face = styled.div`
   position: absolute;
   inset: 0;
@@ -69,14 +69,14 @@ export const Face = styled.div`
   backface-visibility: hidden;
 `;
 
-// Un des 9 emplacements, qui contient un point ou reste vide.
+// une des 9 places, avec un point ou vide
 export const Emplacement = styled.span`
   display: flex;
   align-items: center;
   justify-content: center;
 `;
 
-// Un point noir du dé.
+// un point noir du dé
 export const Point = styled.span`
   width: 70%;
   aspect-ratio: 1;
@@ -84,7 +84,7 @@ export const Point = styled.span`
   background: ${({ theme }) => theme.couleurs.encre};
 `;
 
-// La place du dé avant le premier lancer : un rond pointillé de la taille de l'éclat (5rem).
+// la place du dé avant le premier lancer, un rond pointillé de la taille de l'éclat
 export const PlaceDe = styled.div`
   flex-shrink: 0;
   width: 5rem;

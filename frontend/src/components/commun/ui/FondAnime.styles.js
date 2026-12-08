@@ -4,10 +4,10 @@
 import styled from 'styled-components';
 import { COTE_MOTIF, TAILLE_MOTIF, defilementFond } from '@/styles/animations/defilementFond.js';
 
-// Opacité du motif : assez faible pour rester derrière les panneaux, assez forte pour bien voir les formes.
+// l'opacité du motif, assez pâle pour rester derrière les panneaux mais assez forte pour voir les formes
 const OPACITE = 0.14;
 
-// Les formes d'un carreau.
+// les formes d'un carreau
 const FORMES = [
   { type: 'pastille', x: 0.17, y: 0.19, taille: 34, clair: true },
   { type: 'etoile', x: 0.56, y: 0.17, taille: 47, clair: false },
@@ -19,7 +19,7 @@ const FORMES = [
   { type: 'pastille', x: 0.89, y: 0.89, taille: 23, clair: false },
 ];
 
-// Les sommets d'une étoile à 5 branches, centrée en (x, y) : une pointe, un creux, une pointe…
+// les pointes d'une étoile à 5 branches, une pointe, un creux, une pointe…
 function pointsEtoile(x, y, taille) {
   const points = [];
   for (let i = 0; i < 10; i += 1) {
@@ -30,7 +30,7 @@ function pointsEtoile(x, y, taille) {
   return points.join(' ');
 }
 
-// Le carreau complet, sous forme d'image utilisable dans « background-image ».
+// le carreau au complet, en image pour background-image
 function motif(blanc, gris) {
   const formes = FORMES.map(({ type, x: fractionX, y: fractionY, taille, clair }) => {
     const remplissage = clair ? blanc : gris;
@@ -44,8 +44,8 @@ function motif(blanc, gris) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-// Cadre fixe de la taille de l'écran, derrière toutes les pages.
-// Pourquoi overflow: hidden : le motif déborde exprès (inset négatif) pour la boucle ; sans ça, la page aurait un scroll horizontal.
+// un cadre fixe de la taille de l'écran, derrière toutes les pages
+// overflow hidden parce que le motif dépasse exprès pour la boucle, sinon la page scrollerait de côté
 export const Calque = styled.div`
   position: fixed;
   inset: 0;

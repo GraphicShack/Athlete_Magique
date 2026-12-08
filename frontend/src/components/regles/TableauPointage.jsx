@@ -2,7 +2,7 @@
 
 import { Tableau } from './TableauPointage.styles.js';
 
-// Affiche une ligne par course avec les points de la 1re pis 2e place.
+// une ligne par course avec les points de la 1re pis de la 2e place
 function TableauPointage({ pointage }) {
   return (
     <Tableau>

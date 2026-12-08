@@ -6,7 +6,7 @@ import { rejoindreSalon } from '@/services/serveur/salon.js';
 import { nettoyerCode } from '@/utils/salon/nettoyerCode.js';
 import { LONGUEUR_CODE } from '@/utils/salon/genererCode.js';
 
-// Renvoie le code tapé, si on peut l'envoyer, le message, pis les fonctions changer / rejoindre.
+// send back le code, si on peut l'envoyer, le message pis les fonctions changer pis rejoindre
 function useRejoindre() {
   const [code, setCode] = useState('');
   const { enCours, erreur, faire } = useDemande();

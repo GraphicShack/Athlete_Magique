@@ -12,16 +12,16 @@ import useRideauAuHasard from './hooks/useRideauAuHasard.js';
 import useAnimationsReduites from './hooks/useAnimationsReduites.js';
 import { Cadre, CoinFlottant } from './App.styles.js';
 
-// Garde les réglages pis place la page courante dans le cadre commun.
+// garde les réglages pis place la page dans le cadre commun
 function App() {
   useRideauAuHasard(); // la transition entre les pages
 
-  // Réglages du son : gardés ici, le plus proche parent commun de la musique pis des paramètres.
+  // les réglages du son sont ici parce que c'est le parent commun de la musique pis des paramètres
   const [musiqueActive, setMusiqueActive] = useState(true);
   const [volume, setVolume] = useState(15); // 0 à 100
   const son = { musiqueActive, setMusiqueActive, volume, setVolume };
 
-  // Numéros sur la piste : gardés ici, parce que les paramètres les changent pis que la course les affiche.
+  // les numéros sur la piste sont ici parce que les paramètres les changent pis la course les affiche
   const [numerosVisibles, setNumerosVisibles] = useState(true);
   const [animationsReduites, setAnimationsReduites] = useAnimationsReduites();
   const affichage = { numerosVisibles, setNumerosVisibles, animationsReduites, setAnimationsReduites };
@@ -32,7 +32,7 @@ function App() {
     <Cadre>
       <FondAnime />
 
-      {/* context : ce que les pages peuvent lire avec useOutletContext (voir CoursePage). */}
+      {/* context = ce que les pages peuvent lire avec useOutletContext */}
       <Outlet context={{ numerosVisibles }} />
 
       <MusiqueFond active={musiqueActive} volume={volume} />

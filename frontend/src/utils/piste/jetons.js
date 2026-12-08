@@ -2,7 +2,7 @@
 
 import { sautEntre } from '@/utils/piste/dispositionPiste.js';
 
-// Un jeton par joueur encore en course (un éliminé est retiré de la piste) : { id, position, couleur, initiales, image, tombe, actif, saut, fondu }. Les joueurs doivent déjà avoir leur couleur (voir useJoueursCourse.js).
+// un jeton par joueur encore en course, un éliminé est enlevé de la piste. Les joueurs doivent déjà avoir leur couleur
 export function jetonsDesJoueurs(joueurs, idActif, mouvement = null, fondus = {}) {
   return joueurs.filter((joueur) => joueur.etat !== 'elimine').map((joueur) => ({
     id: joueur.id,

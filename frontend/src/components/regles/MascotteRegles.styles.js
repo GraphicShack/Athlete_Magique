@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Arrondie en haut seulement : elle « sort » du bas de la page.
+// arrondie juste en haut, comme si elle sortait du bas de la page
 export const Image = styled.img`
   display: block;
   width: clamp(36rem, 66vw, 54rem);

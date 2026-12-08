@@ -6,7 +6,7 @@ import { quitterVite } from '@/services/serveur/salon.js';
 import CHEMINS from '@/chemins.js';
 import { Bloc } from './EnTeteCourse.styles.js';
 
-// Affiche l'en-tête commun avec le fil d'étapes pis « Quitter la partie ».
+// l'en-tête commun avec les étapes pis le bouton quitter
 function EnTeteCourse() {
   const quitter = { libelle: 'Quitter la partie', to: CHEMINS.accueil, surClic: quitterVite };
   return (

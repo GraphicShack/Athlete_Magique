@@ -6,9 +6,9 @@ import Piste from './Piste.jsx';
 import LegendePiste from './LegendePiste.jsx';
 import { ZonePlateau, ZoneLegende } from './PanneauPiste.styles.js';
 
-// Affiche le panneau avec « Course N sur M », la piste pis la légende.
+// le panneau avec « Course N sur M », la piste pis la légende
 function PanneauPiste({ numeroCourse = null, nombreCourses = 3, ...props }) {
-  // Dans le bandeau, à droite du titre : « Course 2 sur 3 ».
+  // « Course 2 sur 3 », à droite du titre
   const course = numeroCourse && (
     <Etiquette>
       Course {numeroCourse} sur {nombreCourses}

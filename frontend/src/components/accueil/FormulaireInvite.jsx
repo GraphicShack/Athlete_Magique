@@ -9,7 +9,7 @@ import { creerSalon } from '@/services/serveur/salon.js';
 import CHEMINS from '@/chemins.js';
 import { Bloc, SousTitre, Aide } from './FormulaireInvite.styles.js';
 
-// Affiche le formulaire invité ; « Jouer » crée le salon, pis va à la salle d'attente si ça a marché.
+// le formulaire invité, « Jouer » crée le salon pis va à la salle d'attente si ça marche
 function FormulaireInvite() {
   const [pseudo, setPseudo] = useState('');
   const { enCours, erreur, faire } = useDemande();

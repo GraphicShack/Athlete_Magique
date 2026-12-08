@@ -5,11 +5,11 @@ import { texteDate } from '@/utils/classement/texteDate.js';
 import { Ligne, Chiffre, Joueur } from '@/components/commun/ui/Tableau.styles.js';
 import { Type, Score, DateScore } from './LigneScore.styles.js';
 
-// Le nom affiché de chaque type de joueur.
+// le nom affiché pour chaque type de joueur
 const TYPES = { compte: 'Compte', invite: 'Invité' };
 
-// Affiche le score d'un joueur ; ma ligne est encadrée.
-// Props : rang, pseudo, type ('compte' ou 'invite'), score, date, vous (true = ma ligne).
+// le score d'un joueur, ma ligne est encadrée
+// reçoit rang, pseudo, type, score, date pis vous. vous = c'est ma ligne
 function LigneScore({ rang, pseudo, type, score, date, vous = false }) {
   return (
     <Ligne $enEvidence={vous}>

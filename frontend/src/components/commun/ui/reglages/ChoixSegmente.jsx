@@ -4,14 +4,14 @@ import { useId } from 'react';
 import { Ligne, Textes, Nom, Aide } from './LigneReglage.js';
 import BarreChoix from './BarreChoix.jsx';
 
-// Affiche le nom du réglage, l'aide pis la barre de choix.
-// Props : etiquette (nom du réglage), description (petite aide), + le reste va à BarreChoix (options, valeur, onChange…).
+// le nom du réglage, l'aide pis la barre de choix
+// reçoit etiquette pis description, le reste va à BarreChoix
 function ChoixSegmente({ etiquette, description, ...props }) {
-  // Relie la barre à son nom, pour les lecteurs d'écran.
+  // relie la barre à son nom pour les lecteurs d'écran
   const idEtiquette = useId();
 
   return (
-    // Ici la ligne est une <div> : une <label> ne peut pas contenir plusieurs boutons radio.
+    // ici la ligne est une <div> parce qu'un <label> peut pas contenir plusieurs boutons radio
     <Ligne as="div">
       <Textes>
         <Nom id={idEtiquette}>{etiquette}</Nom>

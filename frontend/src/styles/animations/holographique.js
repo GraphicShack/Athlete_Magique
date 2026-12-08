@@ -3,11 +3,11 @@
 
 import { css } from 'styled-components';
 
-// Une couleur de la palette, à moitié transparente (le texte reste lisible).
+// une couleur de la palette à moitié transparente, pour que le texte reste lisible
 const voile = (couleur) => css`color-mix(in srgb, ${({ theme }) => theme.palette[couleur]} 60%, transparent)`;
 
-// Le style à mettre dans un bouton.
-// isolation + z-index : -1 : le reflet passe par-dessus le fond, mais en dessous du texte.
+// le style à mettre dans un bouton
+// isolation pis z-index -1 -> le reflet passe par-dessus le fond mais en dessous du texte
 export const holographique = css`
   position: relative;
   isolation: isolate;

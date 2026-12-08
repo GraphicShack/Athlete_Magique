@@ -2,11 +2,11 @@
 
 import { css, keyframes } from 'styled-components';
 
-// Temps pour disparaître (pis pareil pour réapparaître), en millisecondes (utilisé aussi par le hook).
+// le temps pour disparaître, pis pareil pour réapparaître, en ms. Le hook l'utilise aussi
 export const DUREE_FONDU = 600;
 
-// Un demi-tour pour disparaître, l'autre pour réapparaître : un tour complet en tout.
-// Pourquoi « scale » pis « rotate », pas « transform » : transform sert déjà à coucher un pion tombé.
+// un demi-tour pour disparaître, l'autre pour réapparaître, un tour complet en tout
+// scale pis rotate pis pas transform, parce que transform sert déjà à coucher un pion tombé
 const disparaitre = keyframes`
   to {
     opacity: 0;
@@ -23,7 +23,7 @@ const reapparaitre = keyframes`
   }
 `;
 
-// Le style à mettre dans le pion, selon le fondu : 'sortie' ou 'entree'.
+// le style à mettre dans le pion selon le fondu, sortie ou entree
 export const FONDUS = {
   sortie: css`
     animation: ${disparaitre} ${DUREE_FONDU}ms ease-in forwards;

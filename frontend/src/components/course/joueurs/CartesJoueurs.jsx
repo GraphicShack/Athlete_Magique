@@ -3,7 +3,7 @@
 import CarteEnCourse from './CarteEnCourse.jsx';
 import { Grille, Colonne, Carte } from './CartesJoueurs.styles.js';
 
-// Props : joueurs, idEnEvidence (optionnel), children (fonction qui reçoit un joueur pis renvoie ce qui va sous sa carte).
+// reçoit joueurs, idEnEvidence pis children, une fonction qui donne ce qui va sous chaque carte
 function CartesJoueurs({ joueurs, idEnEvidence, children }) {
   return (
     <Grille>

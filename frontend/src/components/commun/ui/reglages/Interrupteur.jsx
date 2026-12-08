@@ -3,8 +3,8 @@
 import { Ligne, Textes, Nom, Aide } from './LigneReglage.js';
 import { Bascule } from './Interrupteur.styles.js';
 
-// Affiche le nom, l'aide pis l'interrupteur.
-// Props : etiquette, description (petite aide), + le reste va à la case à cocher (checked, onChange…).
+// le nom, l'aide pis l'interrupteur
+// reçoit etiquette pis description, le reste va à la case à cocher
 function Interrupteur({ etiquette, description, ...props }) {
   return (
     <Ligne>

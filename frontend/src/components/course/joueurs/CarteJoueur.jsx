@@ -3,11 +3,11 @@
 import AvatarPersonnage from '@/components/commun/jeu/AvatarPersonnage.jsx';
 import { Carte, Rang, Infos, Nom, Detail, Points } from './CarteJoueur.styles.js';
 
-// Affiche la carte, avec une bordure de la couleur du joueur.
-// Props : nom, detail pis points (textes), couleur, personnage, actif (true = en évidence), rang (optionnel, dans un rond).
+// la carte, avec une bordure de la couleur du joueur
+// reçoit nom, detail, points, couleur, personnage, actif pis rang si y'en a un
 function CarteJoueur({ nom, detail, points, couleur, personnage, actif = false, rang }) {
   return (
-    // aria-current : les lecteurs d'écran annoncent le joueur en évidence.
+    // aria-current = les lecteurs d'écran annoncent le joueur en évidence
     <Carte $couleur={couleur} $actif={actif} aria-current={actif ? 'true' : undefined}>
       {rang && <Rang>{rang}</Rang>}
       <AvatarPersonnage initiales={personnage.initiales} image={personnage.image} />

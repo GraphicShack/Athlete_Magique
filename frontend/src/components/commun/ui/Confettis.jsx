@@ -5,25 +5,25 @@ import { useTheme } from 'styled-components';
 import { trajectoireConfetti } from '@/styles/animations/confettis.js';
 import { Zone, Morceau } from './Confettis.styles.js';
 
-// Relance une explosion chaque fois que « declencheur » change.
-// Props : declencheur (quand il change, ça explose), nombre (de morceaux, 24 par défaut).
+// relance une explosion chaque fois que declencheur change
+// reçoit declencheur pis nombre, 24 par défaut
 function Confettis({ declencheur, nombre = 24 }) {
   if (declencheur === null || declencheur === undefined || declencheur === false) return null;
 
-  // key : quand le déclencheur change, React recrée l'explosion, ce qui relance l'animation.
+  // key = nouveau déclencheur -> React recrée l'explosion pis l'anim repart
   return <Explosion key={String(declencheur)} nombre={nombre} />;
 }
 
-// Une seule explosion : les morceaux, jusqu'à ce qu'ils aient tous fini de tomber.
+// une explosion, les confettis restent jusqu'à ce qu'ils soient tous tombés
 function Explosion({ nombre }) {
   const { arcEnCiel } = useTheme();
   const [enVol, setEnVol] = useState(nombre); // morceaux pas encore retombés
 
-  // Tous retombés : on retire l'explosion de la page.
+  // tous tombés -> on enlève l'explosion de la page
   if (enVol === 0) return null;
 
   return (
-    // onAnimationEnd : appelé chaque fois qu'un morceau termine son animation.
+    // onAnimationEnd est appelé chaque fois qu'un confetti finit son anim
     <Zone aria-hidden="true" onAnimationEnd={() => setEnVol((reste) => reste - 1)}>
       {Array.from({ length: nombre }, (_, rang) => (
         <Morceau

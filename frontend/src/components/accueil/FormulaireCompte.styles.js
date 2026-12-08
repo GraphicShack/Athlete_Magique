@@ -2,14 +2,14 @@
 
 import styled from 'styled-components';
 
-// Les éléments l'un sous l'autre.
+// les éléments un en dessous de l'autre
 export const Bloc = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.espace(2)};
 `;
 
-// Le courriel pis le mot de passe : côte à côte sur ordi, l'un sous l'autre sur cell.
+// courriel pis mot de passe côte à côte sur ordi, un en dessous de l'autre sur cell
 export const Champs = styled.div`
   display: grid;
   gap: ${({ theme }) => theme.espace(2)};
@@ -19,7 +19,7 @@ export const Champs = styled.div`
   }
 `;
 
-// Bouton qui ressemble à un lien (pas encore de page de création de compte).
+// bouton qui a l'air d'un lien, y'a pas encore de page pour créer un compte
 export const LienCreer = styled.button`
   align-self: center;
   padding: 0;

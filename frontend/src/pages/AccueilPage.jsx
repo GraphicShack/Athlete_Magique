@@ -7,7 +7,7 @@ import PanneauConnexion from '@/components/accueil/PanneauConnexion.jsx';
 import CHEMINS from '@/chemins.js';
 import { Page, Grille, Zone } from './AccueilPage.styles.js';
 
-// Place l'en-tête, l'accroche pis le panneau de connexion.
+// place l'en-tête, l'accroche pis le panneau de connexion
 function AccueilPage() {
   return (
     <Page>

@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Le contenu du panneau en deux colonnes d’au moins 16rem chacune ; s’il manque de place, la deuxième passe sous la première.
+// deux colonnes d'au moins 16rem, la deuxième passe en dessous s'il manque de place
 export const Colonnes = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
@@ -10,8 +10,8 @@ export const Colonnes = styled.div`
   gap: ${({ theme }) => theme.espace(4)} ${({ theme }) => theme.espace(5)};
 `;
 
-// Le dé pis le message, côte à côte.
-// Pourquoi min-height: 3lh : même truc, le message garde la place de 3 lignes même quand il est court.
+// le dé pis le message côte à côte
+// min-height 3lh, même affaire, le message garde la place de 3 lignes même s'il est court
 export const Resultat = styled.div`
   display: flex;
   align-items: flex-start;

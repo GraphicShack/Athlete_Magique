@@ -4,7 +4,7 @@
 import { css } from 'styled-components';
 import { COURBE } from '../animations.js';
 
-// inset(haut droite bas gauche) : combien on coupe de chaque côté.
+// inset(haut droite bas gauche) = combien on coupe de chaque bord
 export const rideauBalayage = css`
   @keyframes balayage-cacher {
     from { clip-path: inset(0 0 0 0); }

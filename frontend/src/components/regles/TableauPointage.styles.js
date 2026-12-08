@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Tableau sur toute la largeur, lignes séparées par un trait fin.
+// tableau sur toute la largeur, avec une ligne fine entre les rangées
 export const Tableau = styled.table`
   width: 100%;
   border-collapse: collapse;

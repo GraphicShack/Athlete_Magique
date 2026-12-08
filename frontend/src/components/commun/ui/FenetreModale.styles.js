@@ -3,10 +3,10 @@
 import styled, { css } from 'styled-components';
 import { COURBE, fondu, apparaitre, tourner, grandir, retrecir } from '@/styles/animations/animations.js';
 
-// Durée de l'animation de fermeture, en ms.
+// la durée de l'anim de fermeture, en ms
 export const DUREE_FERMETURE = 250;
 
-// Chaque bloc du contenu apparaît 45 ms après le précédent (8 premiers blocs).
+// chaque bloc du contenu apparaît 45ms après celui d'avant
 function apparitionEnCascade() {
   let regles = '';
   for (let rang = 1; rang <= 8; rang += 1) {
@@ -15,7 +15,7 @@ function apparitionEnCascade() {
   return regles;
 }
 
-// La fenêtre elle-même : grandit à l'ouverture, rétrécit à la fermeture.
+// la fenêtre, elle grossit en ouvrant pis rapetisse en fermant
 export const Dialogue = styled.dialog`
   --couleur-bouton: ${({ theme }) => theme.couleurs.encre};
   transform-origin: bottom right;
@@ -50,7 +50,7 @@ export const Dialogue = styled.dialog`
     `}
 `;
 
-// Le cadre remplit la fenêtre : un clic dessus n'est donc jamais pris pour un clic à l'extérieur.
+// le cadre remplit la fenêtre, donc un clic dessus compte jamais comme un clic à l'extérieur
 export const Cadre = styled.div`
   display: flex;
   flex-direction: column;
@@ -58,7 +58,7 @@ export const Cadre = styled.div`
   animation: ${fondu} 200ms 120ms backwards;
 `;
 
-// Bandeau du haut : titre à gauche, × à droite.
+// le bandeau du haut, le titre à gauche pis le × à droite
 export const EnTete = styled.div`
   display: flex;
   align-items: center;
@@ -69,7 +69,7 @@ export const EnTete = styled.div`
   background: ${({ theme, $teinte }) => theme.teintes[$teinte]};
 `;
 
-// Même style que les bandeaux des cartes : italique très gras.
+// même style que les bandeaux des cartes, italique très gras
 export const Titre = styled.h2`
   margin: 0;
   font-size: ${({ theme }) => theme.texte.xl};
@@ -77,7 +77,7 @@ export const Titre = styled.h2`
   font-weight: 900;
 `;
 
-// Bouton rond ×, qui arrive en tournant.
+// bouton rond ×, il arrive en tournant
 export const BoutonFermer = styled.button`
   width: 2.5rem;
   height: 2.5rem;
@@ -95,7 +95,7 @@ export const BoutonFermer = styled.button`
   }
 `;
 
-// Seul le contenu défile ; l'en-tête pis le bouton × restent visibles.
+// juste le contenu défile, l'en-tête pis le × restent là
 export const Corps = styled.div`
   overflow-y: auto;
   padding: ${({ theme }) => theme.espace(6)};

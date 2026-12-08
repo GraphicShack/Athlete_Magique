@@ -9,11 +9,11 @@ import { obtenirPersonnages } from '@/services/personnages.js';
 import { obtenirPointage } from '@/services/regles.js';
 import { Grille, PanneauLarge, GrillePersonnages } from './ContenuRegles.styles.js';
 
-// Les persos pis le barème, fournis par les services (plus tard : par le serveur).
+// les persos pis le barème, ça vient des services pour l'instant
 const PERSONNAGES = obtenirPersonnages();
 const POINTAGE = obtenirPointage();
 
-// Affiche toutes les sections des règles ; children va dans la dernière case (ex. la mascotte).
+// toutes les sections des règles, children va dans la dernière case genre la mascotte
 function ContenuRegles({ children }) {
   return (
     <Grille>

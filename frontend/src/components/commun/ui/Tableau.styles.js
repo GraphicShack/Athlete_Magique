@@ -2,15 +2,15 @@
 
 import styled, { css } from 'styled-components';
 
-// Pour une colonne cachée sur cell (la place manque).
+// pour une colonne cachée sur cell, il manque de place
 export const cacheSurCell = css`
   @media ${({ theme }) => theme.medias.cell} {
     display: none;
   }
 `;
 
-// Tableau sur toute la largeur, rangées séparées par un petit espace.
-// table-layout: fixed : la largeur des colonnes ne dépend pas de leur contenu.
+// tableau sur toute la largeur, avec un petit espace entre les rangées
+// table-layout fixed -> la largeur des colonnes dépend pas de leur contenu
 export const Tableau = styled.table`
   width: 100%;
   table-layout: fixed;
@@ -23,8 +23,8 @@ export const Tableau = styled.table`
   }
 `;
 
-// Le titre d'une colonne ; il reste visible quand la zone défile.
-// $largeur (sans largeur = prend le reste), $droite (aligné à droite), $cacheSurCell.
+// le titre d'une colonne, il reste visible quand ça défile
+// $largeur, $droite pis $cacheSurCell. Sans largeur la colonne prend le reste
 export const Titre = styled.th`
   position: sticky;
   top: 0;
@@ -36,7 +36,7 @@ export const Titre = styled.th`
   ${({ $cacheSurCell }) => $cacheSurCell && cacheSurCell}
 `;
 
-// Une rangée à fond léger, coins arrondis ; $enEvidence : jaune pis encadrée en noir.
+// une rangée avec un fond pâle pis des coins ronds, $enEvidence = jaune encadré en noir
 export const Ligne = styled.tr`
   border-radius: ${({ theme }) => theme.rayons.sm};
   background: ${({ theme, $enEvidence }) => ($enEvidence ? theme.palette.jaune : theme.couleurs.gris100)};
@@ -51,7 +51,7 @@ export const Ligne = styled.tr`
   }
 `;
 
-// Un gros chiffre italique (rang, score, total). $droite : aligné à droite.
+// un gros chiffre en italique pour le rang, le score ou le total
 export const Chiffre = styled.td`
   font-family: ${({ theme }) => theme.polices.titre};
   font-size: ${({ theme }) => theme.texte.lg};
@@ -60,7 +60,7 @@ export const Chiffre = styled.td`
   text-align: ${({ $droite }) => ($droite ? 'right' : 'left')};
 `;
 
-// Le nom sur une seule ligne (« … » s'il est trop long) : toutes les rangées ont la même hauteur.
+// le nom sur une seule ligne, avec « … » s'il est trop long, comme ça toutes les rangées ont la même hauteur
 export const Joueur = styled.th`
   font-size: ${({ theme }) => theme.texte.sm};
   font-weight: ${({ theme }) => theme.graisses.tresForte};
