@@ -83,7 +83,7 @@ export class ServiceAuth {
     const secret = validerMotDePasse(motDePasse);
 
     const [existants] = await this.#pool.query(
-      'SELECT id, username, email FROM users WHERE LOWER(username) = LOWER(?) OR email = ? LIMIT 1',
+      'SELECT id, username, email FROM users WHERE username = ? OR email = ? LIMIT 1',
       [username, email]
     );
     if (existants.length > 0) {

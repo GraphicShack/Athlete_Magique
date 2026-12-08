@@ -9,12 +9,15 @@ import { PAUSE_DUEL, PAUSE_FIN_COURSE } from '../../regles/cadence.js';
 export class PhaseCourse extends Phase {
   #numero;
   #choix;
+  #personnagesTires;
+  #dateDebut = null;
   #moteur = null;
 
-  constructor(partie, { numeroCourse, choix }) {
+  constructor(partie, { numeroCourse, choix, personnagesTires = null }) {
     super(partie);
     this.#numero = numeroCourse;
     this.#choix = choix;
+    this.#personnagesTires = personnagesTires;
   }
 
   get statut() {
@@ -23,6 +26,7 @@ export class PhaseCourse extends Phase {
 
   entrer() {
     const { partie } = this;
+    this.#dateDebut = new Date().toISOString();
     this.#moteur = partie.fabriqueMoteur.creerCourse({
       numero: this.#numero,
       nombreCourses: NOMBRE_COURSES,
@@ -89,8 +93,63 @@ export class PhaseCourse extends Phase {
   }
 
   #terminer() {
-    const resultats = this.#moteur.resultats();
-    this.partie.classement.enregistrerCourse(resultats, (idPion) => this.partie.pion(idPion).idMembre);
-    this.partie.changerPhase(new PhaseFinCourse(this.partie, { numeroCourse: this.#numero, resultats }));
+    const etatFinal = this.#moteur.etat();
+    const resultatsBruts = this.#moteur.resultats();
+    const parId = new Map((etatFinal.joueurs ?? []).map((j) => [j.id, j]));
+    const resultatsEnrichis = resultatsBruts.map((r) => ({
+      ...r,
+      etat: r.etat ?? parId.get(r.idPion)?.etat ?? null,
+    }));
+
+    const nbArrivees = resultatsEnrichis.filter((r) => r.place === 1 || r.place === 2).length;
+    const finParElimination =
+      nbArrivees < 2 && (etatFinal.joueurs ?? []).some((j) => j.etat === 'elimine');
+
+    const evaluation = this.partie.classement.enregistrerCourse(
+      resultatsEnrichis,
+      (idPion) => this.partie.pion(idPion).idMembre,
+      { numeroCourse: this.#numero, finParElimination }
+    );
+
+    const pionsNormalises = evaluation?.pions ?? resultatsEnrichis;
+
+    const pionsFinaux = (etatFinal.joueurs ?? []).map((j) => {
+      const res = pionsNormalises.find((r) => r.idPion === j.id) ?? {};
+      const pion = this.partie.pion(j.id);
+      return {
+        id: j.id,
+        idMembre: pion?.idMembre ?? j.idJoueur ?? j.id.split(/[-:]/)[0],
+        numero: j.numero ?? pion?.numero,
+        idPersonnage: j.idPersonnage ?? res.idPersonnage,
+        position: j.position ?? 0,
+        etat: j.etat ?? null,
+        place: res.place ?? null,
+        pointsCourse: res.pointsCourse ?? j.pointsCourse ?? 0,
+        etoiles: res.etoiles ?? j.etoiles ?? 0,
+      };
+    });
+
+    const classementsMembres = this.partie.classement.ordreRang().map((idMembre) => ({
+      idMembre,
+      total: this.partie.classement.pointsDe(idMembre),
+      victoires: this.partie.classement.victoiresDe(idMembre),
+      etoilesTotal: this.partie.classement.etoilesDe(idMembre),
+    }));
+
+    this.partie.observateur.courseTermineeDetail?.({
+      numero: this.#numero,
+      rockTiles: etatFinal.rochers ?? [],
+      drawnCharacters: this.#personnagesTires ?? null,
+      totalTurns: etatFinal.tour?.numero ?? 0,
+      endedByElimination: finParElimination,
+      choix: this.#choix,
+      pionsFinaux,
+      journal: etatFinal.journal ?? [],
+      classementsMembres,
+      dateDebut: this.#dateDebut,
+      dateFin: new Date().toISOString(),
+    });
+
+    this.partie.changerPhase(new PhaseFinCourse(this.partie, { numeroCourse: this.#numero, resultats: pionsNormalises }));
   }
 }

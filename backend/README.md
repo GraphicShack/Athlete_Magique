@@ -45,13 +45,18 @@ Réglages (port, délai, CORS) : voir `.env.example`.
 
 ```
 src/
-  index.js, application.js   démarrage, c'est là qu'on choisit les classes à utiliser
-  sockets/                   Socket.IO : messages, sessions (reconnexion), envoi aux joueurs
-  controllers/               valident les demandes pis les passent au salon
-  services/salons/           Salon, joueurs, départs
-  services/partie/           Partie de 3 courses, sélection, classement, phases
+  index.js, application.js   démarrage (MySQL + Auth + BotTactique, ou repli mémoire si DB_ENABLED=false)
+  sockets/                   Socket.IO : messages, sessions (reconnexion + JWT/invité), envoi aux joueurs
+  controllers/               valident les demandes pis les passent au salon / Auth
+  middlewares/               authMiddleware (JWT Bearer + X-Guest-Session)
+  routes/                    routesPersistance (Auth, Invité, Tableau d'honneur, Historique), routesHonneur
+  database/                  initialisation MySQL et migrations incrémentales (001..005)
+  services/auth/             ServiceAuth (bcryptjs + JWT + révocation), ServiceInvite
+  services/bots/             BotTactique (sélection + heuristiques des 10 pouvoirs)
+  services/salons/           Salon, joueurs, départs, EnregistreurParties (persistance par course)
+  services/partie/           Partie de 3 courses, sélection, Classement, ServiceChampionnat, phases
   contrats/                  interfaces pour brancher le travail des autres
-  adaptateurs/               versions temporaires (moteur, bot, scores)
+  adaptateurs/               DepotMySQL (production), DepotMemoire / BotSimple / MoteurCourseSimulation (tests)
 test/
 ```
 
@@ -63,20 +68,19 @@ Une demande passe par : socket → contrôleur → Salon → Partie → phase �
 |---|---|
 | État | `Partie` et les phases (sélection, course, fin de course) |
 | Observateur | `ObservateurSalon`, `DiffuseurSocket`, `EnregistreurParties` |
-| Stratégie | `StrategieBot` |
+| Stratégie | `StrategieBot` (`BotTactique`, `BotSimple`) |
 | Fabrique | `FabriqueMoteurCourse` |
-| Adaptateur | `MoteurCourseSimulation` |
+| Adaptateur | `MoteurCourseSimulation`, `DepotMySQL` (`DepotParties`) |
 | Façade | `Salon` |
-| Contrôleur (GRASP) | `ControleurSalon`, `ControleurPartie` |
-| Injection de dépendances | `creerApplication` (les tests donnent une fausse horloge) |
+| Contrôleur (GRASP) | `ControleurSalon`, `ControleurPartie`, `ControleurAuth` |
+| Injection de dépendances | `creerApplication` (les tests donnent une fausse horloge ou des dépôts en mémoire) |
 
 ## Brancher votre partie
 
 - **Personne 1 (moteur)** : faire une classe qui hérite de `MoteurCourse` et une fabrique qui hérite de
   `FabriqueMoteurCourse` (`src/contrats/`). La remplacer dans `application.js`, puis `npm test`.
   Le moteur temporaire dans `adaptateurs/` peut servir d'exemple.
-- **Personne 4 (bots, BD)** : hériter de `StrategieBot` et de `DepotParties`, puis les donner à `creerApplication`.
-  Le classement des 3 courses est dans `services/partie/Classement.js`.
+- **Personne 4 (bots, BD)** : `BotTactique`, `DepotMySQL`, `ServiceAuth`, `ServiceInvite`, `ServiceChampionnat` et `routesPersistance.js` sont branchés dans `index.js` et `application.js`.
 
 ## Règles des départs
 
@@ -89,5 +93,4 @@ Une demande passe par : socket → contrôleur → Salon → Partie → phase �
 
 ## Temporaire
 
-`adaptateurs/MoteurCourseSimulation.js` + `moteurTemporaire/`, `BotSimple.js` et `DepotMemoire.js` sont là en attendant
-le vrai moteur, les bots pis la BD. Les scores en mémoire sont perdus quand le serveur redémarre.
+`adaptateurs/MoteurCourseSimulation.js` + `moteurTemporaire/` restent en attente du branchement final de `game-engine/`. `BotSimple.js` et `DepotMemoire.js` servent aux tests unitaires et au mode sans MySQL (`DB_ENABLED=false`).

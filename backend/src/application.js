@@ -1,4 +1,4 @@
-// Assemble le serveur : Express, Socket.IO et les vraies classes (seul endroit où on les choisit).
+// Assemble le serveur : Express, Socket.IO, persistance MySQL, auth, bots et moteur de jeu.
 
 import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
@@ -7,8 +7,10 @@ import express from 'express';
 import { Server } from 'socket.io';
 
 import { FabriqueMoteurSimulation } from './adaptateurs/MoteurCourseSimulation.js';
-import { BotSimple } from './adaptateurs/BotSimple.js';
 import { DepotMemoire } from './adaptateurs/DepotMemoire.js';
+import { BotTactique } from './services/bots/BotTactique.js';
+import { ServiceAuthMemoire } from './services/auth/ServiceAuth.js';
+import { ServiceInviteMemoire } from './services/auth/ServiceInvite.js';
 import { Horloge } from './services/temps/Horloge.js';
 import { RegistreSalons } from './services/salons/RegistreSalons.js';
 import { EnregistreurParties } from './services/salons/EnregistreurParties.js';
@@ -17,24 +19,32 @@ import { DiffuseurSocket } from './sockets/DiffuseurSocket.js';
 import { brancherSockets } from './sockets/brancherSockets.js';
 import { ControleurSalon } from './controllers/ControleurSalon.js';
 import { ControleurPartie } from './controllers/ControleurPartie.js';
-import { creerRoutesHonneur } from './routes/routesHonneur.js';
+import { creerMiddlewareCorsPersistance, creerRouteurPersistance } from './routes/routesPersistance.js';
 
 export function creerApplication({
   config,
   fabriqueMoteur = new FabriqueMoteurSimulation(), // personne 1 : remplacer par la fabrique de game-engine
-  strategieBot = new BotSimple(), // personne 4 : remplacer par sa stratégie de bots
-  depot = new DepotMemoire(), // personne 4 : remplacer par le dépôt MySQL
+  strategieBot = new BotTactique(), // personne 4 : stratégie de bots couvrant les 10 personnages
+  depot = new DepotMemoire(), // personne 4 : DepotMySQL en exécution locale
+  serviceAuth = new ServiceAuthMemoire({
+    jwtSecret: config?.auth?.jwtSecret ?? 'athlete_magique_dev_secret',
+    jwtExpiresIn: config?.auth?.jwtExpiresIn ?? '7d',
+  }),
+  serviceInvite = new ServiceInviteMemoire(),
   horloge = new Horloge(),
   tirer = Math.random,
+  typeBd = 'memoire',
 }) {
   const sessions = new Sessions();
   const diffuseur = new DiffuseurSocket(sessions);
+  const enregistreur = new EnregistreurParties(depot);
+
   const registre = new RegistreSalons({
     dependances: { fabriqueMoteur, strategieBot, horloge, tirer, delaiGrace: config.delaiGrace },
-    observateurs: [diffuseur, new EnregistreurParties(depot)],
+    observateurs: [diffuseur, enregistreur],
   });
   const controleurs = {
-    salon: new ControleurSalon({ registre, sessions, diffuseur }),
+    salon: new ControleurSalon({ registre, sessions, diffuseur, serviceInvite }),
     partie: new ControleurPartie({ registre }),
   };
 
@@ -42,13 +52,15 @@ export function creerApplication({
   const serveurHttp = createServer(app);
   const io = new Server(serveurHttp, { cors: { origin: config.originesPermises } });
 
-  app.use(autoriserOrigines(config.originesPermises));
-  app.use('/api', creerRoutesHonneur(depot));
+  app.use(creerMiddlewareCorsPersistance(config.originesPermises));
+  app.use('/api', creerRouteurPersistance({ depot, serviceAuth, serviceInvite, typeBd }));
+
   servirFront(app, config.dossierInterface);
-  brancherSockets(io, { sessions, controleurs });
+  brancherSockets(io, { sessions, controleurs, serviceAuth, serviceInvite });
 
   return {
     registre,
+    enregistreur,
     serveurHttp,
     io,
     // Renvoie le port (utile avec le port 0 des tests).
@@ -61,18 +73,6 @@ export function creerApplication({
         io.close(() => resolu());
         serveurHttp.closeAllConnections(); // sinon une connexion « keep-alive » garde le serveur ouvert
       }),
-  };
-}
-
-// CORS pour le REST (Socket.IO a le sien).
-function autoriserOrigines(originesPermises) {
-  return (requete, reponse, suivant) => {
-    const origine = requete.headers.origin;
-    if (origine && (originesPermises === true || originesPermises.includes(origine))) {
-      reponse.setHeader('Access-Control-Allow-Origin', origine);
-      reponse.setHeader('Vary', 'Origin');
-    }
-    suivant();
   };
 }
 

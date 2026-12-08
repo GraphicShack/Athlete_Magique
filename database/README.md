@@ -1,12 +1,12 @@
 # Base de données — Athlète Magique (INF1011)
 
-Ce dossier contient le schéma MySQL 8.0, les données initiales, les diagrammes UML et les scripts de migrations incrémentaux pour exécution en local (`localhost`).
+Ce dossier contient le schéma MySQL 8.0, les données initiales, les diagrammes UML (11 tables) et les scripts de migrations incrémentaux pour exécution en local (`localhost`).
 
 ## Structure du dossier
 
 - `schema/01_schema.sql` : Création des 8 tables cœur (`users`, `characters`, `games`, `game_players`, `races`, `race_entries`, `leaderboard_entries`, `race_events`).
-- `schema/database_erd.puml` (+ `.svg`, `.png`) : Diagramme Entité-Association.
-- `schema/database_uml_classes.puml` (+ `.svg`, `.png`) : Diagramme de classes UML de persistance.
+- `schema/database_erd.puml` (+ `.svg`, `.png`) : Diagramme Entité-Association complet (8 tables cœur + 3 tables de migrations).
+- `schema/database_uml_classes.puml` (+ `.svg`, `.png`) : Diagramme de classes UML de persistance complet (11 classes + énumérations).
 - `seeds/01_characters.sql` : Insertion idempotente des 10 personnages officiels (`frontend/src/data/personnages/personnages.js`).
 - `migrations/` : Scripts de migration incrémentaux exécutés dans l'ordre numérique par `backend/src/database/migrer.js` :
   - `001_schema_migrations.sql` : table `schema_migrations` (version, nom, checksum SHA-256).
@@ -27,13 +27,14 @@ Ce dossier contient le schéma MySQL 8.0, les données initiales, les diagrammes
 docker compose up -d
 ```
 
-*(Avec phpMyAdmin sur `http://localhost:8080` :)*
+*(Optionnel, avec phpMyAdmin sur `http://localhost:8080` :)*
 
 ```bash
 docker compose --profile tools up -d
 ```
 
 Identifiants locaux par défaut (alignés sur `backend/.env.example`) :
+
 - `DB_HOST=127.0.0.1`
 - `DB_PORT=3306`
 - `DB_NAME=athlete_magique`
@@ -69,6 +70,7 @@ cd backend && npm run db:setup
 ## 2. Portabilité MySQL 8.0 et cas critiques couverts
 
 Tous les scripts SQL respectent les règles suivantes :
+
 - Aucun `CREATE DATABASE` ni `USE` dans les scripts SQL.
 - Aucun `TRIGGER`, `PROCEDURE`, `FUNCTION`, `EVENT` ni `DEFINER`.
 - Moteur `InnoDB` et encodage `utf8mb4` / `utf8mb4_unicode_ci` sur toutes les tables.

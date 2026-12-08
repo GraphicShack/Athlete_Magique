@@ -91,6 +91,10 @@ export function gestionnaireErreursApi(erreur, _requete, reponse, _suivant) {
   if (statut >= 500) {
     console.error('[api] Erreur serveur :', erreur);
   }
+  if (erreur?.type === 'entity.parse.failed') {
+    reponse.status(400).json({ erreur: { code: 'DONNEES_INVALIDES', message: 'Corps JSON invalide.' } });
+    return;
+  }
   const code = erreur?.code ?? 'ERREUR_INTERNE';
   const message = statut >= 500 ? 'Erreur interne du serveur.' : (erreur?.message ?? 'Requête invalide.');
   reponse.status(statut).json({ erreur: { code, message } });

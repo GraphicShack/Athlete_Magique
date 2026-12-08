@@ -37,5 +37,8 @@ export function refuserApi(code, message, statutHttp = undefined) {
 export function statutHttpErreur(erreur) {
   if (erreur instanceof ErreurApi) return erreur.statutHttp;
   if (erreur instanceof ErreurJeu) return STATUT_HTTP_PAR_CODE[erreur.code] ?? 400;
+  if (erreur?.type === 'entity.parse.failed' || erreur?.status === 400 || erreur?.statusCode === 400) {
+    return 400;
+  }
   return 500;
 }

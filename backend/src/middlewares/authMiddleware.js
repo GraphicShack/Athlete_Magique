@@ -60,20 +60,8 @@ export function creerMiddlewareAuth({ serviceAuth = null, serviceInvite = null }
     }
   }
 
+  // Version ErreurApi pour retourner 401 proprement.
   function exigerCompte(requete, _reponse, suivant) {
-    if (requete.erreurAuth) {
-      suivant(requete.erreurAuth);
-      return;
-    }
-    if (requete.acteur?.type !== 'account') {
-      suivant(new Error('Connexion requise.'));
-      return;
-    }
-    suivant();
-  }
-
-  // Version ErreurJeu pour retourner 401 proprement.
-  function exigerCompteStrict(requete, _reponse, suivant) {
     if (requete.erreurAuth) {
       suivant(requete.erreurAuth);
       return;
@@ -107,8 +95,7 @@ export function creerMiddlewareAuth({ serviceAuth = null, serviceInvite = null }
 
   return {
     identifierActeur,
-    exigerCompte: exigerCompteStrict,
+    exigerCompte,
     exigerCompteOuInvite,
-    exigerCompteInterne: exigerCompte,
   };
 }

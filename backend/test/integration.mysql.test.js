@@ -2,29 +2,24 @@
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import express from 'express';
 import mysql from 'mysql2/promise';
 import { io as connecter } from 'socket.io-client';
 
 import { lireConfig } from '../src/config/config.js';
-import { lireConfigBd } from '../src/config/configBd.js';
 import { creerPoolMysql } from '../src/config/database.js';
 import { executerMigrations, initialiserEtMigrerBd } from '../src/database/executerMigrations.js';
 import { DepotMySQL } from '../src/adaptateurs/DepotMySQL.js';
 import { ServiceAuth } from '../src/services/auth/ServiceAuth.js';
 import { ServiceInvite } from '../src/services/auth/ServiceInvite.js';
 import { BotTactique } from '../src/services/bots/BotTactique.js';
-import { creerMiddlewareCorsPersistance, creerRouteurPersistance } from '../src/routes/routesPersistance.js';
 import { creerApplication } from '../src/application.js';
 
 const REQUIRE_MYSQL = process.env.REQUIRE_MYSQL_TESTS === 'true';
 const DB_TEST = 'athlete_magique_test';
 
 const configServeurBase = lireConfig();
-const configBdBase = lireConfigBd();
 const configBdTest = {
-  ...configBdBase.bd,
+  ...configServeurBase.bd,
   database: DB_TEST,
 };
 const configAuthTest = {
@@ -38,15 +33,13 @@ let depot = null;
 let serviceAuth = null;
 let serviceInvite = null;
 let application = null;
-let serveurApiHttp = null;
-let adresseSocket = null;
-let adresseApi = null;
+let adresseServeur = null;
 let mysqlDisponible = false;
 const socketsOuverts = [];
 
-function connecterClient({ jeton = null } = {}) {
-  const socket = connecter(adresseSocket, {
-    auth: { jeton },
+function connecterClient({ jeton = null, jwt = null, guestSessionId = null } = {}) {
+  const socket = connecter(adresseServeur, {
+    auth: { jeton, jwt, guestSessionId },
     transports: ['websocket'],
     forceNew: true,
   });
@@ -144,8 +137,8 @@ async function jouerPartieCompleteSocket(clientsHumains) {
 before(async () => {
   try {
     const admin = await mysql.createConnection({
-      host: configBdBase.bd.host,
-      port: configBdBase.bd.port,
+      host: configServeurBase.bd.host,
+      port: configServeurBase.bd.port,
       user: 'root',
       password: process.env.DB_ROOT_PASSWORD ?? 'root_local_dev',
       timezone: 'Z',
@@ -155,7 +148,7 @@ before(async () => {
     await admin.query(
       `CREATE DATABASE \`${DB_TEST}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
     );
-    await admin.query(`GRANT ALL PRIVILEGES ON \`${DB_TEST}\`.* TO ?@'%'`, [configBdBase.bd.user]);
+    await admin.query(`GRANT ALL PRIVILEGES ON \`${DB_TEST}\`.* TO ?@'%'`, [configServeurBase.bd.user]);
     await admin.end();
     mysqlDisponible = true;
   } catch (erreur) {
@@ -171,7 +164,7 @@ before(async () => {
   serviceAuth = new ServiceAuth(pool, configAuthTest);
   serviceInvite = new ServiceInvite(pool, { ttlJours: 7 });
 
-  // 1. Application d'origine d'Alec recevant DepotMySQL et BotTactique par injection de dépendances.
+  // Serveur complet unifié (Express REST + Socket.IO + DepotMySQL + ServiceAuth + ServiceInvite + BotTactique).
   application = creerApplication({
     config: {
       ...configServeurBase,
@@ -183,35 +176,22 @@ before(async () => {
     },
     strategieBot: new BotTactique(),
     depot,
+    serviceAuth,
+    serviceInvite,
     horloge: {
       plusTard: (delai, fn) => {
-        const t = setTimeout(fn, Math.min(delai, 30));
+        const t = setTimeout(fn, Math.min(delai, 25));
         return () => clearTimeout(t);
       },
     },
+    typeBd: 'mysql',
   });
-  adresseSocket = `http://127.0.0.1:${await application.demarrer()}`;
-
-  // 2. Serveur Express autonome montant les routes Personne 4 (Auth, Invité, Honneur avec `vous`, Historique).
-  const appApi = express();
-  appApi.use(creerMiddlewareCorsPersistance(true));
-  appApi.use('/api', creerRouteurPersistance({ depot, serviceAuth, serviceInvite, typeBd: 'mysql' }));
-  serveurApiHttp = createServer(appApi);
-  await new Promise((resolu) => {
-    serveurApiHttp.listen(0, '127.0.0.1', () => resolu());
-  });
-  adresseApi = `http://127.0.0.1:${serveurApiHttp.address().port}`;
+  adresseServeur = `http://127.0.0.1:${await application.demarrer()}`;
 });
 
 after(async () => {
   socketsOuverts.forEach(({ socket }) => socket.close());
   if (application) await application.arreter();
-  if (serveurApiHttp) {
-    await new Promise((resolu) => {
-      serveurApiHttp.close(() => resolu());
-      serveurApiHttp.closeAllConnections();
-    });
-  }
   if (pool) await pool.end();
 });
 
@@ -247,11 +227,11 @@ test('MySQL : schéma 8 tables + 3 tables migrations + 10 personnages + idempote
 test('Auth REST : inscription, doublon (409), connexion, profil, déconnexion et révocation JWT', async (t) => {
   if (!mysqlDisponible) return t.skip('MySQL indisponible');
 
-  const resSante = await fetch(`${adresseApi}/api/sante`);
+  const resSante = await fetch(`${adresseServeur}/api/sante`);
   assert.equal(resSante.status, 200);
   assert.deepEqual(await resSante.json(), { ok: true, bd: 'mysql' });
 
-  const resInscription = await fetch(`${adresseApi}/api/comptes`, {
+  const resInscription = await fetch(`${adresseServeur}/api/comptes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ pseudo: 'AliceTest', courriel: 'alice@example.com', motDePasse: 'MotDePasse123!' }),
@@ -261,14 +241,14 @@ test('Auth REST : inscription, doublon (409), connexion, profil, déconnexion et
   assert.ok(dataIns.jeton);
   assert.equal(dataIns.utilisateur.pseudo, 'AliceTest');
 
-  const resDoublon = await fetch(`${adresseApi}/api/comptes`, {
+  const resDoublon = await fetch(`${adresseServeur}/api/comptes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ pseudo: 'AutrePseudo', courriel: 'ALICE@example.com', motDePasse: 'MotDePasse123!' }),
   });
   assert.equal(resDoublon.status, 409);
 
-  const resProfil = await fetch(`${adresseApi}/api/profil`, {
+  const resProfil = await fetch(`${adresseServeur}/api/profil`, {
     headers: { Authorization: `Bearer ${dataIns.jeton}` },
   });
   assert.equal(resProfil.status, 200);
@@ -276,17 +256,17 @@ test('Auth REST : inscription, doublon (409), connexion, profil, déconnexion et
   assert.equal(profil.authentifie, true);
   assert.equal(profil.utilisateur.pseudo, 'AliceTest');
 
-  await fetch(`${adresseApi}/api/deconnexion`, {
+  await fetch(`${adresseServeur}/api/deconnexion`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${dataIns.jeton}` },
   });
 
-  const resApresDeconnexion = await fetch(`${adresseApi}/api/profil`, {
+  const resApresDeconnexion = await fetch(`${adresseServeur}/api/profil`, {
     headers: { Authorization: `Bearer ${dataIns.jeton}` },
   });
   assert.equal(resApresDeconnexion.status, 401);
 
-  const resConnexion = await fetch(`${adresseApi}/api/connexion`, {
+  const resConnexion = await fetch(`${adresseServeur}/api/connexion`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ courriel: 'alice@example.com', motDePasse: 'MotDePasse123!' }),
@@ -294,40 +274,18 @@ test('Auth REST : inscription, doublon (409), connexion, profil, déconnexion et
   assert.equal(resConnexion.status, 200);
 });
 
-test('Contrat Alec (creerApplication) : 3 courses avec BotTactique et DepotMySQL persistées en BD', async (t) => {
-  if (!mysqlDisponible) return t.skip('MySQL indisponible');
-
-  const clientHote = connecterClient();
-  await clientHote.attendre('session:jeton');
-  await clientHote.demander('salon:creer', { pseudo: 'HoteSocket' });
-  const salon = await clientHote.attendre('salon:etat', (s) => s?.joueurs?.length === 1);
-
-  await clientHote.demander('salon:vitesse', { vitesse: 'rapide' });
-  await clientHote.demander('salon:lancer');
-
-  await jouerPartieCompleteSocket([clientHote]);
-  await new Promise((r) => setTimeout(r, 150));
-
-  const [games] = await pool.query('SELECT * FROM games WHERE room_code = ? ORDER BY id DESC LIMIT 1', [salon.code]);
-  assert.equal(games.length, 1);
-  assert.equal(games[0].status, 'finished');
-
-  const scoresAlec = await (await fetch(`${adresseSocket}/api/honneur?filtre=tous`)).json();
-  assert.ok(scoresAlec.some((s) => s.pseudo === 'HoteSocket'));
-});
-
-test('Cycle complet 3 courses (compte + invité + 2 bots) : races, race_entries, race_events, honneur, filtre et historique', async (t) => {
+test('Cycle complet 3 courses via Socket.IO (compte + invité + 2 bots) : MySQL, honneur, filtre et historique', async (t) => {
   if (!mysqlDisponible) return t.skip('MySQL indisponible');
 
   // 1. Compte Bob + session invité Zoé
-  const resBob = await fetch(`${adresseApi}/api/comptes`, {
+  const resBob = await fetch(`${adresseServeur}/api/comptes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ pseudo: 'BobCompte', courriel: 'bob@example.com', motDePasse: 'MotDePasse123!' }),
   });
-  const { jeton: jwtBob, utilisateur: userBob } = await resBob.json();
+  const { jeton: jwtBob } = await resBob.json();
 
-  const resInvite = await fetch(`${adresseApi}/api/invites/session`, {
+  const resInvite = await fetch(`${adresseServeur}/api/invites/session`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ pseudo: 'ZoeInvite' }),
@@ -336,73 +294,37 @@ test('Cycle complet 3 courses (compte + invité + 2 bots) : races, race_entries,
 
   const [[{ nbUsersAvant }]] = await pool.query('SELECT COUNT(*) AS nbUsersAvant FROM users');
 
-  // 2. Persistance transactionnelle complète de 3 courses
-  const { gameId, joueursParCle } = await depot.creerPartieEnCours({
-    code: 'CHAMP3',
-    placesMax: 4,
-    vitesseBots: 'rapide',
-    membres: [
-      { id: 'j1', nom: 'BobCompte', type: 'compte', userId: userBob.id, bot: false, hote: true },
-      { id: 'j2', nom: 'ZoeInvite', type: 'invite', guestSessionId: guestZoe, bot: false, hote: false },
-      { id: 'j3', nom: 'Bot 1', type: 'bot', bot: true, hote: false },
-      { id: 'j4', nom: 'Bot 2', type: 'bot', bot: true, hote: false },
-    ],
-  });
+  // 2. Partie complète 3 courses pilotée via Socket.IO
+  const clientBob = connecterClient({ jwt: jwtBob });
+  await clientBob.attendre('session:jeton');
+  await clientBob.demander('salon:creer', { pseudo: 'BobCompte' });
+  const salon = await clientBob.attendre('salon:etat', (s) => s?.joueurs?.length === 1);
 
-  for (let numero = 1; numero <= 3; numero += 1) {
-    await depot.enregistrerCourse({
-      gameId,
-      joueursParCle,
-      numero,
-      rockTiles: [6, 14, 22],
-      drawnCharacters: ['lievre', 'magicien', 'banana', 'centaure', 'duelliste', 'bouche'],
-      totalTurns: 8 + numero,
-      endedByElimination: false,
-      choix: [
-        { idJoueur: 'j1', idPersonnage: 'lievre' },
-        { idJoueur: 'j2', idPersonnage: 'magicien' },
-        { idJoueur: 'j3', idPersonnage: 'banana' },
-        { idJoueur: 'j4', idPersonnage: 'centaure' },
-      ],
-      pionsFinaux: [
-        { id: 'j1', idMembre: 'j1', numero: 1, idPersonnage: 'lievre', position: 31, etat: null, place: 1, pointsCourse: numero + 2, etoiles: 1 },
-        { id: 'j2', idMembre: 'j2', numero: 2, idPersonnage: 'magicien', position: 31, etat: null, place: 2, pointsCourse: numero, etoiles: 1 },
-        { id: 'j3', idMembre: 'j3', numero: 3, idPersonnage: 'banana', position: 24, etat: null, place: null, pointsCourse: 0, etoiles: 0 },
-        { id: 'j4', idMembre: 'j4', numero: 4, idPersonnage: 'centaure', position: 19, etat: 'tombe', place: null, pointsCourse: 0, etoiles: 0 },
-      ],
-      journal: [
-        { tour: 1, etape: 'debut', type: 'COURSE_DEBUT', acteur: null, details: { numero } },
-        { tour: 4, etape: 'deplacement', type: 'DEPLACEMENT', acteur: 'j1', cause: { genre: 'pouvoir', id: 'lievre' }, details: { de: 12, a: 18, cases: 6 } },
-        { tour: 8, etape: 'deplacement', type: 'ARRIVEE', acteur: 'j1', details: { rang: 1 } },
-      ],
-      classementsMembres: [
-        { idMembre: 'j1', total: numero * 4, victoires: numero, etoilesTotal: numero },
-        { idMembre: 'j2', total: numero * 2, victoires: 0, etoilesTotal: numero },
-        { idMembre: 'j3', total: 0, victoires: 0, etoilesTotal: 0 },
-        { idMembre: 'j4', total: 0, victoires: 0, etoilesTotal: 0 },
-      ],
-    });
-  }
+  const clientZoe = connecterClient({ guestSessionId: guestZoe });
+  await clientZoe.attendre('session:jeton');
+  await clientZoe.demander('salon:rejoindre', { code: salon.code, pseudo: 'ZoeInvite', guestSessionId: guestZoe });
+  await clientBob.attendre('salon:etat', (s) => s?.joueurs?.length === 2);
 
-  await depot.finaliserPartie({
-    gameId,
-    joueursParCle,
-    partie: {
-      code: 'CHAMP3',
-      date: new Date().toISOString(),
-      joueurs: [
-        { idMembre: 'j1', nom: 'BobCompte', type: 'compte', userId: userBob.id, bot: false, total: 15, victoires: 3, etoilesTotal: 3, rang: 1 },
-        { idMembre: 'j2', nom: 'ZoeInvite', type: 'invite', guestSessionId: guestZoe, bot: false, total: 9, victoires: 0, etoilesTotal: 3, rang: 2 },
-        { idMembre: 'j3', nom: 'Bot 1', type: 'bot', bot: true, total: 0, victoires: 0, etoilesTotal: 0, rang: 3 },
-        { idMembre: 'j4', nom: 'Bot 2', type: 'bot', bot: true, total: 0, victoires: 0, etoilesTotal: 0, rang: 3 },
-      ],
-    },
-  });
+  await clientBob.demander('salon:vitesse', { vitesse: 'rapide' });
+  await clientBob.demander('salon:lancer');
+
+  await jouerPartieCompleteSocket([clientBob, clientZoe]);
+  await application.enregistreur.attendreEnregistrements();
 
   const [[{ nbUsersApres }]] = await pool.query('SELECT COUNT(*) AS nbUsersApres FROM users');
   assert.equal(nbUsersApres, nbUsersAvant, 'Un invité ne doit pas créer d’entrée dans users.');
 
-  // 3. Vérifier les tables BD pour cette partie
+  // 3. Vérifier toutes les tables BD pour cette partie
+  const [games] = await pool.query('SELECT * FROM games WHERE room_code = ? ORDER BY id DESC LIMIT 1', [salon.code]);
+  assert.equal(games.length, 1);
+  assert.equal(games[0].status, 'finished');
+  const gameId = Number(games[0].id);
+
+  const [players] = await pool.query('SELECT * FROM game_players WHERE game_id = ? ORDER BY slot_number', [gameId]);
+  assert.equal(players.length, 4);
+  const hoteBd = players.find((p) => Number(p.is_host) === 1);
+  assert.equal(hoteBd.display_name, 'BobCompte');
+
   const [races] = await pool.query('SELECT * FROM races WHERE game_id = ? ORDER BY race_number', [gameId]);
   assert.equal(races.length, 3);
   assert.ok(races.every((r) => r.status === 'finished'));
@@ -417,14 +339,14 @@ test('Cycle complet 3 courses (compte + invité + 2 bots) : races, race_entries,
     `SELECT ev.* FROM race_events ev INNER JOIN races r ON r.id = ev.race_id WHERE r.game_id = ?`,
     [gameId]
   );
-  assert.equal(events.length, 9);
+  assert.ok(events.length > 0);
 
   const [leaderboard] = await pool.query('SELECT * FROM leaderboard_entries WHERE game_id = ?', [gameId]);
   assert.equal(leaderboard.length, 2); // uniquement Bob et Zoé, jamais les 2 bots
 
   // 4. Tableau d'honneur : filtres + champ `vous`
   const honneurBob = await (
-    await fetch(`${adresseApi}/api/honneur?filtre=tous`, { headers: { Authorization: `Bearer ${jwtBob}` } })
+    await fetch(`${adresseServeur}/api/honneur?filtre=tous`, { headers: { Authorization: `Bearer ${jwtBob}` } })
   ).json();
   const ligneBob = honneurBob.find((s) => s.pseudo === 'BobCompte');
   const ligneZoe = honneurBob.find((s) => s.pseudo === 'ZoeInvite');
@@ -434,13 +356,13 @@ test('Cycle complet 3 courses (compte + invité + 2 bots) : races, race_entries,
   assert.equal(ligneZoe.type, 'invite');
 
   const honneurZoe = await (
-    await fetch(`${adresseApi}/api/honneur?filtre=invites`, { headers: { 'X-Guest-Session': guestZoe } })
+    await fetch(`${adresseServeur}/api/honneur?filtre=invites`, { headers: { 'X-Guest-Session': guestZoe } })
   ).json();
   assert.ok(honneurZoe.every((s) => s.type === 'invite'));
   assert.equal(honneurZoe.find((s) => s.pseudo === 'ZoeInvite').vous, true);
 
   // 5. Enregistrement explicite invité (sans doublon)
-  const resSoumissionInvite = await fetch(`${adresseApi}/api/honneur/invite`, {
+  const resSoumissionInvite = await fetch(`${adresseServeur}/api/honneur/invite`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Guest-Session': guestZoe },
     body: JSON.stringify({ gameId, pseudo: 'ZoeRenommee' }),
@@ -453,25 +375,25 @@ test('Cycle complet 3 courses (compte + invité + 2 bots) : races, race_entries,
   assert.equal(Number(countLbZoe), 1);
 
   // 6. Historique utilisateur (compte autorisé, invité refusé 401)
-  const resHistInvite = await fetch(`${adresseApi}/api/historique`, {
+  const resHistInvite = await fetch(`${adresseServeur}/api/historique`, {
     headers: { 'X-Guest-Session': guestZoe },
   });
   assert.equal(resHistInvite.status, 401);
 
   const histBob = await (
-    await fetch(`${adresseApi}/api/historique`, { headers: { Authorization: `Bearer ${jwtBob}` } })
+    await fetch(`${adresseServeur}/api/historique`, { headers: { Authorization: `Bearer ${jwtBob}` } })
   ).json();
   assert.equal(histBob.total, 1);
   assert.equal(histBob.parties[0].id, gameId);
 
   const detailBob = await (
-    await fetch(`${adresseApi}/api/historique/${gameId}`, { headers: { Authorization: `Bearer ${jwtBob}` } })
+    await fetch(`${adresseServeur}/api/historique/${gameId}`, { headers: { Authorization: `Bearer ${jwtBob}` } })
   ).json();
   assert.equal(detailBob.courses.length, 3);
   assert.ok(detailBob.courses[0].evenements.length > 0);
 });
 
-test('Cas limites MySQL : mode 2 joueurs (pawn_slot 1..2), B.O.U.C.H.E., ex-aequo et abandon', async (t) => {
+test('Abandon Socket.IO + cas limites MySQL : mode 2 joueurs (pawn_slot 1..2), B.O.U.C.H.E., ex-aequo', async (t) => {
   if (!mysqlDisponible) return t.skip('MySQL indisponible');
 
   const { utilisateur: u1 } = await serviceAuth.inscrire({
@@ -481,6 +403,29 @@ test('Cas limites MySQL : mode 2 joueurs (pawn_slot 1..2), B.O.U.C.H.E., ex-aequ
   });
   const { guestSessionId: g2 } = await serviceInvite.creerOuMajSession({ pseudo: 'DuoDeux' });
 
+  // Abandon via Socket.IO (`partie:annuler`)
+  const clientAnnul = connecterClient();
+  await clientAnnul.attendre('session:jeton');
+  await clientAnnul.demander('salon:creer', { pseudo: 'Annuleur' });
+  const salonAnnul = await clientAnnul.attendre('salon:etat');
+  await clientAnnul.demander('salon:lancer');
+  await clientAnnul.attendre('selection:etat');
+  await clientAnnul.demander('partie:annuler');
+  await application.enregistreur.attendreEnregistrements();
+
+  const [[abandonedRow]] = await pool.query(
+    'SELECT id, status, end_reason FROM games WHERE room_code = ? ORDER BY id DESC LIMIT 1',
+    [salonAnnul.code]
+  );
+  assert.equal(abandonedRow.status, 'abandoned');
+  assert.equal(abandonedRow.end_reason, 'cancelled');
+  const [[{ lbAbandon }]] = await pool.query(
+    'SELECT COUNT(*) AS lbAbandon FROM leaderboard_entries WHERE game_id = ?',
+    [abandonedRow.id]
+  );
+  assert.equal(Number(lbAbandon), 0);
+
+  // Cas limites mode 2 joueurs (4 pions) + B.O.U.C.H.E. + ex-aequo
   const { gameId, joueursParCle } = await depot.creerPartieEnCours({
     code: 'DUO222',
     placesMax: 2,
@@ -491,7 +436,6 @@ test('Cas limites MySQL : mode 2 joueurs (pawn_slot 1..2), B.O.U.C.H.E., ex-aequ
     ],
   });
 
-  // Course terminée par B.O.U.C.H.E. avec 4 pions (2 par joueur)
   await depot.enregistrerCourse({
     gameId,
     joueursParCle,
@@ -522,7 +466,6 @@ test('Cas limites MySQL : mode 2 joueurs (pawn_slot 1..2), B.O.U.C.H.E., ex-aequ
     ],
   });
 
-  // Finalisation avec égalité parfaite simulée (4 pts et 1 victoire chacun -> 2 co-gagnants)
   await depot.finaliserPartie({
     gameId,
     joueursParCle,
@@ -549,31 +492,4 @@ test('Cas limites MySQL : mode 2 joueurs (pawn_slot 1..2), B.O.U.C.H.E., ex-aequ
   assert.equal(elimEntry[0].pawn_status, 'eliminated');
   assert.equal(elimEntry[0].finish_place, null);
   assert.equal(Number(elimEntry[0].star_points), 0);
-
-  // Abandon sans corrompre la BD ni publier au tableau d'honneur
-  const partieAbandon = await depot.creerPartieEnCours({
-    code: 'ABAND1',
-    placesMax: 2,
-    vitesseBots: 'normale',
-    membres: [
-      { id: 'j1', nom: 'DuoUn', type: 'compte', userId: u1.id, bot: false, hote: true },
-      { id: 'j2', nom: 'Bot 1', type: 'bot', bot: true, hote: false },
-    ],
-  });
-  await depot.abandonnerPartie({
-    gameId: partieAbandon.gameId,
-    joueursParCle: partieAbandon.joueursParCle,
-    raison: 'host_left',
-    detail: 'Hôte déconnecté',
-  });
-  const [[abandonedRow]] = await pool.query('SELECT status, end_reason FROM games WHERE id = ?', [
-    partieAbandon.gameId,
-  ]);
-  assert.equal(abandonedRow.status, 'abandoned');
-  assert.equal(abandonedRow.end_reason, 'host_left');
-  const [[{ lbAbandon }]] = await pool.query(
-    'SELECT COUNT(*) AS lbAbandon FROM leaderboard_entries WHERE game_id = ?',
-    [partieAbandon.gameId]
-  );
-  assert.equal(Number(lbAbandon), 0);
 });

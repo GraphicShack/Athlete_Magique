@@ -18,7 +18,7 @@ Athlete_Magique/
 └── game-engine/              # Emplacement réservé au moteur autonome (Personne 1)
 ```
 
-- **Diagrammes de persistance :**
+- **Diagrammes de persistance (11 tables) :**
   - Entité-Association : [`database/schema/database_erd.svg`](database/schema/database_erd.svg) ([source `.puml`](database/schema/database_erd.puml))
   - Diagramme de classes UML : [`database/schema/database_uml_classes.svg`](database/schema/database_uml_classes.svg) ([source `.puml`](database/schema/database_uml_classes.puml))
 
@@ -52,10 +52,10 @@ cd backend
 cp .env.example .env      # Sous PowerShell : Copy-Item .env.example .env
 npm install
 npm run db:setup          # Crée les tables, insère les 10 personnages et applique les migrations 001..005
-npm start                 # Démarre le serveur d'origine d'Alec (mode mémoire par défaut en attente de fusion finale)
+npm start                 # Démarre le serveur avec MySQL, Auth JWT, Historique et BotTactique
 ```
 
-> **État d'intégration :** Les fichiers du serveur multijoueur d'Alec (`backend/src/application.js`, `index.js`, `Salon.js`, etc.) et le `frontend/` ont été conservés à leur état d'origine en attente de validation d'équipe (voir `Devoirs et TP/Devoir 2/Vérification.md`). Les modules de **Personne 4** (`DepotMySQL`, `ServiceAuth`, `ServiceInvite`, `ServiceChampionnat`, `BotTactique`, `routesPersistance.js`) sont **100 % autonomes, testés sur MySQL 8.0** et prêts à être branchés dans `application.js` / `index.js`.
+> **Mode mémoire sans Docker :** Pour lancer le serveur sans MySQL local, définir `DB_ENABLED=false` dans `backend/.env` (ou en variable d'environnement) : le backend bascule automatiquement sur `DepotMemoire`, `ServiceAuthMemoire` et `ServiceInviteMemoire` tout en conservant `BotTactique` et toutes les routes `/api/*`.
 
 ### 3. Démarrer le frontend (`http://localhost:5173`)
 

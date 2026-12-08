@@ -1,6 +1,7 @@
-// Réglages du serveur (variables d'environnement ou backend/.env).
+// Réglages du serveur, de la base de données MySQL et de l'authentification (backend/.env).
 
 import { fileURLToPath } from 'node:url';
+import { lireConfigBd } from './configBd.js';
 
 const DOSSIER_FRONT = fileURLToPath(new URL('../../../frontend/dist', import.meta.url));
 
@@ -26,5 +27,6 @@ export function lireConfig(env = process.env) {
     originesPermises: lireOrigines(env.ORIGINES_PERMISES),
     delaiGrace: Number(env.DELAI_GRACE_MS ?? 3000),
     dossierInterface: env.DOSSIER_INTERFACE ?? DOSSIER_FRONT,
+    ...lireConfigBd(env),
   };
 }

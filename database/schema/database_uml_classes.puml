@@ -1,5 +1,5 @@
 @startuml database_uml_classes
-title Athlète Magique (INF1011) — Diagramme de classes UML (Modèle de persistance)
+title Athlète Magique (INF1011) — Diagramme de classes UML (Modèle de persistance complet)
 
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
@@ -89,6 +89,32 @@ class User {
   +toucherConnexion() : void
 }
 
+class GuestSession {
+  +id : string
+  +displayName : string
+  +createdAt : datetime
+  +lastSeenAt : datetime
+  +expiresAt : datetime
+  --
+  +estValide(maintenant : datetime) : boolean
+}
+
+class RevokedToken {
+  +jti : string
+  +userId : bigint?
+  +expiresAt : datetime
+  +revokedAt : datetime
+  --
+  +estRevoque(jti : string) : boolean
+}
+
+class SchemaMigration {
+  +version : string
+  +name : string
+  +checksum : string
+  +appliedAt : datetime
+}
+
 class Character {
   +id : string
   +name : string
@@ -112,10 +138,13 @@ class Game {
   +createdAt : datetime
   +startedAt : datetime?
   +finishedAt : datetime?
+  +abandonedAt : datetime?
+  +abandonedReasonDetail : string?
   --
   +demarrer() : void
   +passerCourseSuivante() : Race
   +cloturer(reason : GameEndReason) : void
+  +abandonner(reason : GameEndReason, detail : string) : void
   +calculerClassementFinal() : void
 }
 
@@ -126,10 +155,13 @@ class GamePlayer {
   +playerType : PlayerType
   +displayName : string
   +guestSessionId : string?
+  +memberKey : string?
   +slotNumber : int
   +isHost : boolean
   +replacedByBot : boolean
+  +botStrategy : string?
   +totalPoints : int
+  +starPointsTotal : int
   +firstPlaceCount : int
   +finalRank : int?
   +isWinner : boolean
@@ -149,6 +181,7 @@ class Race {
   +drawnCharacters : string[]?
   +endedByElimination : boolean
   +totalTurns : int
+  +winnerEntryId : bigint?
   +startedAt : datetime
   +finishedAt : datetime?
   --
@@ -186,6 +219,7 @@ class LeaderboardEntry {
   +entryType : LeaderboardEntryType
   +score : int
   +firstPlaceCount : int
+  +isManualGuestSubmission : boolean
   +achievedAt : datetime
   --
   +toApiDTO(rang : int, estVous : boolean) : object
@@ -206,9 +240,13 @@ class RaceEvent {
   +createdAt : datetime
 }
 
+User "0..1" <-- "0..*" RevokedToken : révoque JWT
 User "0..1" <-- "0..*" Game : hostUser
 User "0..1" <-- "0..*" GamePlayer : account
 User "0..1" <-- "0..*" LeaderboardEntry : owner
+
+GuestSession "0..1" <-- "0..*" GamePlayer : sessionInvite
+GuestSession "0..1" <-- "0..*" LeaderboardEntry : scoreInvite
 
 Game "1" *-- "2..4" GamePlayer : participants
 Game "1" *-- "0..3" Race : courses
@@ -218,6 +256,7 @@ GamePlayer "1" *-- "0..6" RaceEntry : pions (1 ou 2 / course)
 GamePlayer "0..1" -- "0..1" LeaderboardEntry : score final
 
 Race "1" *-- "3..4" RaceEntry : engagements
+Race "0..1" --> "0..1" RaceEntry : winnerEntry
 Race "1" *-- "0..*" RaceEvent : journal
 
 Character "1" <-- "0..*" RaceEntry : personnage

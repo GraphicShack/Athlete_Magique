@@ -1,5 +1,5 @@
 @startuml database_erd
-title Athlète Magique (INF1011) — Diagramme Entité-Association (MySQL 8.0 / DreamHost)
+title Athlète Magique (INF1011) — Diagramme Entité-Association (MySQL 8.0 — Local)
 
 hide circle
 skinparam linetype ortho
@@ -38,6 +38,31 @@ entity "characters" as characters {
   * created_at : DATETIME
 }
 
+entity "guest_sessions" as guest_sessions {
+  * **id** : VARCHAR(64) <<PK>>
+  --
+  * display_name : VARCHAR(50)
+  * created_at : DATETIME
+  * last_seen_at : DATETIME
+  * expires_at : DATETIME <<IDX>>
+}
+
+entity "revoked_tokens" as revoked_tokens {
+  * **jti** : VARCHAR(64) <<PK>>
+  --
+  user_id : BIGINT UNSIGNED <<FK, NULL>>
+  * expires_at : DATETIME <<IDX>>
+  * revoked_at : DATETIME
+}
+
+entity "schema_migrations" as schema_migrations {
+  * **version** : VARCHAR(64) <<PK>>
+  --
+  * name : VARCHAR(120)
+  * checksum : CHAR(64)
+  * applied_at : DATETIME
+}
+
 entity "games" as games {
   * **id** : BIGINT UNSIGNED <<PK, AI>>
   --
@@ -52,6 +77,8 @@ entity "games" as games {
   * created_at : DATETIME
   started_at : DATETIME
   finished_at : DATETIME
+  abandoned_at : DATETIME
+  abandoned_reason_detail : VARCHAR(120)
 }
 
 entity "game_players" as game_players {
@@ -62,10 +89,13 @@ entity "game_players" as game_players {
   * player_type : ENUM('account','guest','bot')
   * display_name : VARCHAR(50)
   guest_session_id : VARCHAR(64) <<IDX>>
+  member_key : VARCHAR(32) <<IDX>>
   * slot_number : TINYINT UNSIGNED <<UQ1>>
   * is_host : BOOLEAN
   * replaced_by_bot : BOOLEAN
+  bot_strategy : VARCHAR(32)
   * total_points : SMALLINT UNSIGNED
+  * star_points_total : SMALLINT UNSIGNED
   * first_place_count : TINYINT UNSIGNED
   final_rank : TINYINT UNSIGNED
   * is_winner : BOOLEAN
@@ -83,6 +113,7 @@ entity "races" as races {
   drawn_characters : JSON
   * ended_by_elimination : BOOLEAN
   * total_turns : SMALLINT UNSIGNED
+  winner_entry_id : BIGINT UNSIGNED <<FK, NULL>>
   * started_at : DATETIME
   finished_at : DATETIME
 }
@@ -116,6 +147,7 @@ entity "leaderboard_entries" as leaderboard_entries {
   * entry_type : ENUM('account','guest')
   * score : SMALLINT UNSIGNED
   * first_place_count : TINYINT UNSIGNED
+  * is_manual_guest_submission : BOOLEAN
   * achieved_at : DATETIME
 }
 
@@ -135,9 +167,13 @@ entity "race_events" as race_events {
   * created_at : DATETIME
 }
 
+users ||--o{ revoked_tokens : "révoque JWT (user_id)"
 users ||--o{ games : "héberge (host_user_id, NULL si invité)"
 users ||--o{ game_players : "participe (NULL si invité/bot)"
 users ||--o{ leaderboard_entries : "score compte (NULL si invité)"
+
+guest_sessions |o--o{ game_players : "identifie invité (guest_session_id)"
+guest_sessions |o--o{ leaderboard_entries : "associe score invité"
 
 games ||--|{ game_players : "contient (2..4)"
 games ||--o{ races : "enchaîne (1..3)"
@@ -147,6 +183,7 @@ game_players ||--o{ race_entries : "engage (1 ou 2 pions)"
 game_players |o--o| leaderboard_entries : "publie (si non-bot)"
 
 races ||--|{ race_entries : "aligne (3..4 pions)"
+races |o--o| race_entries : "vainqueur (winner_entry_id)"
 races ||--o{ race_events : "journalise"
 
 characters ||--o{ race_entries : "est incarné par"
@@ -155,10 +192,11 @@ race_entries |o--o{ race_events : "acteur (actor_entry_id)"
 race_entries |o--o{ race_events : "cible (target_entry_id)"
 
 legend right
-  **Cas critiques pris en charge :**
+  **11 tables (8 cœur + 3 migrations 001..005) :**
   1. Mode 2 joueurs (2 persos/joueur) : UQ(race_id, game_player_id, pawn_slot) avec pawn_slot in {1, 2}.
   2. Fin B.O.U.C.H.E. : races.ended_by_elimination = TRUE, finish_place = NULL sans 2e place, star_points = 0 si éliminé.
   3. Bris d'égalité & ex-aequo : game_players.first_place_count + final_rank non unique + is_winner multiple.
-  4. Invités sans compte : user_id = NULL, player_type = 'guest', guest_session_id temporaire.
+  4. Invités sans compte : guest_sessions + user_id = NULL, player_type = 'guest', 0 ligne dans users.
+  5. Sécurité & traçabilité : revoked_tokens (jti), schema_migrations (SHA-256), bot_strategy & abandoned_at.
 endlegend
 @enduml

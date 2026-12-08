@@ -304,20 +304,23 @@ Ce qui reste après une partie. L'interface le demande au serveur, jamais direct
 | `type` | `'compte'` | « Compte » ou « Invité » (`'compte'` ou `'invite'`) |
 | `score` | `12` | les points |
 | `date` | `'2026-10-09T18:00:00Z'` | « 9 oct. » |
-| `vous` | `true` | ma ligne en évidence, « (vous) » |
+| `vous` | `true` | ma ligne en évidence, « (vous) » (calculé via JWT ou `X-Guest-Session`) |
 
-`vous` : l'interface ne dit pas encore au serveur qui demande la liste. À décider avec l'équipe. (Le serveur envoie `false` pour l'instant.)
+### Les comptes et sessions invités (branché)
 
-### Les comptes (à faire)
-
-| Envoyé (proposé) | Données | Réponse attendue |
+| Envoyé | Données | Réponse attendue |
 |---|---|---|
-| `POST /api/comptes` | `{ courriel, motDePasse, pseudo }` | `{ id, pseudo }` |
-| `POST /api/connexion` | `{ courriel, motDePasse }` | `{ jeton, pseudo }` |
+| `POST /api/comptes` | `{ pseudo, courriel, motDePasse }` | `{ jeton, id, pseudo, utilisateur }` |
+| `POST /api/connexion` | `{ courriel, motDePasse }` | `{ jeton, id, pseudo, utilisateur }` |
+| `GET /api/profil` | En-tête `Authorization: Bearer <jwt>` | `{ authentifie, type, utilisateur }` |
+| `POST /api/deconnexion` | En-tête `Authorization: Bearer <jwt>` | `{ ok: true, message }` |
+| `POST /api/invites/session` | `{ guestSessionId?, pseudo }` | `{ guestSessionId, pseudo, type: 'invite' }` |
+| `GET /api/historique` | En-tête `Authorization: Bearer <jwt>` | `{ total, parties }` (affiché sur `/historique`) |
+| `POST /api/honneur/invite` | En-tête `X-Guest-Session` + `{ pseudo?, gameId? }` | Entrée confirmée au tableau d'honneur |
 
 ### Enregistrer un score
 
-Rien à recevoir : le serveur l'enregistre lui-même à la fin de la 3e course. Le pseudo vient de `salon:creer`, de `salon:rejoindre` ou du compte.
+Le serveur enregistre automatiquement la partie, les 3 courses et les scores finaux dans MySQL à la fin de la 3e course (comptes et invités uniquement, jamais les bots). Le pseudo vient du compte connecté, de `salon:creer` ou de `salon:rejoindre`.
 
 ### Ce qui n'est pas dans la base
 

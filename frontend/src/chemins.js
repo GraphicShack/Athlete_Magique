@@ -7,6 +7,7 @@ const CHEMINS = {
   course: '/course',
   finCourse: '/fin-course',
   classement: '/classement',
+  historique: '/historique',
   regles: '/regles',
   forfait: '/forfait',
 };

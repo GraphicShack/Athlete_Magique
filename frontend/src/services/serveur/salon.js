@@ -15,9 +15,12 @@ ecouter('salon:avis', avisRecu.changer);
 let monPseudo = 'Invité';
 
 // Les demandes : chacune renvoie une promesse (erreur si le serveur refuse).
-export function creerSalon(pseudo) {
+export function creerSalon(pseudo, { enInvite = false } = {}) {
   monPseudo = pseudo.trim() || 'Invité';
-  return envoyer('salon:creer', { pseudo: monPseudo });
+  return envoyer('salon:creer', {
+    pseudo: monPseudo,
+    ...(enInvite ? { enInvite: true } : {}),
+  });
 }
 export const rejoindreSalon = (code) => envoyer('salon:rejoindre', { code, pseudo: monPseudo });
 export const changerPlaces = (placesMax) => envoyer('salon:places', { placesMax });

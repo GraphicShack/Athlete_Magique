@@ -46,7 +46,7 @@ function normaliserStatutPion(pion) {
 
 function extrairePawnSlot(idPion) {
   if (typeof idPion !== 'string') return 1;
-  const match = /-(\d+)$/.exec(idPion);
+  const match = /[-:](\d+)$/.exec(idPion);
   if (!match) return 1;
   const slot = Number(match[1]);
   return slot === 2 ? 2 : 1;
@@ -54,7 +54,7 @@ function extrairePawnSlot(idPion) {
 
 function extraireProprietairePion(idPion) {
   if (typeof idPion !== 'string') return String(idPion ?? '');
-  return idPion.split('-')[0];
+  return idPion.split(/[-:]/)[0];
 }
 
 function parseJsonSauf(valeur, repli) {
@@ -178,7 +178,7 @@ export class DepotMySQL extends DepotParties {
 
       for (let index = 0; index < pionsFinaux.length; index += 1) {
         const pion = pionsFinaux[index];
-        const idMembre = pion.idMembre ?? extraireProprietairePion(pion.id);
+        const idMembre = pion.idMembre ?? pion.idJoueur ?? extraireProprietairePion(pion.id);
         const gamePlayerId = joueursParCle.get(idMembre);
         if (!gamePlayerId) continue;
 
@@ -355,12 +355,16 @@ export class DepotMySQL extends DepotParties {
    */
   async enregistrerPartie(partie) {
     const joueurs = partie.joueurs ?? [];
+    const aUnHoteExplicite = joueurs.some((j) => j.hote === true);
+    const indexHoteFallback = joueurs.findIndex((j) => !j.bot);
+    const indexHote = indexHoteFallback >= 0 ? indexHoteFallback : 0;
+
     const membres = joueurs.map((j, index) => ({
       id: j.idMembre ?? `j${index + 1}`,
       nom: j.nom,
       type: j.type,
       bot: Boolean(j.bot),
-      hote: index === 0,
+      hote: aUnHoteExplicite ? Boolean(j.hote) : index === indexHote,
       userId: j.userId ?? null,
       guestSessionId: j.guestSessionId ?? null,
       aAbandonne: Boolean(j.replacedByBot),

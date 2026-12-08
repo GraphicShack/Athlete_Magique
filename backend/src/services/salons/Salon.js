@@ -22,10 +22,19 @@ export class Salon {
   #compteurBots = 1;
   #deps; // { fabriqueMoteur, strategieBot, horloge, tirer, delaiGrace }
 
-  constructor({ code, pseudoHote, fabriqueMoteur, strategieBot, horloge, tirer = Math.random, delaiGrace = DELAI_GRACE }) {
+  constructor({
+    code,
+    pseudoHote,
+    identiteHote = {},
+    fabriqueMoteur,
+    strategieBot,
+    horloge,
+    tirer = Math.random,
+    delaiGrace = DELAI_GRACE,
+  }) {
     this.#code = code;
     this.#deps = { fabriqueMoteur, strategieBot, horloge, tirer, delaiGrace };
-    this.#membres.push(this.#creerMembre({ nom: pseudoHote, hote: true }));
+    this.#membres.push(this.#creerMembre({ nom: pseudoHote, hote: true, ...identiteHote }));
   }
 
   get code() {
@@ -68,10 +77,10 @@ export class Salon {
     this.#observateurs.delete(observateur);
   }
 
-  ajouterHumain(pseudo) {
+  ajouterHumain(pseudo, identite = {}) {
     this.#verifierAttente();
     this.#verifierPlace();
-    const membre = this.#creerMembre({ nom: pseudo });
+    const membre = this.#creerMembre({ nom: pseudo, ...identite });
     this.#membres.push(membre);
     this.#annoncer('salonChange');
     return membre;
@@ -126,6 +135,14 @@ export class Salon {
       pauseBots: () => PAUSES_BOTS[this.#vitesseBots],
       observateur: this.#relaisPartie(),
     });
+    this.#annoncer('partieDemarree', {
+      code: this.#code,
+      placesMax: this.#placesMax,
+      vitesseBots: this.#vitesseBots,
+      membres: this.membres,
+      dateDebut: new Date().toISOString(),
+      strategieBot: strategieBot?.nom ?? 'tactique_v1',
+    });
     this.#partie.demarrer();
   }
 
@@ -148,7 +165,17 @@ export class Salon {
   annulerPartie(idMembre) {
     const partie = this.#getPartie();
     const { nom } = this.#getMembre(idMembre);
+    const etaitTerminee = Boolean(partie.estTerminee);
     partie.arreter();
+    if (!etaitTerminee) {
+      this.#annoncer('partieAbandonnee', {
+        code: this.#code,
+        raison: 'cancelled',
+        detail: `${nom} a annulé la partie.`,
+        dateFin: new Date().toISOString(),
+        membres: this.membres,
+      });
+    }
     this.#annoncer('avis', { type: 'annulee', message: `${nom} a annulé la partie. Retour à la salle d'attente.` });
     this.#finirPartie();
   }
@@ -193,10 +220,10 @@ export class Salon {
     return this.#partie?.resultatCourse() ?? null;
   }
 
-  #creerMembre({ nom, hote = false }) {
+  #creerMembre({ nom, hote = false, type = 'invite', userId = null, guestSessionId = null }) {
     const id = `j${this.#compteur}`;
     this.#compteur += 1;
-    return new MembreSalon({ id, nom, hote });
+    return new MembreSalon({ id, nom, hote, type, userId, guestSessionId });
   }
 
   #creerBot() {
@@ -228,9 +255,16 @@ export class Salon {
       selectionChangee: () => this.#annoncer('selectionChangee'),
       courseChangee: () => this.#annoncer('courseChangee'),
       courseFinie: (resultat) => this.#annoncer('courseFinie', resultat),
+      courseTermineeDetail: (detail) => this.#annoncer('courseTermineeDetail', detail),
       statutChange: () => this.#annoncer('salonChange'),
       resultatFinal: ({ joueurs }) =>
-        this.#annoncer('partieTerminee', { code: this.#code, date: new Date().toISOString(), joueurs }),
+        this.#annoncer('partieTerminee', {
+          code: this.#code,
+          vitesseBots: this.#vitesseBots,
+          placesMax: this.#placesMax,
+          date: new Date().toISOString(),
+          joueurs,
+        }),
       retourAuSalon: () => this.#finirPartie(),
     };
   }
@@ -270,6 +304,9 @@ export class Salon {
     // Encore au moins 2 humains : un bot le remplace pour de bon.
     membre.connecte = false;
     membre.aAbandonne = true;
+    if (!this.#partie.estTerminee) {
+      this.#annoncer('membreRemplaceParBot', membre);
+    }
     this.#annoncer('membreRetire', membre.id, avisParti);
     this.#annoncer('avis', { type: 'depart', idMembre: membre.id, message: `${membre.nom} a quitté la partie. Un bot joue à sa place.` });
     this.#partie.controleChange();
@@ -278,12 +315,23 @@ export class Salon {
 
   // La partie s'arrête : ceux qui restent gagnent.
   #victoireParForfait(parti, gagnants, avisParti) {
+    const etaitTerminee = Boolean(this.#partie?.estTerminee);
     this.#partie.arreter();
     this.#partie = null;
     const noms = gagnants.map(({ nom }) => nom);
     const avis = noms.length
       ? { type: 'victoire', nomParti: parti.nom, gagnants: noms, message: `${parti.nom} a quitté : victoire par forfait pour ${noms.join(', ')} !` }
       : null;
+
+    if (!etaitTerminee) {
+      this.#annoncer('partieAbandonnee', {
+        code: this.#code,
+        raison: parti.hote ? 'host_left' : 'forfeit',
+        detail: avis?.message ?? `${parti.nom} a quitté la partie.`,
+        dateFin: new Date().toISOString(),
+        membres: this.membres,
+      });
+    }
 
     if (parti.hote) {
       this.#fermer(parti, avisParti, avis ?? undefined);
@@ -300,8 +348,20 @@ export class Salon {
     this.#ferme = true;
     this.#graces.forEach((annuler) => annuler());
     this.#graces.clear();
-    this.#partie?.arreter();
-    this.#partie = null;
+    if (this.#partie) {
+      const etaitTerminee = Boolean(this.#partie.estTerminee);
+      this.#partie.arreter();
+      this.#partie = null;
+      if (!etaitTerminee) {
+        this.#annoncer('partieAbandonnee', {
+          code: this.#code,
+          raison: 'host_left',
+          detail: avisAutres.message,
+          dateFin: new Date().toISOString(),
+          membres: this.membres,
+        });
+      }
+    }
     this.#annoncer('membreRetire', hote.id, avisHote);
     this.#annoncer('salonFerme', avisAutres);
   }

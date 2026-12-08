@@ -26,7 +26,7 @@ const SYNERGIES_PAIRE = Object.freeze({
 });
 
 function proprietairePion(idPion) {
-  return typeof idPion === 'string' ? idPion.split('-')[0] : '';
+  return typeof idPion === 'string' ? idPion.split(/[-:]/)[0] : '';
 }
 
 /**

@@ -3,9 +3,20 @@
 const CASE_ARRIVEE = 31;
 const CASES_ETOILE = new Set([10, 20]);
 
-export function memeProprietaire(idA, idB) {
-  if (typeof idA !== 'string' || typeof idB !== 'string') return false;
-  return idA.split('-')[0] === idB.split('-')[0];
+function idProprietaire(pionOuId) {
+  if (pionOuId && typeof pionOuId === 'object') {
+    if (typeof pionOuId.idJoueur === 'string' && pionOuId.idJoueur) return pionOuId.idJoueur;
+    if (typeof pionOuId.idMembre === 'string' && pionOuId.idMembre) return pionOuId.idMembre;
+    pionOuId = pionOuId.id;
+  }
+  if (typeof pionOuId !== 'string') return '';
+  return pionOuId.split(/[-:]/)[0];
+}
+
+export function memeProprietaire(pionOuIdA, pionOuIdB) {
+  const a = idProprietaire(pionOuIdA);
+  const b = idProprietaire(pionOuIdB);
+  return Boolean(a && b && a === b);
 }
 
 function trouverPion(etatCourse, idPion) {
@@ -16,10 +27,19 @@ function pionsEnCourse(etatCourse) {
   return (etatCourse?.joueurs ?? []).filter((j) => j.etat !== 'elimine' && j.position < CASE_ARRIVEE);
 }
 
-function boucheSeuleSurCase(etatCourse, caseCible, idMoi) {
-  if (caseCible <= 0 || caseCible >= CASE_ARRIVEE) return false;
-  const surCase = pionsEnCourse(etatCourse).filter((j) => j.id !== idMoi && j.position === caseCible);
-  return surCase.length === 1 && surCase[0].idPersonnage === 'bouche';
+function depasseBanana(etatCourse, depart, arrivee, idMoi) {
+  if (arrivee <= depart) return false;
+  return pionsEnCourse(etatCourse).some(
+    (j) => j.id !== idMoi && j.idPersonnage === 'banana' && j.position > depart && j.position < arrivee
+  );
+}
+
+function flipFlopElimineAllie(etatCourse, moi, cible) {
+  if (cible?.idPersonnage !== 'bouche') return false;
+  const surMaCase = pionsEnCourse(etatCourse).filter(
+    (j) => j.id !== moi.id && j.id !== cible.id && j.position === moi.position
+  );
+  return surMaCase.length === 1 && memeProprietaire(surMaCase[0], moi);
 }
 
 function estCaseRocher(etatCourse, caseCible) {
@@ -30,12 +50,12 @@ function estCaseEtoile(caseCible) {
   return CASES_ETOILE.has(caseCible);
 }
 
-function adversairesDepuisCibles(etatCourse, ciblesPossibles = [], idMoi) {
+function adversairesDepuisCibles(etatCourse, ciblesPossibles = [], moiOuId) {
   const candidats = ciblesPossibles
     .map((id) => trouverPion(etatCourse, id))
     .filter(Boolean);
 
-  const adversaires = candidats.filter((c) => !memeProprietaire(c.id, idMoi));
+  const adversaires = candidats.filter((c) => !memeProprietaire(c, moiOuId));
   return adversaires.length > 0 ? adversaires : candidats;
 }
 
@@ -55,9 +75,9 @@ function evaluerMagicien(etatCourse, moi) {
   const arrivee = Math.min(moi.position + cases, CASE_ARRIVEE);
 
   if (arrivee >= CASE_ARRIVEE) return 'GARDER';
-  if (boucheSeuleSurCase(etatCourse, arrivee, moi.id)) return 'RELANCER';
   if (estCaseEtoile(arrivee)) return 'GARDER';
   if (estCaseRocher(etatCourse, arrivee)) return valeurDe <= 4 ? 'RELANCER' : 'GARDER';
+  if (depasseBanana(etatCourse, moi.position, arrivee, moi.id)) return valeurDe <= 4 ? 'RELANCER' : 'GARDER';
   return valeurDe <= 3 ? 'RELANCER' : 'GARDER';
 }
 
@@ -68,18 +88,21 @@ function evaluerScientifique(etatCourse, moi) {
 
   if (simple >= CASE_ARRIVEE) return 'GARDER';
   if (double >= CASE_ARRIVEE) return 'DOUBLER';
-  if (boucheSeuleSurCase(etatCourse, double, moi.id)) return 'GARDER';
-  if (boucheSeuleSurCase(etatCourse, simple, moi.id)) return 'DOUBLER';
   if (estCaseEtoile(double) && valeurDe >= 3) return 'DOUBLER';
-  if (estCaseRocher(etatCourse, simple) && !estCaseRocher(etatCourse, double)) return 'DOUBLER';
+  if (
+    (estCaseRocher(etatCourse, simple) || depasseBanana(etatCourse, moi.position, simple, moi.id)) &&
+    !estCaseRocher(etatCourse, double)
+  ) {
+    return 'DOUBLER';
+  }
   if (estCaseRocher(etatCourse, double) && valeurDe <= 4) return 'GARDER';
   return valeurDe >= 4 ? 'DOUBLER' : 'GARDER';
 }
 
 function choisirCibleFlipFlop(etatCourse, moi, ciblesPossibles = []) {
-  const candidats = adversairesDepuisCibles(etatCourse, ciblesPossibles, moi.id)
-    .filter((c) => !memeProprietaire(c.id, moi.id))
-    .filter((c) => !boucheSeuleSurCase(etatCourse, c.position, moi.id))
+  const candidats = adversairesDepuisCibles(etatCourse, ciblesPossibles, moi)
+    .filter((c) => !memeProprietaire(c, moi))
+    .filter((c) => !flipFlopElimineAllie(etatCourse, moi, c))
     .sort((a, b) => b.position - a.position);
 
   if (candidats.length === 0) return null;
@@ -95,8 +118,8 @@ function choisirCibleFlipFlop(etatCourse, moi, ciblesPossibles = []) {
 function choisirCibleHypnotiste(etatCourse, moi, ciblesPossibles = []) {
   const dejaSurMaCase = pionsEnCourse(etatCourse).filter((j) => j.id !== moi.id && j.position === moi.position);
 
-  const candidats = adversairesDepuisCibles(etatCourse, ciblesPossibles, moi.id)
-    .filter((c) => !memeProprietaire(c.id, moi.id))
+  const candidats = adversairesDepuisCibles(etatCourse, ciblesPossibles, moi)
+    .filter((c) => !memeProprietaire(c, moi))
     .filter((c) => {
       // Interdit de téléporter B.O.U.C.H.E. sur notre case si nous y sommes seul !
       if (c.idPersonnage === 'bouche' && dejaSurMaCase.length === 0) return false;
@@ -123,13 +146,13 @@ function actionEstValide(actions, choix) {
   return true;
 }
 
-function actionRepli(actions, etatCourse, idMoi) {
+function actionRepli(actions, etatCourse, moiOuId) {
   const priorite = ['AVANCER', 'LANCER', 'GARDER', 'COMMENCER', 'RASSEMBLER', 'PASSER_POUVOIR', 'FINIR_TOUR'];
   const choisie = priorite.map((type) => actions.find((a) => a.type === type)).find(Boolean) ?? actions[0];
   if (!choisie) return { type: 'FINIR_TOUR', cible: undefined };
 
   if (Array.isArray(choisie.ciblesPossibles) && choisie.ciblesPossibles.length > 0) {
-    const candidats = adversairesDepuisCibles(etatCourse, choisie.ciblesPossibles, idMoi).sort(
+    const candidats = adversairesDepuisCibles(etatCourse, choisie.ciblesPossibles, moiOuId).sort(
       (a, b) => b.position - a.position
     );
     return { type: choisie.type, cible: (candidats[0]?.id ?? choisie.ciblesPossibles[0]) };
@@ -192,7 +215,7 @@ export function choisirActionTactique(etatCourse, idPion) {
     return proposition;
   }
 
-  return actionRepli(actions, etatCourse, moiId);
+  return actionRepli(actions, etatCourse, moi);
 }
 
 /**
@@ -209,14 +232,14 @@ export function evaluerDuelTactique(etatCourse, idPion) {
 
   const caseApresVictoire = Math.min(moi.position + 2, CASE_ARRIVEE);
 
-  // Éviter de gagner un duel pour tomber immédiatement sur B.O.U.C.H.E. ou un rocher (sauf si arrivée).
-  if (caseApresVictoire < CASE_ARRIVEE) {
-    if (boucheSeuleSurCase(etatCourse, caseApresVictoire, moi.id)) return false;
-    if (estCaseRocher(etatCourse, caseApresVictoire) && !estCaseEtoile(caseApresVictoire)) return false;
+  // Éviter de gagner un duel pour tomber immédiatement sur un rocher ou dépasser Banana (sauf si arrivée ou étoile).
+  if (caseApresVictoire < CASE_ARRIVEE && !estCaseEtoile(caseApresVictoire)) {
+    if (estCaseRocher(etatCourse, caseApresVictoire)) return false;
+    if (depasseBanana(etatCourse, moi.position, caseApresVictoire, moi.id)) return false;
   }
 
   // Contre un pion allié (mode 2 joueurs) : accepter si ça aide à avancer vers une case sûre/arrivée.
-  if (memeProprietaire(moi.id, cible.id)) {
+  if (memeProprietaire(moi, cible)) {
     return caseApresVictoire >= CASE_ARRIVEE || estCaseEtoile(caseApresVictoire) || !estCaseRocher(etatCourse, caseApresVictoire);
   }
 
