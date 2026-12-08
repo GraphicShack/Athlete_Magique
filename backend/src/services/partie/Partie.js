@@ -124,7 +124,7 @@ export class Partie {
 
   vuePion({ id, idMembre, nom, numero }) {
     const membre = this.#membre(idMembre);
-    return { id, numero, nom, bot: membre.bot, deconnecte: membre.deconnecte };
+    return { id, idJoueur: idMembre, numero, nom, bot: membre.bot, deconnecte: membre.deconnecte };
   }
 
   // Classement final, pour le tableau d'honneur et l'historique.

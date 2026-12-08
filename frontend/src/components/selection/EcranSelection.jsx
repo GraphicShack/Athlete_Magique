@@ -18,7 +18,9 @@ function EcranSelection({ selection }) {
   const { enCours, erreur, faire } = useDemande(selection);
 
   const { course, joueurs, ordreChoix } = selection;
-  const ordre = ordreChoix.map((id) => joueurs.find((joueur) => joueur.id === id));
+  const ordre = (ordreChoix ?? joueurs.map(({ id }) => id))
+    .map((id) => joueurs.find((joueur) => joueur.id === id))
+    .filter(Boolean);
   const { personnages, mesPersonnages, choisit, monTour } = lireSelection(selection);
   const auCentre = personnages[indexActif];
 

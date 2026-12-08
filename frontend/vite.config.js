@@ -17,6 +17,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@athlete-magique/game-engine': fileURLToPath(new URL('../game-engine/src/index.js', import.meta.url)),
     },
   },
 });

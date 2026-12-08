@@ -58,6 +58,7 @@ export class PhaseSelection extends Phase {
       course: { numero: this.#numero, nombreCourses: NOMBRE_COURSES },
       personnagesTires: this.#selection.personnagesTires,
       joueurs: this.#selection.ordre.map((pion) => this.partie.vuePion(pion)),
+      ordreChoix: this.#selection.ordre.map(({ id }) => id),
       choix: this.#selection.choix,
     };
   }

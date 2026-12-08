@@ -5,6 +5,7 @@ import De from '@/components/commun/jeu/de/De.jsx';
 import CartesJoueurs from '@/components/course/joueurs/CartesJoueurs.jsx';
 import BoutonsAction from '@/components/course/tourActif/BoutonsAction.jsx';
 import useDuel from '@/hooks/duel/useDuel.js';
+import { estMonPion } from '@/utils/course/joueurs.js';
 import { messageDuel, boutonsDuel } from '@/utils/duel/textesDuel.js';
 import { Message } from './FenetreDuel.styles.js';
 
@@ -13,7 +14,7 @@ function FenetreDuel({ duel, joueurs, idMoi }) {
   const duelliste = joueurs.find(({ id }) => id === duel.idDuelliste);
   const cible = joueurs.find(({ id }) => id === duel.idCible);
   const { etape, ouverte, enCours, erreur, accepter, fermer, surArretDes } = useDuel(
-    duel, duelliste.idJoueur === idMoi,
+    duel, estMonPion(duelliste, idMoi),
   );
 
   const message = erreur ?? messageDuel(etape, { ...duel, duelliste, cible });

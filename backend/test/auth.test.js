@@ -370,3 +370,22 @@ test('PhaseCourse : 2 arrivées + 1 éliminé par B.O.U.C.H.E. conserve les poin
   assert.equal(res.joueurs.find((j) => j.id === 'j2').pointsCourse, 1); // 2e place conservée !
   assert.equal(res.joueurs.find((j) => j.id === 'j3').etoiles, 0); // pion éliminé perd ses étoiles
 });
+
+test('compatibilité frontend PR #2 : vueSelection inclut ordreChoix et vuePion inclut idJoueur à 2 joueurs', () => {
+  const salon = new Salon({
+    code: 'PR2001',
+    pseudoHote: 'Alec',
+    horloge: new HorlogeManuelle(),
+    tirer: () => 0,
+  });
+  salon.changerPlaces(2);
+  salon.lancer();
+
+  const sel = salon.vueSelection('j1');
+  assert.ok(Array.isArray(sel.ordreChoix));
+  assert.equal(sel.ordreChoix.length, 4);
+  assert.deepEqual(sel.ordreChoix, sel.joueurs.map(({ id }) => id));
+  for (const pion of sel.joueurs) {
+    assert.ok(pion.idJoueur === 'j1' || pion.idJoueur === 'j2');
+  }
+});
