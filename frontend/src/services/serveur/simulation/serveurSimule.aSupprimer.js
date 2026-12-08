@@ -1,37 +1,40 @@
-// Responsabilité : fait semblant d'être le serveur (à enlever quand le vrai est branché).
+﻿// Responsabilité : simuler le transport et les autres joueurs; le moteur décide des règles.
 
 import { SALON_DEPART, repondreSalon, remplirDeBots, joueursDuSalon } from './salonSimule.aSupprimer.js';
-import { nouvelleSelection, persoLibre, choisir } from './selectionSimulee.aSupprimer.js';
-import { jouerAction, jouerFinDuel, jouerReponseDuel } from './jeu/tour.aSupprimer.js';
-import { nouvelleCourse, resultatCourse } from './jeu/course.aSupprimer.js';
+import { moteur } from './moteur.js';
+import { persoLibre } from './selectionSimulee.aSupprimer.js';
 import { choisirAction } from './jeu/bot.aSupprimer.js';
 import { courseDemandee, partieDEssai, rapide } from './essais.aSupprimer.js';
-import { finInventee } from './finsSimulees.aSupprimer.js';
 import { repondreScores } from './scoresSimules.aSupprimer.js';
+import { resultatCourse } from './finsSimulees.aSupprimer.js';
+import { proprietaire } from '@/utils/course/joueurs.js';
 
-// En ms.
-const DELAI = 200; // un vrai serveur répond jamais tout de suite
-const PAUSES = { lente: 3500, normale: 2000, rapide: 1000 }; // entre 2 actions des autres (réglage « Vitesse des bots »)
-const PAUSE_DUEL = 5000; // le temps de voir les dés rouler pis le résultat
-const PAUSE_FIN = 3000; // le temps de voir le dernier pion arriver
-
-// ?rapide dans l'adresse : encore plus vite, pour essayer.
+const DELAI = 200;
+const PAUSES = { lente: 3500, normale: 2000, rapide: 1000 };
+const PAUSE_DUEL = 5000;
+const PAUSE_FIN = 3000;
 const pauseBots = () => (rapide ? 150 : PAUSES[salon.vitesseBots]);
-
 const attendre = (duree) => new Promise((continuer) => setTimeout(continuer, duree));
 
-// Les joueurs de la sélection directe (/selection) : ceux du salon.
-const selectionDeDepart = () =>
-  nouvelleSelection(1, joueursDuSalon(remplirDeBots(SALON_DEPART)), SALON_DEPART.idMoi);
+const selectionDeDepart = () => moteur.creerSelection(
+  1, joueursDuSalon(remplirDeBots(SALON_DEPART)), SALON_DEPART.idMoi,
+);
 
 let salon = SALON_DEPART;
 let selection = selectionDeDepart();
-let partie = partieDEssai();
-let abonnes = []; // [{ message, recevoir }, …]
+let partie = null;
+let resultatFin = null;
+let abonnes = [];
 
-// ---------- parler à l'interface
+// Les accès directs aux écrans utilisent eux aussi des états produits par le moteur.
+if (window.location.pathname === '/course' || (window.location.pathname === '/fin-course' && courseDemandee)) {
+  partie = partieDEssai({ terminee: window.location.pathname === '/fin-course' });
+  salon = { ...salon, idMoi: partie.idMoi, statut: partie.finie ? 'fin' : 'course' };
+  if (partie.finie) resultatFin = resultatCourse(partie);
+} else if (window.location.pathname === '/selection') {
+  salon = { ...salon, statut: 'selection' };
+}
 
-// Envoie des données à tous ceux qui écoutent ce message.
 function diffuser(message, donnees) {
   abonnes.filter((abonne) => abonne.message === message).forEach((abonne) => abonne.recevoir(donnees));
 }
@@ -51,91 +54,116 @@ function changerPartie(nouvelle) {
   diffuser('partie:etat', partie);
 }
 
-// ---------- la sélection
-
-// Une nouvelle sélection, pis tout le monde y va.
-function commencerSelection(numero, joueurs) {
-  changerSelection(nouvelleSelection(numero, joueurs, salon.idMoi));
+function commencerSelection(numero, joueurs, ordreJoueurs = null) {
+  const nouvelle = moteur.creerSelection(numero, joueurs, salon.idMoi, { ordreJoueurs });
+  resultatFin = null;
+  diffuser('course:fin', null);
+  changerPartie(null);
+  changerSelection(nouvelle);
   changerSalon({ ...salon, statut: 'selection' });
   choisirPourLesAutres();
 }
 
-// Les autres choisissent tout seuls ; quand tout le monde a choisi, la course commence.
 async function choisirPourLesAutres() {
-  while (selection.idChoisit !== selection.idMoi) {
+  while (salon.statut === 'selection' && selection.idChoisit !== selection.idMoi) {
     const avant = selection;
     await attendre(pauseBots());
-    if (selection !== avant) return; // une autre sélection a commencé entre-temps
+    if (selection !== avant || salon.statut !== 'selection') return;
     if (selection.idChoisit === null) {
       commencerCourse();
       return;
     }
-    changerSelection(choisir(selection, persoLibre(selection)));
+    changerSelection(moteur.choisirPersonnage(selection, persoLibre(selection)));
   }
 }
 
-// ---------- la course
-
 function commencerCourse() {
   const { course, joueurs, choix, idMoi } = selection;
-  changerPartie(nouvelleCourse(course.numero, joueurs, choix, idMoi));
+  changerPartie(moteur.creerCourse(course.numero, joueurs, choix, idMoi));
   changerSalon({ ...salon, statut: 'course' });
   faireAvancer();
 }
 
 function finirCourse() {
-  diffuser('course:fin', resultatCourse(partie));
+  resultatFin = resultatCourse(partie);
+  diffuser('course:fin', resultatFin);
   changerSalon({ ...salon, statut: 'fin' });
 }
 
-// La prochaine chose qui se fait toute seule : { pause, faire }, ou null si c'est à moi.
 function prochaineEtape() {
+  if (!partie || salon.statut !== 'course') return null;
   const { duel, finie, idActif, idMoi } = partie;
   if (finie) return { pause: PAUSE_FIN, faire: finirCourse };
-  if (duel?.valeurs) return { pause: PAUSE_DUEL, faire: () => changerPartie(jouerFinDuel(partie)) };
-  if ((duel?.idDuelliste ?? idActif) === idMoi) return null;
-  if (duel) return { pause: pauseBots(), faire: () => changerPartie(jouerReponseDuel(partie, true)) };
-  const { type, cible } = choisirAction(partie);
-  return { pause: pauseBots(), faire: () => changerPartie(jouerAction(partie, type, cible)) };
+  if (duel?.valeurs) return { pause: PAUSE_DUEL, faire: () => changerPartie(moteur.jouerFinDuel(partie)) };
+  if (proprietaire(partie, duel?.idDuelliste ?? idActif) === idMoi) return null;
+  if (duel) {
+    return {
+      pause: pauseBots(),
+      faire: () => changerPartie(moteur.jouerReponseDuel(partie, true, { id: duel.id })),
+    };
+  }
+  const action = choisirAction(partie);
+  if (!action) return null;
+  return {
+    pause: pauseBots(),
+    faire: () => changerPartie(moteur.jouerAction(partie, action.type, action.cible)),
+  };
 }
 
-// Fait jouer les autres, jusqu'à ce que ça soit à moi ou que la course finisse.
 async function faireAvancer() {
   const etape = prochaineEtape();
   if (!etape) return;
   const avant = partie;
   await attendre(etape.pause);
-  if (partie !== avant) return; // une autre course a commencé entre-temps
+  if (partie !== avant || salon.statut !== 'course') return;
   etape.faire();
   if (partie !== avant) faireAvancer();
 }
 
-// Ce que j'ai fait, pis la suite.
 function jouer(nouvelle) {
   changerPartie(nouvelle);
   faireAvancer();
 }
 
-// ---------- les demandes de l'interface (une erreur = c'est refusé)
+function verifierJoueur(idPion) {
+  if (!partie || salon.statut !== 'course' || proprietaire(partie, idPion) !== partie.idMoi) {
+    throw new Error("Ce n'est pas à toi de jouer.");
+  }
+}
 
 const DEMANDES = {
-  'tour:action': ({ type, cible }) => jouer(jouerAction(partie, type, cible)),
-  'duel:repondre': ({ accepter }) => jouer(jouerReponseDuel(partie, accepter)),
-  'course:suivante': () => commencerSelection(partie.course.numero + 1, partie.joueurs),
+  'tour:action': ({ type, cible }) => {
+    verifierJoueur(partie?.idActif);
+    jouer(moteur.jouerAction(partie, type, cible));
+  },
+  'duel:repondre': ({ id, accepter }) => {
+    verifierJoueur(partie?.duel?.idDuelliste);
+    if (typeof id !== 'string') throw new Error('Identifiant de duel manquant.');
+    jouer(moteur.jouerReponseDuel(partie, accepter, { id }));
+  },
+  'course:suivante': () => {
+    if (salon.statut !== 'fin' || !resultatFin) throw new Error("La course n'est pas terminée.");
+    const joueurs = moteur.joueursPourCourseSuivante(partie);
+    commencerSelection(partie.course.numero + 1, joueurs, resultatFin.ordreChoixIds);
+  },
   'salon:lancer': () => {
+    if (salon.statut !== 'attente') throw new Error('La partie est déjà commencée.');
     changerSalon(remplirDeBots(salon));
     commencerSelection(1, joueursDuSalon(salon));
   },
   'selection:choisir': ({ idPersonnage }) => {
-    if (selection.idChoisit !== selection.idMoi) throw new Error("C'est pas à toi de choisir.");
-    changerSelection(choisir(selection, idPersonnage));
+    if (salon.statut !== 'selection' || selection.idChoisit !== selection.idMoi) {
+      throw new Error("Ce n'est pas à toi de choisir.");
+    }
+    changerSelection(moteur.choisirPersonnage(selection, idPersonnage, selection.idMoi));
     choisirPourLesAutres();
   },
   'salon:creer': (donnees) => {
-    // On repart à neuf (pis on arrête ceux qui jouaient encore).
+    resultatFin = null;
+    diffuser('course:fin', null);
     changerSelection(selectionDeDepart());
-    changerPartie(partieDEssai());
-    changerSalon(repondreSalon(salon, 'salon:creer', donnees));
+    changerPartie(null);
+    changerSalon(repondreSalon({ ...salon, idMoi: SALON_DEPART.idMoi }, 'salon:creer', donnees));
   },
 };
 
@@ -153,17 +181,14 @@ export async function demander(route) {
 export function ecouter(message, recevoir) {
   const abonne = { message, recevoir };
   abonnes = [...abonnes, abonne];
-  return () => {
-    abonnes = abonnes.filter((autre) => autre !== abonne);
-  };
+  return () => { abonnes = abonnes.filter((autre) => autre !== abonne); };
 }
 
-// À l'ouverture du site, on reçoit tout une fois (comme un joueur qui se reconnecte).
 attendre(DELAI).then(() => {
-  diffuser('salon:etat', salon);
   diffuser('selection:etat', selection);
   diffuser('partie:etat', partie);
-  if (courseDemandee) diffuser('course:fin', finInventee(courseDemandee));
+  diffuser('course:fin', resultatFin);
+  diffuser('salon:etat', salon);
   choisirPourLesAutres();
   faireAvancer();
 });

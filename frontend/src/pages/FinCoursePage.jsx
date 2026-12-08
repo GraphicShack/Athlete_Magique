@@ -32,7 +32,7 @@ function FinCoursePage() {
     );
   }
 
-  const { numero, nombreCourses, joueurs, ordreChoix } = fin;
+  const { numero, nombreCourses, joueurs, pions, ordreChoix } = fin;
 
   return (
     <Ecran>
@@ -46,7 +46,7 @@ function FinCoursePage() {
       </SousTitre>
 
       <Grille>
-        <ResultatCourse joueurs={joueurs} />
+        <ResultatCourse joueurs={pions} />
         <ClassementGeneral numero={numero} joueurs={joueurs} />
 
         <Suite>

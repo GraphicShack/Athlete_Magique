@@ -1,4 +1,4 @@
-# Interface d'Athlète Magique
+﻿# Interface d'Athlète Magique
 
 L'interface est **juste du visuel**. Elle ne calcule aucune règle et ne garde aucune donnée.
 Elle affiche ce qu'elle reçoit, et elle dit au serveur sur quoi le joueur a cliqué.
@@ -10,6 +10,25 @@ base de données ─┘
 ```
 
 L'interface parle seulement au serveur. Les 3 sections disent d'où vient l'information.
+
+## Simulation locale et vérifications
+
+Le transport local dans `src/services/serveur/simulation` utilise le paquet voisin
+`@athlete-magique/game-engine` (`file:../game-engine`). Après récupération du dépôt,
+lancer `npm install` dans `frontend`, puis `npm run dev`.
+Les règles passent exclusivement par l'API publique `MoteurJeu`; le simulateur
+conserve les états et gère les messages, les délais et les choix des autres joueurs.
+
+- `npm test` : scénarios du moteur et parcours du simulateur sur trois courses à 2, 3 et 4 joueurs.
+- `npm run build` : compilation du frontend.
+- `/course?joueurs=2` : quatre pions appartenant à deux joueurs.
+- `/course?personnage=scientifique` : un personnage précis pour mon premier pion.
+- `/course?attente` ou `?attente=bot` : le tour d'un autre joueur.
+- `/course?duel` ou `?duel=autre` : un duel produit par des actions légales.
+- `/fin-course?course=1` (ou 2, 3), éventuellement avec `&joueurs=2` : une course terminée par le moteur.
+- Ajouter `&rapide` pour accélérer les autres joueurs.
+
+Le propriétaire du **Duelliste** décide de déclarer ou de passer un duel.
 
 ## Comment elle reçoit
 
@@ -47,7 +66,7 @@ Envoyée après chaque action, au complet.
 | Champ | Exemple | À l'écran |
 |---|---|---|
 | `idMoi` | `'j1'` | qui je suis |
-| `idActif` | `'j1'` | à qui c'est le tour ; si ce n'est pas moi : « Patience ! » |
+| `idActif` | `'j1:1'` | le pion actif; son propriétaire peut jouer |
 | `course` | `{ numero: 1, nombreCourses: 3 }` | « Course 1 sur 3 » |
 | `rochers` | `[7, 13, 22]` | les cases Rocher |
 | `joueurs` | une liste, dans l'ordre de jeu | les cartes et les pions |
@@ -55,11 +74,18 @@ Envoyée après chaque action, au complet.
 | `duel` | voir plus bas, ou `null` | la fenêtre du duel |
 | `journal` | une liste, du plus ancien au plus récent | le journal |
 
-Chaque joueur de la course :
+Chaque entrée de `partie.joueurs` est un **pion**. À deux joueurs, chacun possède
+deux pions (`j1:1`, `j1:2`, etc.). À trois ou quatre joueurs, l'ID du pion reste celui
+du propriétaire. `idMoi` désigne toujours le propriétaire; comparer ce champ à
+`pion.idJoueur` pour reconnaître ses tours, et utiliser l'ID du pion pour les cibles.
+Les points et victoires sont partagés par les pions d'un même propriétaire.
+
+Chaque pion de la course :
 
 | Champ | Exemple | À l'écran |
 |---|---|---|
-| `id` | `'j1'` | |
+| `id` | `'j1:1'` | identifiant du pion |
+| `idJoueur` | `'j1'` | propriétaire du pion |
 | `numero` | `1` | sa couleur (sa place dans le salon, 1 à 4) |
 | `nom` | `'Zoé'` | son nom |
 | `bot` | `false` | « (bot) » |
@@ -102,11 +128,11 @@ Une action avec `ciblesPossibles` (ex. `['j2', 'j3']`, des `id` de joueurs) ouvr
 
 Une action ou une étape inconnue affiche son nom, sans planter.
 
-Encore à faire à l'écran :
+Prise en charge à l'écran :
 
 | Information | Exemple proposé | |
 |---|---|---|
-| 2 personnages par joueur, à 2 joueurs | | À faire |
+| 2 personnages par joueur, à 2 joueurs | 4 pions, un total par propriétaire | Branché |
 
 ### Le duel `partie:etat.duel` (branché)
 
@@ -172,8 +198,15 @@ Un type inconnu ne fait rien planter.
 | Champ | Exemple | À l'écran |
 |---|---|---|
 | `numero`, `nombreCourses` | `1`, `3` | « Course 1 sur 3 terminée » |
-| `joueurs` | une liste, dans l'ordre du classement | les 2 tableaux |
+| `joueurs` | une liste de propriétaires, dans l'ordre du classement | le classement général |
+| `pions` | les pions de la course terminée | les cartes de résultat, triées par arrivée |
+| `ordreChoixIds` | identifiants des propriétaires | ordre conservé pour la prochaine sélection |
 | `ordreChoix` | `['Alec', 'Zoé']` | qui choisira en premier (`[]` à la fin) |
+
+À deux joueurs, les propriétaires ont `personnages: ['magicien', 'banana']` et
+`idPersonnage: null`. Le classement affiche leurs deux personnages et un seul total.
+Les cartes de résultat utilisent `pions`, avec un personnage et une place par pion.
+À la troisième course, `gagnants` et `exAequo` proviennent du classement final du moteur.
 
 Chaque joueur de la fin de course :
 
@@ -242,6 +275,9 @@ L'interface envoie :
 ### La sélection des personnages `selection:etat` (branché)
 
 Envoyée avant chaque course, puis après chaque choix, au complet.
+À deux joueurs, chacun choisit deux personnages : `ordreChoix` contient quatre
+identifiants en serpent (par exemple `['j2', 'j1', 'j1', 'j2']`). Le moteur fournit
+`idChoisit` après chaque choix; l'écran affiche cet ordre complet.
 
 | Champ | Exemple | À l'écran |
 |---|---|---|

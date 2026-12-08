@@ -1,4 +1,4 @@
-// Responsabilité : le panneau du résultat de la course (une carte par joueur, dans l'ordre d'arrivée).
+// Responsabilité : le résultat de la course (une carte par pion, dans l'ordre d'arrivée).
 
 import { useTheme } from 'styled-components';
 import Panneau from '@/components/commun/ui/Panneau.jsx';

@@ -31,7 +31,7 @@ function ClassementGeneral({ numero, joueurs }) {
                 <Joueur scope="row">
                   {texteNom(joueur)}
                   <Detail>
-                    {joueur.personnage.nom} · {texteVictoires(joueur.victoires)}
+                    {joueur.personnages.map(({ nom }) => nom).join(' et ')} · {texteVictoires(joueur.victoires)}
                   </Detail>
                 </Joueur>
                 <Points>+{joueur.pointsCourse}</Points>

@@ -10,10 +10,11 @@ import { Message } from './FenetreDuel.styles.js';
 
 // reçoit duel, joueurs pis idMoi. Le format du duel est dans le README
 function FenetreDuel({ duel, joueurs, idMoi }) {
-  const { etape, ouverte, enCours, erreur, accepter, fermer, surArretDes } = useDuel(duel, duel.idDuelliste === idMoi);
-
   const duelliste = joueurs.find(({ id }) => id === duel.idDuelliste);
   const cible = joueurs.find(({ id }) => id === duel.idCible);
+  const { etape, ouverte, enCours, erreur, accepter, fermer, surArretDes } = useDuel(
+    duel, duelliste.idJoueur === idMoi,
+  );
 
   const message = erreur ?? messageDuel(etape, { ...duel, duelliste, cible });
   const boutons = boutonsDuel(etape).map((bouton) => ({ ...bouton, inactif: enCours }));
