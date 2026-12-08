@@ -19,53 +19,55 @@ export function ordreDeSelection(joueurs, aleatoire = Math.random) {
   return ordre.length === 2 ? [...ordre, ...[...ordre].reverse()] : ordre;
 }
 
-export function nouvelleSelection(numero, joueurs, idMoi = null, {
-  aleatoire = Math.random, ordreJoueurs = null,
-} = {}) {
-  exiger(Number.isInteger(numero) && numero >= 1 && numero <= NOMBRE_COURSES,
-    'Numéro de course invalide.', 'COURSE_INVALIDE');
-  const n = nombreDePersonnages(joueurs);
-  const ids = joueurs.map((j) => j.id);
-  exiger(ids.every((id) => typeof id === 'string' && id.length > 0) && new Set(ids).size === ids.length,
-    'Les identifiants des joueurs doivent être uniques.', 'JOUEURS_INVALIDES');
-  if (ordreJoueurs !== null) {
-    exiger(Array.isArray(ordreJoueurs) && ordreJoueurs.length === joueurs.length &&
-      new Set(ordreJoueurs).size === joueurs.length &&
-      ordreJoueurs.every((id) => ids.includes(id)),
-    'Ordre de sélection invalide.', 'ORDRE_INVALIDE');
+/** La sélection encapsule l'ordre de choix et retourne un état sans mutation. */
+export class Selection {
+  constructor(donnees) { this.donnees = donnees; }
+
+  static creer(numero, joueurs, idMoi = null, {
+    aleatoire = Math.random, ordreJoueurs = null,
+  } = {}) {
+    exiger(Number.isInteger(numero) && numero >= 1 && numero <= NOMBRE_COURSES,
+      'Numéro de course invalide.', 'COURSE_INVALIDE');
+    const n = nombreDePersonnages(joueurs);
+    const ids = joueurs.map((j) => j.id);
+    exiger(ids.every((id) => typeof id === 'string' && id.length > 0) && new Set(ids).size === ids.length,
+      'Les identifiants des joueurs doivent être uniques.', 'JOUEURS_INVALIDES');
+    if (ordreJoueurs !== null) {
+      exiger(Array.isArray(ordreJoueurs) && ordreJoueurs.length === joueurs.length &&
+        new Set(ordreJoueurs).size === joueurs.length &&
+        ordreJoueurs.every((id) => ids.includes(id)),
+      'Ordre de sélection invalide.', 'ORDRE_INVALIDE');
+    }
+    const classement = ordreJoueurs
+      ? ordreJoueurs.map((id) => joueurs.find((j) => j.id === id))
+      : duDernierAuPremier(joueurs, aleatoire);
+    exiger(classement.every((j, i) => i === 0 || (classement[i - 1].points ?? 0) <= (j.points ?? 0)),
+      'Ordre de sélection contraire au classement.', 'ORDRE_INVALIDE');
+    const ordreChoix = classement.length === 2
+      ? [...classement, ...[...classement].reverse()].map((p) => p.id)
+      : classement.map((p) => p.id);
+    return new Selection({
+      idMoi, idChoisit: ordreChoix[0],
+      course: { numero, nombreCourses: NOMBRE_COURSES },
+      joueurs: classement,
+      personnagesTires: melanger(PERSONNAGES, aleatoire).slice(0, n + 2),
+      ordreChoix, choix: [],
+    });
   }
-  const classement = ordreJoueurs
-    ? ordreJoueurs.map((id) => joueurs.find((j) => j.id === id))
-    : duDernierAuPremier(joueurs, aleatoire);
-  exiger(classement.every((j, i) => i === 0 || (classement[i - 1].points ?? 0) <= (j.points ?? 0)),
-    'Ordre de sélection contraire au classement.', 'ORDRE_INVALIDE');
-  const ordreChoix = classement.length === 2
-    ? [...classement, ...[...classement].reverse()].map((p) => p.id)
-    : classement.map((p) => p.id);
-  return {
-    idMoi,
-    idChoisit: ordreChoix[0],
-    course: { numero, nombreCourses: NOMBRE_COURSES },
-    joueurs: classement,
-    personnagesTires: melanger(PERSONNAGES, aleatoire).slice(0, n + 2),
-    ordreChoix,
-    choix: [],
-  };
-}
 
-export function choisirPersonnage(selection, idPersonnage, idJoueur = selection.idChoisit) {
-  exiger(selection.idChoisit !== null, 'La sélection est terminée.', 'SELECTION_TERMINEE');
-  exiger(idJoueur === selection.idChoisit, "Ce n'est pas à ce joueur de choisir.", 'MAUVAIS_JOUEUR');
-  exiger(personnageValide(idPersonnage) && selection.personnagesTires.includes(idPersonnage),
-    'Ce personnage ne fait pas partie du tirage.', 'PERSONNAGE_INVALIDE');
-  exiger(!selection.choix.some((choix) => choix.idPersonnage === idPersonnage),
-    'Ce personnage est déjà pris.', 'PERSONNAGE_PRIS');
-  const choix = [...selection.choix, { idJoueur, idPersonnage }];
-  return {
-    ...selection,
-    choix,
-    idChoisit: selection.ordreChoix[choix.length] ?? null,
-  };
-}
+  choisir(idPersonnage, idJoueur = this.donnees.idChoisit) {
+    const selection = this.donnees;
+    exiger(selection.idChoisit !== null, 'La sélection est terminée.', 'SELECTION_TERMINEE');
+    exiger(idJoueur === selection.idChoisit, "Ce n'est pas à ce joueur de choisir.", 'MAUVAIS_JOUEUR');
+    exiger(personnageValide(idPersonnage) && selection.personnagesTires.includes(idPersonnage),
+      'Ce personnage ne fait pas partie du tirage.', 'PERSONNAGE_INVALIDE');
+    exiger(!selection.choix.some((choix) => choix.idPersonnage === idPersonnage),
+      'Ce personnage est déjà pris.', 'PERSONNAGE_PRIS');
+    const choix = [...selection.choix, { idJoueur, idPersonnage }];
+    return new Selection({
+      ...selection, choix, idChoisit: selection.ordreChoix[choix.length] ?? null,
+    });
+  }
 
-export const choisir = choisirPersonnage;
+  toJSON() { return this.donnees; }
+}
