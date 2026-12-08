@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// La colonne de droite : le code en haut, le résumé en dessous (qui prend le reste de la hauteur).
+// la colonne de droite, le code en haut pis le résumé en dessous qui prend le reste
 export const ColonneDroite = styled.div`
   display: flex;
   flex-direction: column;

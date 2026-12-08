@@ -3,8 +3,8 @@
 import { Ligne, Textes, Nom, Aide } from './LigneReglage.js';
 import { Glissiere } from './Curseur.styles.js';
 
-// Affiche le nom, l'aide pis le curseur.
-// Props : etiquette, description (petite aide), + le reste va à l'<input type="range"> (min, max, value, onChange…).
+// le nom, l'aide pis le curseur
+// reçoit etiquette pis description, le reste va au <input type="range">
 function Curseur({ etiquette, description, ...props }) {
   return (
     <Ligne>

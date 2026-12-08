@@ -2,7 +2,7 @@
 
 import { obtenirPersonnage } from '@/services/personnages.js';
 
-// Renvoie les persos tirés (prisPar : le joueur qui l'a, ou null ; choisiParMoi), mes persos, celui qui choisit (null = fini), pis monTour.
+// send back les persos tirés, mes persos, celui qui choisit pis monTour. Celui qui choisit = null quand c'est fini
 export function lireSelection({ idMoi, idChoisit, joueurs, personnagesTires, choix }) {
   const trouverJoueur = (id) => joueurs.find((joueur) => joueur.id === id) ?? null;
 

@@ -6,7 +6,7 @@ import { COURBE } from '../animations.js';
 
 const ARRONDI = '40vh'; // courbure du bord qui avance
 
-// L'ancienne page s'efface, pis la nouvelle arrive 270 ms plus tard ; entre les 2, on voit la couleur du rideau.
+// l'ancienne page s'efface pis la nouvelle arrive 270ms plus tard, entre les 2 on voit la couleur du rideau
 export const rideauArrondi = css`
   @keyframes arrondi-cacher {
     from { clip-path: inset(0 0 0 0 round ${ARRONDI} 0 0 ${ARRONDI}); }

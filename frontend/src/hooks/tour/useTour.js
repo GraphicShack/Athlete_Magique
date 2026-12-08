@@ -4,9 +4,9 @@ import useDemande from '@/hooks/useDemande.js';
 import { faireAction } from '@/services/serveur/partie.js';
 import { infosEtape, libelleAction, messageTour } from '@/utils/tour/textesTour.js';
 
-// tour : reçu du serveur. joueur : celui qui joue. bloque : true pendant une anim (boutons grisés).
+// tour = reçu du serveur, joueur = celui qui joue, bloque = true pendant une anim
 function useTour({ tour, joueur, roule, bloque }) {
-  // null pendant que le dé roule : ça compte comme un changement, donc l'ancien refus s'efface.
+  // null pendant que le dé roule, ça compte comme un changement donc le vieux refus s'efface
   const { enCours, erreur, faire } = useDemande(roule ? null : tour);
   const { numero, titre } = infosEtape(tour.etape);
 
@@ -15,7 +15,7 @@ function useTour({ tour, joueur, roule, bloque }) {
     titreEtape: titre,
     enCours,
     message: erreur ?? messageTour({ tour, joueur, roule }),
-    // Le premier bouton est le principal (rouge).
+    // le premier bouton est le principal, en rouge
     actions: tour.actions.map((action, rang) => ({
       id: action.type,
       libelle: libelleAction(action, tour),

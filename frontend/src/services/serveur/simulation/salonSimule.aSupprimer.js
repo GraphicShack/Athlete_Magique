@@ -16,9 +16,16 @@ const nommerHote = (joueurs, pseudo) => joueurs.map((joueur) => (joueur.hote ? {
 // Pour chaque demande : le nouveau salon.
 const REPONSES = {
   'salon:creer': (salon, { pseudo }) => ({ ...salon, statut: 'attente', joueurs: nommerHote(salon.joueurs, pseudo) }),
-  'salon:places': (salon, { placesMax }) => ({ ...salon, placesMax }),
+  'salon:places': (salon, { placesMax }) => {
+    if (![2, 3, 4].includes(placesMax)) throw new Error('Il faut entre 2 et 4 places.');
+    if (salon.joueurs.length > placesMax) throw new Error("Retire d'abord les joueurs en trop.");
+    return { ...salon, placesMax };
+  },
   'salon:vitesse': (salon, { vitesse }) => ({ ...salon, vitesseBots: vitesse }),
-  'salon:ajouterBot': (salon) => ({ ...salon, joueurs: ajouterBot(salon.joueurs) }),
+  'salon:ajouterBot': (salon) => {
+    if (salon.joueurs.length >= salon.placesMax) throw new Error('Le salon est complet.');
+    return { ...salon, joueurs: ajouterBot(salon.joueurs) };
+  },
   'salon:retirer': (salon, { idJoueur }) => ({ ...salon, joueurs: retirerJoueur(salon.joueurs, idJoueur) }),
   // Un seul salon existe ici, donc un autre code est refusé.
   'salon:rejoindre': (salon, { code }) => {
@@ -29,7 +36,10 @@ const REPONSES = {
 
 // Au lancement, des bots prennent les places libres.
 export function remplirDeBots(salon) {
-  if (salon.joueurs.length >= salon.placesMax) return salon;
+  if (![2, 3, 4].includes(salon.placesMax) || salon.joueurs.length > salon.placesMax) {
+    throw new Error('Le salon doit accueillir entre 2 et 4 joueurs.');
+  }
+  if (salon.joueurs.length === salon.placesMax) return salon;
   return remplirDeBots({ ...salon, joueurs: ajouterBot(salon.joueurs) });
 }
 

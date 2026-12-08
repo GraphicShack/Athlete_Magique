@@ -24,7 +24,7 @@ function CoursePage() {
     );
   }
 
-  // key : une nouvelle course = un nouvel écran (les pions repartent de leur case).
+  // key = nouvelle course -> nouvel écran, les pions repartent de leur case
   return <EcranCourse key={partie.course.numero} partie={partie} />;
 }
 

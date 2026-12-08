@@ -3,9 +3,9 @@
 import Bouton from '@/components/commun/ui/Bouton.jsx';
 import { Actions } from './BoutonsAction.styles.js';
 
-// Affiche les boutons (grisés si « inactif »).
+// les boutons, grisés si inactif
 function BoutonsAction({ actions = [], onAction = () => {} }) {
-  // Sans action (ex. le joueur a fini), la rangée reste là, vide, pour garder sa place.
+  // sans action la rangée reste là vide, pour garder sa place
   return (
     <Actions>
       {actions.map((action) => (

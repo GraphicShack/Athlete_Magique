@@ -2,17 +2,17 @@
 
 import { keyframes } from 'styled-components';
 
-// Courbe de vitesse : départ rapide, arrivée tout en douceur.
+// courbe de vitesse, départ rapide pis arrivée en douceur
 export const COURBE = 'cubic-bezier(0.32, 0.72, 0, 1)';
 
-// Apparaître en transparence.
+// apparaître en transparence
 export const fondu = keyframes`
   from {
     opacity: 0;
   }
 `;
 
-// Apparaître en montant légèrement (ex. blocs d'une liste, en cascade).
+// apparaître en montant un peu, genre les blocs d'une liste un après l'autre
 export const apparaitre = keyframes`
   from {
     opacity: 0;
@@ -20,7 +20,7 @@ export const apparaitre = keyframes`
   }
 `;
 
-// Arriver en tournant (ex. le bouton × de la fenêtre).
+// arriver en tournant, genre le bouton × de la fenêtre
 export const tourner = keyframes`
   from {
     opacity: 0;
@@ -28,7 +28,7 @@ export const tourner = keyframes`
   }
 `;
 
-// Grandir à partir d'un petit rond de la couleur d'un bouton (variable --couleur-bouton).
+// grandir à partir d'un petit rond de la couleur du bouton
 export const grandir = keyframes`
   from {
     transform: scale(0.08);
@@ -37,7 +37,7 @@ export const grandir = keyframes`
   }
 `;
 
-// Inverse de « grandir » : rétrécir en un petit rond pis disparaître (fermeture d'une fenêtre).
+// l'inverse de grandir, rapetisser en petit rond pis disparaître quand une fenêtre ferme
 export const retrecir = keyframes`
   to {
     transform: scale(0.18);

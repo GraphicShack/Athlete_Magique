@@ -5,11 +5,11 @@ import useSalon from '@/hooks/salon/useSalon.js';
 import useDemande from '@/hooks/useDemande.js';
 import { changerVitesse } from '@/services/serveur/salon.js';
 
-// Les vitesses (écrites comme le serveur les attend) pis leur nom affiché.
+// les vitesses comme le serveur les attend, pis leur nom affiché
 const VITESSES = { lente: 'Lente', normale: 'Normale', rapide: 'Rapide' };
 const OPTIONS = Object.keys(VITESSES);
 
-// Seul l'hôte peut la changer.
+// juste l'hôte peut la changer
 function VitesseBots() {
   const salon = useSalon();
   const { erreur, faire } = useDemande();

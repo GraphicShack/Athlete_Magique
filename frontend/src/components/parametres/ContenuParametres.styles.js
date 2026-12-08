@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Une colonne sur cell, deux à partir de la tablette.
+// une colonne sur cell, deux à partir de la tablette
 export const Grille = styled.div`
   display: grid;
   gap: ${({ theme }) => theme.espace(8)};
@@ -13,7 +13,7 @@ export const Grille = styled.div`
   }
 `;
 
-// Les deux boutons du bas, à droite.
+// les deux boutons du bas, à droite
 export const Actions = styled.div`
   display: flex;
   flex-wrap: wrap;

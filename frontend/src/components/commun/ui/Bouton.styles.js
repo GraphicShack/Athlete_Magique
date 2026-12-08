@@ -3,7 +3,7 @@
 import styled, { css } from 'styled-components';
 import { holographique } from '@/styles/animations/holographique.js';
 
-// Couleurs de chaque variante (normale pis au survol) ; le rouge a aussi le reflet holographique.
+// les couleurs de chaque variante, normal pis au survol. Le rouge a aussi l'effet holographique
 const variantes = {
   principal: css`
     background: ${({ theme }) => theme.couleurs.accent};
@@ -22,7 +22,7 @@ const variantes = {
   `,
 };
 
-// Forme commune : contour noir, ombre « carton », texte gras, puis les couleurs de la variante.
+// la forme commune, contour noir, ombre carton, texte gras, puis les couleurs de la variante
 export const Base = styled.button`
   display: inline-block;
   text-align: center;

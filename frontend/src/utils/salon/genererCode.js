@@ -1,12 +1,12 @@
 // Responsabilité : invente un code de salon au hasard (ex. KZ4P7Q).
 
-// Les caractères permis : lettres et chiffres, sans 0, O, 1 et I.
+// les caractères permis, lettres pis chiffres sans 0, O, 1 pis I
 export const CARACTERES_CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-// Le nb de caractères d'un code.
+// le nb de caractères d'un code
 export const LONGUEUR_CODE = 6;
 
-// Tire « longueur » caractères au hasard parmi ceux permis.
+// tire des caractères au hasard parmi ceux permis
 export function genererCode(longueur = LONGUEUR_CODE) {
   let code = '';
   for (let i = 0; i < longueur; i += 1) {

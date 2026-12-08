@@ -18,10 +18,10 @@ import { placesLibres, nombresImpossibles } from '@/utils/salon/placesSalon.js';
 import CHEMINS from '@/chemins.js';
 import { ColonneDroite } from './ConfigurationPage.styles.js';
 
-// Les nombres de places possibles.
+// les nombres de places possibles
 const NOMBRES = [2, 3, 4];
 
-// Va chercher le salon pis le donne aux panneaux ; chaque clic est envoyé au serveur.
+// va chercher le salon pis le donne aux panneaux, chaque clic est envoyé au serveur
 function ConfigurationPage() {
   const salon = useSalon();
   const { erreur, faire } = useDemande();

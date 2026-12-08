@@ -6,7 +6,7 @@ import ContenuParametres from './ContenuParametres.jsx';
 import IconeRoueDentee from './IconeRoueDentee.jsx';
 import { BoutonRond } from './AccesParametres.styles.js';
 
-// Affiche le bouton pis la fenêtre des paramètres.
+// le bouton pis la fenêtre des paramètres
 function AccesParametres({ son, affichage }) {
   const fenetre = useFenetre();
 

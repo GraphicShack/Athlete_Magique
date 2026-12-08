@@ -3,7 +3,7 @@
 import AvatarPersonnage from '@/components/commun/jeu/AvatarPersonnage.jsx';
 import { Bandeau, SurTitre, NomPersonnage } from './EnTeteTour.styles.js';
 
-// Props : personnage, surTitre (ex. « À toi de jouer, Félix »).
+// reçoit personnage pis surTitre, genre « À toi de jouer, Félix »
 function EnTeteTour({ personnage, surTitre }) {
   return (
     <Bandeau>

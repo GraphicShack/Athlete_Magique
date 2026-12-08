@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// L'en-tête de la course (le fil des étapes y est inclus, à droite).
+// l'en-tête de la course, les étapes sont à droite
 export const Bloc = styled.div`
   display: flex;
   flex-direction: column;

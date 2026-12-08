@@ -9,15 +9,15 @@ import LigneScore from './LigneScore.jsx';
 import { Tableau, Titre } from '@/components/commun/ui/Tableau.styles.js';
 import { Filtre, Zone } from './TableauHonneur.styles.js';
 
-// Les filtres (écrits comme le serveur les attend) pis leur nom affiché.
+// les filtres comme le serveur les attend, pis leur nom affiché
 const FILTRES = { tous: 'Tous', comptes: 'Comptes', invites: 'Invités' };
 
-// Affiche une ligne par score, ou un message s'il y en a pas.
-// Props : scores (du meilleur au moins bon), etat ('chargement', 'pret' ou 'erreur'), filtre, onFiltrer, onReessayer.
+// une ligne par score, ou un message s'il y en a pas
+// reçoit scores, etat, filtre, onFiltrer pis onReessayer. etat = chargement, pret ou erreur
 function TableauHonneur({ scores, etat, filtre, onFiltrer, onReessayer }) {
   const message = messageScores(etat, scores.length);
 
-  // Le filtre, à droite du titre.
+  // le filtre, à droite du titre
   const barre = (
     <Filtre>
       <BarreChoix

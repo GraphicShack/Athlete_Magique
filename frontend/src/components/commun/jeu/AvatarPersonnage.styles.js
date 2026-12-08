@@ -3,7 +3,7 @@
 import styled from 'styled-components';
 import { rondCentre } from '@/styles/base/utilitaires.js';
 
-// Rond blanc à contour noir.
+// rond blanc avec contour noir
 export const Rond = styled.span`
   ${rondCentre}
   flex-shrink: 0;
@@ -17,7 +17,7 @@ export const Rond = styled.span`
   font-size: calc(${({ $taille }) => $taille} * 0.34);
 `;
 
-// L'image du perso, qui remplit le rond.
+// l'image du perso, qui remplit le rond
 export const Image = styled.img`
   display: block;
   width: 100%;

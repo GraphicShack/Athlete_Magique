@@ -3,7 +3,7 @@
 import Bouton from '@/components/commun/ui/Bouton.jsx';
 import EcranErreur from '@/components/erreur/EcranErreur.jsx';
 
-// L'erreur elle-même est dans la console, pour nous.
+// l'erreur elle-même est dans la console, pour nous
 function PlantagePage() {
   return (
     <EcranErreur

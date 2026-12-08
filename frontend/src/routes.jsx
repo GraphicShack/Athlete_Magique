@@ -15,7 +15,7 @@ import ForfaitPage from './pages/ForfaitPage.jsx';
 import IntrouvablePage from './pages/IntrouvablePage.jsx';
 import PlantagePage from './pages/PlantagePage.jsx';
 
-// Une ligne par page : son adresse pis le composant à afficher.
+// une ligne par page, son adresse pis le composant à afficher
 const PAGES = [
   { chemin: CHEMINS.accueil, Page: AccueilPage },
   { chemin: CHEMINS.configuration, Page: ConfigurationPage },
@@ -29,8 +29,8 @@ const PAGES = [
   { chemin: '*', Page: IntrouvablePage }, // toutes les autres adresses
 ];
 
-// App est la route « parente » : chaque page devient l'une de ses « enfants ».
-// errorElement : ce qu'on affiche si une page plante (celui d'App sert si c'est le cadre lui-même).
+// App est la route parent, chaque page est un de ses enfants
+// errorElement = ce qu'on affiche si une page plante. Celui d'App sert si c'est le cadre lui-même
 const routeur = createBrowserRouter([
   {
     element: <App />,

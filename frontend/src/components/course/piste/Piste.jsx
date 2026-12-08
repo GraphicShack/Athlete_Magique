@@ -7,34 +7,34 @@ import { obtenirPiste } from '@/services/regles.js';
 import { positionSurPiste, RANG_DEPART, RANG_ARRIVEE } from '@/utils/piste/dispositionPiste.js';
 import { Plateau, Depart, Arrivee, Nom, Jetons } from './Piste.styles.js';
 
-// Les chiffres de la piste, fournis par le service.
+// les chiffres de la piste, ça vient du service
 const PISTE = obtenirPiste();
 
 // [1, 2, 3, …, 30]
 const NUMEROS = Array.from({ length: PISTE.nombreCases }, (_, i) => i + 1);
 
-// Les props de grille ($colonne, $rangee) d'une place du parcours, pour le Départ pis l'Arrivée.
+// la place dans la grille du Départ pis de l'Arrivée
 const placeDans = (rang) => {
   const { colonne, rangee } = positionSurPiste(rang);
   return { $colonne: colonne, $rangee: rangee };
 };
 
-// Affiche le Départ, les 30 cases pis l'Arrivée, avec les jetons sur leur case.
+// le Départ, les 30 cases pis l'Arrivée, avec les jetons dessus
 function Piste({ jetons = [], rochers = [], numerosVisibles = true }) {
-  // Les jetons posés sur une case (ou null s'il n'y en a aucun).
+  // les jetons sur une case, ou null si y'en a pas
   const jetonsSur = (position) => {
     const presents = jetons.filter((j) => j.position === position);
     return presents.length > 0 ? presents.map((j) => <Jeton key={j.id} {...j} />) : null;
   };
 
-  // Type d'une case selon son numéro.
+  // le type d'une case selon son numéro
   const typeCase = (numero) => {
     if (PISTE.casesEtoile.includes(numero)) return 'etoile';
     if (rochers.includes(numero)) return 'rocher';
     return 'normale';
   };
 
-  // Les jetons arrivés : ceux qui ont dépassé la dernière case.
+  // les jetons qui arrivent sont ceux qui dépassent la dernière case
   const arrives = jetons.filter((j) => j.position > PISTE.nombreCases);
 
   return (

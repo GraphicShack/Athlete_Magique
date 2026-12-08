@@ -1,12 +1,13 @@
 // Responsabilité : pendant que mon dé roule, garde l'ancien écran (sinon on dévoile le résultat).
 
 import { useEffect, useState } from 'react';
+import { estMonTour } from '@/utils/course/joueurs.js';
 
-// Renvoie vue (la partie à montrer) pis de : { valeur (sa face), roule, surArret (à appeler quand il s'arrête) }.
+// send back vue, la partie à montrer, pis de avec valeur, roule pis surArret
 function usePartieAffichee(partie) {
   const [avant, setAvant] = useState(partie); // la dernière partie montrée au complet
 
-  const monTour = partie.idActif === partie.idMoi;
+  const monTour = estMonTour(partie);
   const memeTour = partie.tour.numero === avant.tour.numero;
   const roule = monTour && memeTour && partie.tour.de.lancers > avant.tour.de.lancers;
 

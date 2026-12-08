@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// La page : l'en-tête, puis la grille, l'un sous l'autre.
+// la page, l'en-tête puis la grille
 export const Page = styled.div`
   display: flex;
   flex-direction: column;
@@ -13,7 +13,7 @@ export const Page = styled.div`
   }
 `;
 
-// Sur cell : une colonne. Dès la taille tablette : deux colonnes, puis les persos en dessous.
+// une colonne sur cell, à partir de la tablette deux colonnes pis les persos en dessous
 export const Grille = styled.div`
   display: flex;
   flex-direction: column;
@@ -31,7 +31,7 @@ export const Grille = styled.div`
   }
 `;
 
-// Chaque bloc occupe la zone de la grille dont on lui donne le nom.
+// chaque bloc va dans la zone de la grille qui a son nom
 export const Zone = styled.div`
   grid-area: ${({ $zone }) => $zone};
 

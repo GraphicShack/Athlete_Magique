@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
-// etat (optionnel) : ce qu'on a reçu du serveur ; quand il change, l'ancienne erreur est plus bonne, on l'efface.
-// Renvoie enCours, erreur (le texte, ou null) pis faire(demande), qui dit true si ça a marché.
+// etat = ce qu'on a reçu du serveur. Quand il change, la vieille erreur est plus bonne donc on l'efface
+// send back enCours, erreur pis faire(demande). faire dit true si ça a marché
 function useDemande(etat) {
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState(null);

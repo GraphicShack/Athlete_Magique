@@ -20,7 +20,7 @@ export const Grille = styled.ul`
   gap: ${({ theme }) => theme.espace(2)};
 `;
 
-// Un bouton sans apparence de bouton : il rend le perso cliquable pis accessible au clavier.
+// un bouton qui a pas l'air d'un bouton, comme ça le perso est cliquable pis marche au clavier
 export const Personnage = styled.button`
   display: flex;
   flex-direction: column;
@@ -65,7 +65,7 @@ export const Nom = styled.span`
   font-weight: ${({ theme }) => theme.graisses.forte};
 `;
 
-// Bulle de bande dessinée posée au-dessus du personnage.
+// bulle de BD au-dessus du perso
 export const Bulle = styled.div`
   --couleur-bouton: ${({ theme }) => theme.teintes.personnages};
 
@@ -107,7 +107,7 @@ export const Bulle = styled.div`
   }
 `;
 
-// Même style que les titres des bandeaux : italique très gras, dans la teinte des personnages.
+// même style que les titres des bandeaux, italique très gras dans la couleur des persos
 export const NomPouvoir = styled.strong`
   display: inline-block;
   margin-bottom: ${({ theme }) => theme.espace(2)};

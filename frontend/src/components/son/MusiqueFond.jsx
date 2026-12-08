@@ -8,7 +8,7 @@ import musiqueCourse from '@/assets/musique/musique-course.mp3';
 import CHEMINS from '@/chemins.js';
 import Musique from './Musique.jsx';
 
-// Props : active (réglage « Musique »), volume (0 à 100).
+// reçoit active pis volume de 0 à 100
 function MusiqueFond({ active, volume }) {
   const enCourse = useLocation().pathname === CHEMINS.course;
 

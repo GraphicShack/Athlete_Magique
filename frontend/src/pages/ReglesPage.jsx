@@ -7,7 +7,7 @@ import CHEMINS from '@/chemins.js';
 import TitreArcEnCiel from '@/components/commun/ui/TitreArcEnCiel.jsx';
 import { Page, Introduction, EmplacementMascotte, Mascotte } from './ReglesPage.styles.js';
 
-// Affiche l'en-tête, le titre pis les règles avec la mascotte.
+// l'en-tête, le titre pis les règles avec la mascotte
 function ReglesPage() {
   return (
     <Page>

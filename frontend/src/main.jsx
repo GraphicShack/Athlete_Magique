@@ -9,9 +9,9 @@ import theme from './styles/base/theme.js';
 import StyleGlobal from './styles/base/StyleGlobal.js';
 import routeur from './routes.jsx';
 
-// React prend le contrôle de <div id="root"> dans index.html.
+// React prend le contrôle de <div id="root"> dans index.html
 createRoot(document.getElementById('root')).render(
-  // StrictMode : en développement, React signale les erreurs courantes.
+  // StrictMode -> en dev, React signale les erreurs courantes
   <StrictMode>
     <ThemeProvider theme={theme}>
       <StyleGlobal />

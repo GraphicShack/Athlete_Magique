@@ -2,11 +2,11 @@
 
 import { Disque, Image } from './Jeton.styles.js';
 
-// Affiche le pion ; avec « saut », il saute depuis la case d'avant ; avec « fondu », il disparaît ou réapparaît.
-// Props : couleur (du joueur), initiales, image, tombe (couché), actif (contour rouge), saut ({ dx, dy } pour l'anim, ou null), fondu ('sortie', 'entree' ou null).
+// le pion. saut = il saute depuis la case d'avant, fondu = il disparaît ou réapparaît
+// reçoit couleur, initiales, image, tombe, actif, saut pis fondu
 function Jeton({ couleur, initiales, image, tombe = false, actif = false, saut = null, fondu = null }) {
   return (
-    // title : texte affiché quand on laisse la souris sur le pion.
+    // title = le texte qu'on voit quand on laisse la souris sur le pion
     <Disque
       $couleur={couleur}
       $avecImage={Boolean(image)}
@@ -14,7 +14,7 @@ function Jeton({ couleur, initiales, image, tombe = false, actif = false, saut =
       $actif={actif}
       $saute={saut !== null}
       $fondu={fondu}
-      // saut : d'où vient le pion ({ dx, dy } en cases), pour l'animation (voir sautJeton.js).
+      // saut = d'où vient le pion en cases, pour l'anim
       style={saut ? { '--dx': saut.dx, '--dy': saut.dy } : undefined}
       title={tombe ? `${initiales} (tombé)` : initiales}
     >

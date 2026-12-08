@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// Petit bouton blanc à contour noir, avec une petite ombre.
+// petit bouton blanc avec contour noir pis une petite ombre
 export const Base = styled.button`
   padding: ${({ theme }) => theme.espace(1)} ${({ theme }) => theme.espace(3)};
   border: ${({ theme }) => theme.bordures.contour};

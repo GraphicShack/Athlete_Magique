@@ -3,11 +3,11 @@
 
 import { css, keyframes } from 'styled-components';
 
-// Côté d'un carreau du motif, en pixels (pour le dessin) pis en rem (pour l'écran).
+// le côté d'un carreau du motif, en px pour le dessin pis en rem pour l'écran
 export const TAILLE_MOTIF = 800;
 export const COTE_MOTIF = `${TAILLE_MOTIF / 16}rem`;
 
-// Un carreau vers la droite pis un carreau vers le haut : le motif monte en diagonale.
+// un carreau vers la droite pis un vers le haut, donc le motif monte en diagonale
 const glisser = keyframes`
   from {
     transform: translate(0, 0);
@@ -17,7 +17,7 @@ const glisser = keyframes`
   }
 `;
 
-// Le style à mettre dans le calque du motif : un carreau toutes les 60 sec, à vitesse régulière.
+// le style à mettre dans le motif, un carreau toutes les 60 sec à vitesse égale
 export const defilementFond = css`
   animation: ${glisser} 60s linear infinite;
 `;

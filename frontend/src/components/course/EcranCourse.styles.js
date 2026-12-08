@@ -2,7 +2,7 @@
 
 import styled, { css } from 'styled-components';
 
-// Une colonne sur cell (la page défile) ; à partir d'un ordinateur portable, l'en-tête puis deux colonnes, le tout tenant dans la hauteur de l'écran.
+// une colonne sur cell qui défile, sur ordi l'en-tête pis deux colonnes qui rentrent dans l'écran
 export const Ecran = styled.div`
   display: flex;
   flex-direction: column;
@@ -25,7 +25,7 @@ export const EnTete = styled.div`
   grid-area: entete;
 `;
 
-// Une colonne : ses blocs l'un sous l'autre.
+// une colonne, les blocs un en dessous de l'autre
 export const Colonne = styled.div`
   grid-area: ${({ $cote }) => $cote};
   display: flex;
@@ -40,7 +40,7 @@ export const Colonne = styled.div`
   }
 `;
 
-// La hauteur d'un bloc dans sa colonne (sur ordinateur) : remplit : prend toute la place qui reste ; contenu : la hauteur de ce qu'il contient.
+// la hauteur d'un bloc sur ordi, remplit = prend la place qui reste, contenu = juste ce qu'il faut
 const TAILLES = {
   remplit: css`
     flex: 1 1 0;
@@ -50,7 +50,7 @@ const TAILLES = {
   `,
 };
 
-// Un bloc : la carte qu'il contient s'étire pour le remplir.
+// un bloc, sa carte s'étire pour le remplir
 export const Bloc = styled.div`
   display: flex;
   flex-direction: column;

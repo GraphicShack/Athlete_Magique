@@ -3,10 +3,10 @@
 import { Link } from 'react-router-dom';
 import { Base } from './Bouton.styles.js';
 
-// Affiche un bouton, ou un lien qui a l'air d'un bouton si on lui donne « to ».
-// Props : variante ('principal' rouge | 'secondaire' blanc), to (adresse d'une page, optionnel), children (le texte), + le reste va au <button> (onClick, disabled…).
+// un bouton, ou un lien qui a l'air d'un bouton si on lui donne to
+// reçoit variante, to pis children, le reste va au <button>. variante = principal rouge ou secondaire blanc
 function Bouton({ variante = 'principal', type = 'button', to, children, ...props }) {
-  // Avec une adresse : on affiche un <Link> qui a l'apparence du bouton. Sinon : un vrai <button>.
+  // avec une adresse -> un <Link> qui a l'air d'un bouton, sinon un vrai <button>
   const lien = to ? { as: Link, to, viewTransition: true } : { type };
   return (
     <Base $variante={variante} {...lien} {...props}>

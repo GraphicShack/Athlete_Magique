@@ -2,7 +2,7 @@
 
 import styled, { css } from 'styled-components';
 
-// Carte blanche à fine bordure grise.
+// carte blanche avec une fine bordure grise
 export const Carte = styled.article`
   display: flex;
   flex-direction: column;
@@ -14,7 +14,7 @@ export const Carte = styled.article`
   border-radius: ${({ theme }) => theme.rayons.md};
 `;
 
-// Image pis nom : côte à côte (ligne) ou l'un au-dessus de l'autre (portrait).
+// image pis nom côte à côte en ligne, ou un au-dessus de l'autre en portrait
 export const EnTete = styled.div`
   display: flex;
   align-items: center;
@@ -28,7 +28,7 @@ export const EnTete = styled.div`
     `}
 `;
 
-// Image ronde de 4rem (ligne), ou carrée sur toute la largeur de la carte (portrait).
+// image ronde de 4rem en ligne, ou carrée sur toute la largeur en portrait
 export const Portrait = styled.img`
   display: block;
   flex-shrink: 0;
@@ -53,7 +53,7 @@ export const Nom = styled.h3`
   font-size: ${({ theme }) => theme.texte.md};
 `;
 
-// Texte du pouvoir, plus petit pis gris.
+// le texte du pouvoir, plus petit pis gris
 export const Pouvoir = styled.p`
   margin: 0;
   font-size: ${({ theme }) => theme.texte.sm};

@@ -4,8 +4,8 @@ import Panneau from '@/components/commun/ui/Panneau.jsx';
 import CarteEnCourse from './CarteEnCourse.jsx';
 import { Joueurs } from './ListeJoueurs.styles.js';
 
-// Affiche une carte par joueur.
-// Props : joueurs, idActif (celui qui joue).
+// une carte par joueur
+// reçoit joueurs pis idActif, celui qui joue
 function ListeJoueurs({ joueurs, idActif }) {
   return (
     <Panneau titre="Joueurs" teinte="joueurs">

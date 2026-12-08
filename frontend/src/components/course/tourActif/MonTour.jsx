@@ -7,7 +7,7 @@ import { consigneCible } from '@/utils/cible/consigneCible.js';
 import FenetreCible from '@/components/course/cible/FenetreCible.jsx';
 import ControleurDeTourActif from './ControleurDeTourActif.jsx';
 
-// Props : tour, joueur (moi), joueurs (tous), de ({ valeur, roule, surArret }), bloque.
+// reçoit tour, joueur (moi), joueurs, de pis bloque
 function MonTour({ tour, joueur, joueurs, de, bloque }) {
   const { etape, titreEtape, message, actions, enCours, jouer } = useTour({ tour, joueur, roule: de.roule, bloque });
   const { enAttente, surAction, choisir, annuler } = useCible(tour.actions, jouer);

@@ -2,7 +2,7 @@
 
 import { texteNom } from '@/utils/textesJoueur.js';
 
-// Le résultat, ex. « Zoé gagne 4 contre 2 et avance de 2 cases. »
+// le résultat, genre « Zoé gagne 4 contre 2 et avance de 2 cases. »
 function texteResultat({ duelliste, cible, valeurs, gagnant }) {
   const [vainqueur, perdant] = gagnant === duelliste.id ? [duelliste, cible] : [cible, duelliste];
   const [haut, bas] = [valeurs[vainqueur.id], valeurs[perdant.id]];
@@ -10,7 +10,7 @@ function texteResultat({ duelliste, cible, valeurs, gagnant }) {
   return `${texteNom(vainqueur)} gagne ${haut} contre ${bas} et avance de 2 cases.`;
 }
 
-// Le message de chaque étape.
+// le message de chaque étape
 const MESSAGES = {
   question: ({ cible }) =>
     `${texteNom(cible)} est sur ta case. Veux-tu déclarer un duel ? Le plus haut dé avance de 2 cases. Tu gagnes les égalités.`,
@@ -18,7 +18,7 @@ const MESSAGES = {
   resultat: texteResultat,
 };
 
-// Les boutons de chaque étape.
+// les boutons de chaque étape
 const BOUTONS = {
   question: [
     { id: 'accepter', libelle: 'Déclarer le duel', principal: true },
@@ -28,6 +28,6 @@ const BOUTONS = {
   resultat: [{ id: 'fermer', libelle: 'Continuer', principal: true }],
 };
 
-// duel : avec duelliste pis cible (les joueurs au complet).
+// duel avec le duelliste pis la cible au complet
 export const messageDuel = (etape, duel) => MESSAGES[etape](duel);
 export const boutonsDuel = (etape) => BOUTONS[etape];

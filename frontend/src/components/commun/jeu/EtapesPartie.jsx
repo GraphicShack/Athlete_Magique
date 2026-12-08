@@ -4,8 +4,8 @@ import { ListeEtapes, Etape, Pastille } from './EtapesPartie.styles.js';
 
 const ETAPES = ['Configuration', 'Personnages', 'Course'];
 
-// Affiche les 3 étapes, celle en cours en évidence.
-// Props : etapeCourante (1, 2 ou 3).
+// les 3 étapes, celle en cours en évidence
+// reçoit etapeCourante, 1, 2 ou 3
 function EtapesPartie({ etapeCourante }) {
   return (
     <ListeEtapes aria-label="Étapes de la partie">
@@ -13,7 +13,7 @@ function EtapesPartie({ etapeCourante }) {
         const numero = i + 1;
         const courante = numero === etapeCourante;
         return (
-          // aria-current : les lecteurs d'écran annoncent l'étape en cours.
+          // aria-current = les lecteurs d'écran annoncent l'étape en cours
           <Etape key={libelle} $courante={courante} aria-current={courante ? 'step' : undefined}>
             <Pastille $courante={courante}>{numero}</Pastille>
             {libelle}

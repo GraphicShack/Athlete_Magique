@@ -8,7 +8,7 @@ import CasePouvoir from './CasePouvoir.jsx';
 import CaseSansPouvoir from './CaseSansPouvoir.jsx';
 import { Colonnes, Resultat } from './ControleurDeTourActif.styles.js';
 
-// Affiche le tour en cours ; un clic sur un bouton est juste renvoyé avec onAction(bouton).
+// le tour en cours, un clic sur un bouton est juste renvoyé avec onAction
 function ControleurDeTourActif({
   joueur,
   personnage,
@@ -20,7 +20,7 @@ function ControleurDeTourActif({
   actions,
   onAction,
 }) {
-  // On donne les mêmes props aux 2 cases ; chacune prend celles qu'elle a besoin.
+  // les 2 cases reçoivent les mêmes props, chacune prend ce dont elle a besoin
   const CaseDuTour = pouvoir ? CasePouvoir : CaseSansPouvoir;
 
   return (

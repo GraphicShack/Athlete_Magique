@@ -3,17 +3,17 @@
 import { useState } from 'react';
 import { copierTexte } from '@/services/pressePapiers.js';
 
-// Renvoie le résultat de la copie (null, 'copie' ou 'erreur') pis la fonction copier.
+// send back le résultat de la copie pis la fonction copier. résultat = null, copie ou erreur
 function useCopier() {
   const [etat, setEtat] = useState(null);
 
-  // Montre le résultat, puis l'efface après 2 sec.
+  // montre le résultat, puis l'efface après 2 sec
   const montrer = (resultat) => {
     setEtat(resultat);
     setTimeout(() => setEtat(null), 2000);
   };
 
-  // Copie le texte, pis montre si ça a marché.
+  // copie le texte pis montre si ça a marché
   const copier = (texte) =>
     copierTexte(texte)
       .then(() => montrer('copie'))

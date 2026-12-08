@@ -4,7 +4,7 @@ import styled from 'styled-components';
 import { pluie } from '@/styles/animations/confettis.js';
 import { formeConfetti } from './Confettis.styles.js';
 
-// Un morceau de pluie : part tout en haut, à la position --x sur la largeur, puis tombe.
+// un confetti, il part tout en haut à la position --x puis il tombe
 export const Goutte = styled.span`
   ${formeConfetti}
   top: 0;

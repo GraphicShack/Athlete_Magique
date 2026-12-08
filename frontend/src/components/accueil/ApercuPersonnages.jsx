@@ -5,31 +5,31 @@ import Panneau from '@/components/commun/ui/Panneau.jsx';
 import { obtenirPersonnages } from '@/services/personnages.js';
 import { Grille, Personnage, Portrait, Nom, Bulle, NomPouvoir, Pouvoir } from './ApercuPersonnages.styles.js';
 
-// Les persos, fournis par le service (plus tard : par le serveur).
+// les persos, ça vient du service pour l'instant
 const PERSONNAGES = obtenirPersonnages();
 
 const MARGE = 12; // px : écart entre la bulle et le bord de l'écran ou le personnage
 
-// Affiche les persos ; survoler un perso ouvre une bulle avec son pouvoir.
+// les persos, survoler un perso ouvre une bulle avec son pouvoir
 function ApercuPersonnages() {
   const bulle = useRef(null); // l'élément de la bulle, pour l'ouvrir et la mesurer
   const [montre, setMontre] = useState(PERSONNAGES[0]); // personnage affiché dans la bulle
   const [position, setPosition] = useState({ haut: 0, gauche: 0, pointe: 0 }); // en pixels, dans la page
 
-  // Ouvre la bulle au-dessus du perso survolé, pis y met son pouvoir.
+  // ouvre la bulle au-dessus du perso survolé avec son pouvoir
   function ouvrir(personnage, evenement) {
     const element = bulle.current;
     const bouton = evenement.currentTarget.getBoundingClientRect(); // position du personnage à l'écran
 
     if (!element.matches(':popover-open')) element.showPopover();
 
-    // Centrer la bulle sur le perso, sans dépasser des bords de l'écran.
+    // centrer la bulle sur le perso sans dépasser de l'écran
     const largeur = element.offsetWidth;
     const centre = bouton.left + bouton.width / 2;
     const gauche = Math.min(Math.max(centre - largeur / 2, MARGE), window.innerWidth - largeur - MARGE);
 
     setMontre(personnage);
-    // scrollX / scrollY : on passe de la position à l'écran à la position dans la page.
+    // scrollX pis scrollY -> on passe de la position à l'écran à la position dans la page
     setPosition({
       haut: bouton.top + window.scrollY - MARGE,
       gauche: gauche + window.scrollX,
@@ -37,7 +37,7 @@ function ApercuPersonnages() {
     });
   }
 
-  // La souris quitte le perso (ou le focus clavier passe ailleurs) : la bulle se ferme.
+  // la souris ou le clavier quitte le perso -> la bulle se ferme
   function fermer() {
     const element = bulle.current;
     if (element.matches(':popover-open')) element.hidePopover();

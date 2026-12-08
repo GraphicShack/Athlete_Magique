@@ -2,8 +2,8 @@
 
 import { Carte, EnTete, Portrait, Nom, Pouvoir } from './CartePersonnage.styles.js';
 
-// Affiche la carte du perso ; children s'ajoute en bas (ex. « Choisi »).
-// Props : personnage ({ id, nom, pouvoir, image }), format ('ligne' | 'portrait'), children (ajouté en bas), className.
+// la carte du perso, children s'ajoute en bas genre « Choisi »
+// reçoit personnage, format, children pis className. format = ligne ou portrait
 function CartePersonnage({ personnage, format = 'ligne', children, className }) {
   return (
     <Carte className={className}>

@@ -1,8 +1,12 @@
-// Responsabilité : une fin de course inventée, pour essayer l'écran sans jouer.
+﻿// Responsabilité : préparer le message de fin avec les classements du moteur.
 
-import FINS_EXEMPLE from '@/data/exemples/finsExemple.aSupprimer.js';
+import { NOMBRE_COURSES } from '@athlete-magique/game-engine';
+import { moteur } from './moteur.js';
 
-// Renvoie la fin de cette course (1, 2 ou 3).
-export function finInventee(numero) {
-  return FINS_EXEMPLE[numero - 1];
+export function resultatCourse(partie) {
+  return {
+    ...moteur.resultatCourse(partie),
+    ...(partie.course.numero === NOMBRE_COURSES ? moteur.classementFinal(partie) : {}),
+    pions: partie.joueurs,
+  };
 }

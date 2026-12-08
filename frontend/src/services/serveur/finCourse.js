@@ -3,7 +3,7 @@
 import { envoyer, ecouter } from '@/services/serveur/serveur.js';
 import { creerBoite } from '@/utils/creerBoite.js';
 
-// La dernière fin de course reçue (null si aucune).
+// la dernière fin de course reçue, ou null
 export const finRecue = creerBoite(null);
 ecouter('course:fin', finRecue.changer);
 

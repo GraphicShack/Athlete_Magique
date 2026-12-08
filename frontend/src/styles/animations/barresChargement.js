@@ -3,7 +3,7 @@
 
 import { css, keyframes } from 'styled-components';
 
-// Les masques (un par barre) montent pis descendent l'un après l'autre.
+// les masques montent pis descendent un après l'autre
 const onduler = keyframes`
   0%, 100% { mask-position: 0 50%, 50% 50%, 100% 50%; }
   20%      { mask-position: 0 100%, 50% 50%, 100% 50%; }
@@ -12,7 +12,7 @@ const onduler = keyframes`
   80%      { mask-position: 0 50%, 50% 50%, 100% 0; }
 `;
 
-// Le style à mettre dans un carré : 3 barres dessinées en fond, découpées par 3 masques troués d'un rond.
+// le style à mettre dans un carré, 3 barres en fond découpées par 3 masques troués d'un rond
 export const barresChargement = css`
   --barre: no-repeat linear-gradient(currentColor 0 0);
   --masque: no-repeat radial-gradient(circle closest-side, #0000 92%, #000);

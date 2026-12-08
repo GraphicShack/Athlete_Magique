@@ -7,8 +7,8 @@ import { texteAttente } from '@/utils/tour/texteAttente.js';
 import EnTeteTour from './EnTeteTour.jsx';
 import { Contenu, Titre } from './AttenteTour.styles.js';
 
-// Affiche qui joue, pis un chargement en attendant.
-// Props : joueur (son nom), bot (true = c'est un bot), personnage (le sien).
+// qui joue, pis un chargement en attendant
+// reçoit joueur, bot pis personnage
 function AttenteTour({ joueur, bot, personnage }) {
   const blague = useBlague(); // petit troll : rare, pis ça dure 10 secondes
 

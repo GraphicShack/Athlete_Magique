@@ -9,7 +9,7 @@ export const Aide = styled.p`
   color: ${({ theme }) => theme.couleurs.gris700};
 `;
 
-// Les lettres côte à côte, centrées.
+// les lettres côte à côte, centrées
 export const Code = styled.div`
   display: flex;
   justify-content: center;
@@ -17,7 +17,7 @@ export const Code = styled.div`
   margin-bottom: ${({ theme }) => theme.espace(4)};
 `;
 
-// Une lettre du code dans sa case, qui flotte de 4 px comme les titres (voir styles/animations/flottement.js).
+// une lettre du code dans sa case, elle flotte de 4px comme les titres
 export const Lettre = styled.span`
   --hauteur-flottement: -0.25rem;
   ${flottement}

@@ -3,7 +3,7 @@
 import styled from 'styled-components';
 import { cacheVisuellement } from '@/styles/base/utilitaires.js';
 
-// L'étiquette au-dessus du champ.
+// l'étiquette au-dessus du champ
 export const Groupe = styled.div`
   display: flex;
   flex-direction: column;
@@ -16,7 +16,7 @@ export const Etiquette = styled.label`
   ${({ $cachee }) => $cachee && cacheVisuellement}
 `;
 
-// Champ blanc à contour noir.
+// champ blanc avec contour noir
 export const Champ = styled.input`
   padding: ${({ theme }) => theme.espace(2.5)} ${({ theme }) => theme.espace(3)};
   border: ${({ theme }) => theme.bordures.contour};

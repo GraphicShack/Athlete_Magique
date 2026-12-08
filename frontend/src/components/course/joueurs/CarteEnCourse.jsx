@@ -3,7 +3,7 @@
 import { texteNom, texteDetail, textePoints } from '@/utils/textesJoueur.js';
 import CarteJoueur from './CarteJoueur.jsx';
 
-// Props : joueur, actif (true = en évidence).
+// reçoit joueur pis actif
 function CarteEnCourse({ joueur, actif }) {
   return (
     <CarteJoueur

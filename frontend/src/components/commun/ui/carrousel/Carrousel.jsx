@@ -7,21 +7,21 @@ import { Cadre, Scene, Diapo, Fleche } from './Carrousel.styles.js';
 
 const CARTES_VISIBLES = 4; // nombre maximum de cartes affichées de chaque côté du centre
 
-// Affiche les cartes en coverflow ; flèches, clic, glisser ou clavier changent la carte du centre.
-// Props : elements (la liste), indexActif + onChange (la carte au centre), rendu (fonction qui dessine une carte), libelle (fonction qui donne son nom), largeur.
+// les cartes en coverflow, les flèches, le clic, le glisser ou le clavier changent la carte du centre
+// reçoit elements, indexActif, onChange, rendu, libelle pis largeur. rendu = une fonction qui dessine une carte
 function Carrousel({ elements, indexActif, onChange, rendu, libelle, largeur = '17rem' }) {
   const total = elements.length;
   const { position, enMouvement, aller, gestionnaires } = useDefilement({ indexActif, total, onChange });
 
-  // Autant de cartes à gauche qu'à droite. Avec un nombre pair, celle d'en face est donc dessinée 2 fois, une de chaque côté.
+  // autant de cartes à gauche qu'à droite, avec un nombre pair celle d'en face est dessinée 2 fois
   const parCote = Math.min(CARTES_VISIBLES, Math.floor(total / 2));
 
-  // Les places à dessiner, autour du centre (+ 1 cachée de chaque côté, pour qu'elle apparaisse en douceur).
-  // La place 7 d'une liste de 6 montre la carte 1 : la boucle se répète sans fin.
+  // les places à dessiner autour du centre, plus 1 cachée de chaque bord pour qu'elle arrive en douceur
+  // la place 7 d'une liste de 6 montre la carte 1, donc ça boucle sans fin
   const centre = Math.round(position); // la place la plus proche du centre (même pendant un glisser)
   const places = Array.from({ length: 2 * (parCote + 1) + 1 }, (_, i) => centre - parCote - 1 + i);
 
-  // Flèches gauche pis droite du clavier.
+  // les flèches gauche pis droite du clavier
   function surClavier(evenement) {
     if (evenement.key === 'ArrowLeft') aller(centre - 1);
     if (evenement.key === 'ArrowRight') aller(centre + 1);

@@ -3,7 +3,7 @@
 import { Carte, Texte } from './PlaceLibre.styles.js';
 import PetitBouton from '@/components/commun/ui/PetitBouton.jsx';
 
-// Affiche la place vide ; « Ajouter un bot » appelle onAjouter.
+// la place vide, « Ajouter un bot » appelle onAjouter
 function PlaceLibre({ numero, peutAjouter = false, onAjouter }) {
   return (
     <Carte>

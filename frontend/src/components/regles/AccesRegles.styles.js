@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import Bouton from '@/components/commun/ui/Bouton.jsx';
 import MascotteRegles from './MascotteRegles.jsx';
 
-// Bouton rouge en forme de pilule, avec un petit rond blanc pour le « ? ».
+// bouton rouge en pilule, avec un petit rond blanc pour le « ? »
 export const BoutonFlottant = styled(Bouton)`
   border-radius: ${({ theme }) => theme.rayons.rond};
   box-shadow: ${({ theme }) => theme.ombres.blocPetit};
@@ -24,7 +24,7 @@ export const BoutonFlottant = styled(Bouton)`
   }
 `;
 
-// Dernière case de la grille des règles : la mascotte, en bas à droite.
+// la dernière case de la grille des règles, la mascotte en bas à droite
 export const EmplacementMascotte = styled.div`
   justify-self: end;
   align-self: end;
@@ -37,12 +37,12 @@ export const EmplacementMascotte = styled.div`
   }
 `;
 
-// Dans la fenêtre, la mascotte prend toute la largeur de sa case.
+// dans la fenêtre, la mascotte prend toute la largeur de sa case
 export const MascotteModale = styled(MascotteRegles)`
   width: 100%;
 `;
 
-// Lien blanc souligné, sous les règles.
+// lien blanc souligné sous les règles
 export const LienPage = styled(Link)`
   display: inline-block;
   margin-top: ${({ theme }) => theme.espace(6)};

@@ -6,10 +6,10 @@ import useCopier from '@/hooks/useCopier.js';
 import { rythmeFlottement } from '@/styles/animations/flottement.js';
 import { Code, Lettre, Aide } from './PanneauCode.styles.js';
 
-// Le texte du bouton selon le résultat de la copie.
+// le texte du bouton selon si la copie a marché
 const LIBELLES = { copie: 'Copié !', erreur: 'Copie impossible' };
 
-// Affiche le code lettre par lettre pis le bouton Copier.
+// le code lettre par lettre pis le bouton Copier
 function PanneauCode({ code }) {
   const { etat, copier } = useCopier();
 

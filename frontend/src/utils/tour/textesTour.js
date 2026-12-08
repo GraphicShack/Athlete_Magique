@@ -2,7 +2,7 @@
 
 import { nombreDeCases } from '@/utils/nombreDeCases.js';
 
-// Le numéro pis le titre de chaque étape, dans l'ordre.
+// le numéro pis le titre de chaque étape, dans l'ordre
 export const ETAPES = {
   debut: { numero: 1, titre: 'Début du tour' },
   lancer: { numero: 2, titre: 'Lancer du dé' },
@@ -10,12 +10,12 @@ export const ETAPES = {
   fin: { numero: 4, titre: 'Fin du tour' },
 };
 
-// Une étape inconnue montre son nom, au lieu de planter.
+// une étape inconnue montre son nom au lieu de planter
 export function infosEtape(etape) {
   return ETAPES[etape] ?? { numero: 0, titre: etape };
 }
 
-// Le texte du bouton de chaque action permise par le serveur.
+// le texte du bouton pour chaque action permise par le serveur
 const LIBELLES = {
   COMMENCER: () => 'Commencer le tour',
   HYPNOTISER: () => 'Téléporter un personnage',
@@ -30,12 +30,12 @@ const LIBELLES = {
   FINIR_TOUR: () => 'Fin du tour',
 };
 
-// Une action inconnue montre son type, au lieu de planter.
+// une action inconnue montre son type au lieu de planter
 export function libelleAction(action, tour) {
   return LIBELLES[action.type]?.(action, tour) ?? action.type;
 }
 
-// Le message à côté du dé (rien pour une étape inconnue).
+// le message à côté du dé, rien pour une étape inconnue
 export function messageTour({ tour, joueur, roule }) {
   if (roule) return 'Le dé roule…';
   if (tour.etape === 'debut') return 'C’est ton tour. Commence quand tu es prêt.';

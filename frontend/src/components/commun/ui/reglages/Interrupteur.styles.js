@@ -2,7 +2,7 @@
 
 import styled from 'styled-components';
 
-// La case à cocher, redessinée : on retire son apparence (appearance: none) pis on dessine un rail.
+// la case à cocher redessinée, on enlève son look pis on dessine un rail
 export const Bascule = styled.input`
   appearance: none;
   position: relative;

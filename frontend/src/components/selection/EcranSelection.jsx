@@ -12,19 +12,20 @@ import { messageSelection, libelleChoisir, textePris } from '@/utils/selection/t
 import { texteNom } from '@/utils/textesJoueur.js';
 import { CarteFlottante, Marque, Choix, Consigne, Barre, Resume } from './EcranSelection.styles.js';
 
-// Props : selection (reçue du serveur, voir README).
+// reçoit la sélection du serveur, le format est dans le README
 function EcranSelection({ selection }) {
   const [indexActif, setIndexActif] = useState(0); // la carte au centre du carrousel
   const { enCours, erreur, faire } = useDemande(selection);
 
-  const { course, joueurs } = selection;
+  const { course, joueurs, ordreChoix } = selection;
+  const ordre = ordreChoix.map((id) => joueurs.find((joueur) => joueur.id === id));
   const { personnages, mesPersonnages, choisit, monTour } = lireSelection(selection);
   const auCentre = personnages[indexActif];
 
   return (
     <>
       <Consigne>
-        Course {course.numero} sur {course.nombreCourses}. Ordre de choix : {joueurs.map(texteNom).join(', ')}.
+        Course {course.numero} sur {course.nombreCourses}. Ordre de choix : {ordre.map(texteNom).join(', ')}.
       </Consigne>
 
       <Choix>
@@ -34,7 +35,7 @@ function EcranSelection({ selection }) {
           onChange={setIndexActif}
           libelle={(personnage) => personnage.nom}
           rendu={(personnage) => (
-            // Seule la carte du centre flotte.
+            // juste la carte du centre flotte
             <CarteFlottante
               personnage={personnage}
               format="portrait"
@@ -49,7 +50,7 @@ function EcranSelection({ selection }) {
             </CarteFlottante>
           )}
         />
-        {/* Par-dessus le centre, où est la carte qu'on vient de choisir. */}
+        {/* par-dessus le centre, là où est la carte qu'on vient de choisir */}
         <Confettis declencheur={mesPersonnages.at(-1)?.id} />
       </Choix>
 
