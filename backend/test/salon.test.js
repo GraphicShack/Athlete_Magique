@@ -66,3 +66,63 @@ test('une demande de partie sans partie en cours est refusée', () => {
   assert.throws(() => salon.jouerAction('j1', 'LANCER'), { code: 'PAS_MAINTENANT' });
   assert.throws(() => salon.courseSuivante(), { code: 'PAS_MAINTENANT' });
 });
+
+test('la vitesse choisie est visible dans le salon', () => {
+  const { salon } = preparerSalon();
+  for (const vitesse of ['lente', 'rapide', 'normale']) {
+    salon.changerVitesse(vitesse);
+    assert.equal(salon.vueSalon(salon.idHote).vitesseBots, vitesse);
+  }
+});
+
+test('une vitesse inconnue laisse le réglage précédent intact', () => {
+  const { salon } = preparerSalon();
+  salon.changerVitesse('rapide');
+  assert.throws(() => salon.changerVitesse('turbo'), { code: 'DONNEES_INVALIDES' });
+  assert.equal(salon.vitesseBots, 'rapide');
+});
+
+test('le changement d’état prêt ne touche que le membre concerné', () => {
+  const { salon } = preparerSalon();
+  const zoe = salon.ajouterHumain('Zoé');
+  salon.changerPret(zoe.id, false);
+  assert.deepEqual(salon.vueSalon(salon.idHote).joueurs.map((j) => j.pret), [true, false]);
+  salon.changerPret(zoe.id, true);
+  assert.equal(salon.membre(zoe.id).pret, true);
+});
+
+test('le changement d’état prêt est refusé pour un membre inconnu', () => {
+  const { salon } = preparerSalon();
+  assert.throws(() => salon.changerPret('inconnu', false), { code: 'DONNEES_INVALIDES' });
+  assert.equal(salon.membre(salon.idHote).pret, true);
+});
+
+test('les bots ont des noms et des identifiants distincts même après un retrait', () => {
+  const { salon } = preparerSalon();
+  salon.ajouterBot();
+  salon.ajouterBot();
+  const premier = salon.membres[1];
+  salon.retirer(premier.id);
+  salon.ajouterBot();
+
+  const bots = salon.membres.filter((membre) => membre.bot);
+  assert.equal(bots.length, 2);
+  assert.equal(new Set(salon.membres.map((membre) => membre.id)).size, 3);
+  assert.notEqual(bots[0].nom, bots[1].nom);
+  assert.equal(salon.membre(premier.id), undefined);
+});
+
+for (const identiteHote of [
+  { type: 'compte', userId: 17, guestSessionId: null },
+  { type: 'invite', userId: null, guestSessionId: 'invite-12345678' },
+]) {
+  test(`création du salon : l’identité de l’hôte est conservée en mode ${identiteHote.type}`, () => {
+    const { salon } = preparerSalon({ identiteHote });
+    const { type, userId, guestSessionId } = salon.membre(salon.idHote);
+
+    assert.deepEqual({ type, userId, guestSessionId }, identiteHote);
+    const vue = salon.vueSalon(salon.idHote).joueurs[0];
+    assert.equal('userId' in vue, false);
+    assert.equal('guestSessionId' in vue, false);
+  });
+}

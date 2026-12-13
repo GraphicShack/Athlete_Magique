@@ -100,9 +100,73 @@ test("salle d'attente : un joueur déconnecté plus que la grâce est enlevé", 
   assert.equal(salon.membre(zoe.id), undefined);
 });
 
-test("n'importe qui peut annuler la partie : retour à la salle d'attente", (t) => {
+test("l'hôte peut annuler la partie : retour à la salle d'attente", (t) => {
   const { salon, espion } = salonEnCourse(t);
   salon.annulerPartie('j1');
   assert.equal(salon.statut, 'attente');
   assert.equal(espion.de('avis').at(-1).avis.type, 'annulee');
+});
+
+test('un joueur non-hôte peut annuler et son nom figure dans l’unique avis d’abandon', (t) => {
+  const { salon, espion, zoe } = salonEnCourse(t);
+  assert.notEqual(zoe.id, salon.idHote);
+  salon.annulerPartie(zoe.id);
+
+  assert.equal(salon.statut, 'attente');
+  assert.equal(salon.estFerme, false);
+  assert.equal(espion.de('avis').at(-1).avis.type, 'annulee');
+  assert.equal(espion.de('abandon').length, 1);
+  const { info } = espion.de('abandon')[0];
+  assert.equal(info.code, salon.code);
+  assert.equal(info.raison, 'cancelled');
+  assert.match(info.detail, /Zoé/);
+});
+
+test('revenir une milliseconde avant le forfait redonne le contrôle au joueur', (t) => {
+  const { salon, zoe, horloge, espion } = salonEnCourse(t);
+  salon.deconnecter(zoe.id);
+  assert.equal(zoe.estAuto, true);
+  horloge.avancer(GRACE - 1);
+  salon.reconnecter(zoe.id);
+  horloge.avancer(1);
+
+  assert.equal(salon.membre(zoe.id), zoe);
+  assert.equal(zoe.estAuto, false);
+  assert.equal(salon.statut, 'course');
+  assert.equal(espion.de('abandon').length, 0);
+});
+
+test('une deuxième déconnexion donne un nouveau délai de grâce complet', (t) => {
+  const { salon, zoe, horloge, espion } = salonEnCourse(t);
+  salon.deconnecter(zoe.id);
+  horloge.avancer(GRACE / 2);
+  salon.reconnecter(zoe.id);
+  salon.deconnecter(zoe.id);
+
+  horloge.avancer(GRACE - 1);
+  assert.equal(salon.statut, 'course');
+  assert.equal(espion.de('abandon').length, 0);
+  horloge.avancer(1);
+  assert.equal(salon.statut, 'attente');
+  assert.deepEqual(espion.de('abandon').map(({ info }) => info.raison), ['forfeit']);
+});
+
+test('si l’hôte quitte, les humains restants gagnent ensemble et le bot est exclu', (t) => {
+  const { salon, espion } = salonEnCourse(t, ['Zoé', 'Max'], 4);
+  salon.quitter(salon.idHote);
+
+  assert.equal(salon.estFerme, true);
+  assert.deepEqual(espion.de('ferme')[0].avis.gagnants, ['Zoé', 'Max']);
+  assert.deepEqual(espion.de('abandon').map(({ info }) => info.raison), ['host_left']);
+});
+
+test('quitter après le classement final ne crée pas un abandon', (t) => {
+  const { salon, espion } = preparerSalon();
+  const zoe = salon.ajouterHumain('Zoé');
+  simulerPartie(t, 'fin', { terminee: true });
+  salon.lancer();
+  salon.quitter(zoe.id);
+
+  assert.equal(salon.membre(zoe.id), undefined);
+  assert.equal(espion.de('abandon').length, 0);
 });

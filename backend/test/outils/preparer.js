@@ -24,23 +24,28 @@ class Espion {
     this.evenements.push({ type: 'ferme', avis });
   }
 
+  partieAbandonnee(salon, info) {
+    this.evenements.push({ type: 'abandon', info });
+  }
+
   de(type) {
     return this.evenements.filter((evenement) => evenement.type === type);
   }
 }
 
-export function preparerSalon({ pseudoHote = 'Alec' } = {}) {
+export function preparerSalon({ pseudoHote = 'Alec', identiteHote = {} } = {}) {
   const horloge = new HorlogeManuelle();
   const espion = new Espion();
-  const salon = new Salon({ code: 'ABCDEF', pseudoHote, horloge, delaiGrace: GRACE });
+  const salon = new Salon({ code: 'ABCDEF', pseudoHote, identiteHote, horloge, delaiGrace: GRACE });
   salon.abonner(espion);
   return { salon, horloge, espion };
 }
 
 // Le salon construit lui-même la partie. On simule son démarrage pour ne jouer aucun tour.
-export function simulerPartie(t, statut) {
+export function simulerPartie(t, statut, { terminee = false } = {}) {
   t.mock.method(Partie.prototype, 'demarrer', function () {
     Object.defineProperty(this, 'statut', { value: statut });
+    Object.defineProperty(this, 'estTerminee', { value: terminee });
     this.controleChange = t.mock.fn();
     this.arreter = t.mock.fn();
     this.observateur.statutChange();

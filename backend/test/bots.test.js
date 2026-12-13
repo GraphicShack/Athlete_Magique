@@ -208,22 +208,30 @@ test('Duelliste : accepte sur B.O.U.C.H.E. (sûr) et refuse si +2 tombe sur un r
   assert.equal(bot.repondreDuel(duelDepasseBanana, 'j1'), false);
 });
 
-test('autres pouvoirs (Party Animal, Lièvre, Centaure, Banana, B.O.U.C.H.E.) jouent toujours une action légale', () => {
-  const etatParty = {
-    idActif: 'j1',
-    rochers: [],
-    joueurs: [{ id: 'j1', idPersonnage: 'partyanimal', position: 6, etat: null }],
-    tour: { etape: 'debut', de: { valeur: null, lancers: 0 }, actions: [{ type: 'RASSEMBLER' }] },
-  };
-  assert.equal(bot.choisirAction(etatParty, 'j1').type, 'RASSEMBLER');
+// Le moteur propose les actions permises. Les pouvoirs passifs ne demandent aucun choix de cible.
+for (const [nom, idPersonnage, etape, type] of [
+  ['Party Animal', 'partyanimal', 'debut', 'RASSEMBLER'],
+  ['Lièvre', 'lievre', 'deplacement', 'AVANCER'],
+  ['Centaure', 'centaure', 'deplacement', 'AVANCER'],
+  ['Banana', 'banana', 'lancer', 'LANCER'],
+  ['B.O.U.C.H.E.', 'bouche', 'fin', 'FINIR_TOUR'],
+]) {
+  test(`${nom} : le bot joue ${type} sans inventer de cible`, () => {
+    const etat = {
+      idActif: 'j1',
+      rochers: [],
+      joueurs: [{ id: 'j1', idPersonnage, position: 6, etat: null }],
+      tour: { etape, actions: [{ type }] },
+    };
+    const action = bot.choisirAction(etat, 'j1');
+    assert.equal(action.type, type);
+    assert.equal(action.cible, undefined);
+  });
+}
 
-  const etatDeplacement = {
-    idActif: 'j1',
-    rochers: [],
-    joueurs: [{ id: 'j1', idPersonnage: 'centaure', position: 6, etat: null }],
-    tour: { etape: 'deplacement', de: { valeur: 4, lancers: 1 }, actions: [{ type: 'AVANCER' }] },
-  };
-  assert.equal(bot.choisirAction(etatDeplacement, 'j1').type, 'AVANCER');
+test('le bot signale un tour sans aucune action disponible', () => {
+  const etat = { idActif: 'j1', tour: { actions: [] } };
+  assert.throws(() => bot.choisirAction(etat, 'j1'), /Aucune action disponible/);
 });
 
 test('vitesse des bots : lente (3500ms), normale (2000ms), rapide (1000ms) respectées', () => {
