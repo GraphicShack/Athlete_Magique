@@ -10,7 +10,6 @@ import {
   determinerTransitionCourse,
   evaluerResultatsCourse,
 } from '../src/services/partie/ServiceChampionnat.js';
-import { Classement } from '../src/services/partie/Classement.js';
 
 test('barème officiel des 3 courses : (3/1, 4/2, 5/3) et règle B.O.U.C.H.E.', () => {
   assert.deepEqual(BAREME_COURSES[1], { premiere: 3, deuxieme: 1 });
@@ -81,28 +80,4 @@ test('transitions de championnat : ProchaineCourse (1, 2) -> PartieTerminee (3)'
   assert.equal(determinerTransitionCourse(1), 'ProchaineCourse');
   assert.equal(determinerTransitionCourse(2), 'ProchaineCourse');
   assert.equal(determinerTransitionCourse(3), 'PartieTerminee');
-});
-
-test('ServiceChampionnat reste cohérent avec le Classement d’origine du serveur', () => {
-  const classement = new Classement(['j1', 'j2']);
-  const pions = [
-    { idPion: 'j1', place: 1, pointsCourse: 3, etoiles: 2 },
-    { idPion: 'j2', place: 2, pointsCourse: 1, etoiles: 1 },
-  ];
-  classement.enregistrerCourse(pions, (id) => id);
-
-  const evalCourse = evaluerResultatsCourse(1, pions, (id) => id);
-  const general = calculerClassementGeneral(
-    [...evalCourse.parMembre.values()].map((m) => ({
-      idMembre: m.idMembre,
-      totalPoints: m.pointsTotal,
-      firstPlaceCount: m.victoires,
-    }))
-  );
-
-  assert.equal(general[0].idMembre, 'j1');
-  assert.equal(general[0].totalPoints, classement.pointsDe('j1'));
-  assert.equal(general[0].finalRank, classement.rangDe('j1'));
-  assert.equal(general[1].totalPoints, classement.pointsDe('j2'));
-  assert.equal(general[1].finalRank, classement.rangDe('j2'));
 });

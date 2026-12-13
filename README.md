@@ -133,17 +133,18 @@ Implémenté dans `backend/src/services/bots/` (`BotTactique.js`, `selectionPers
 
 ## Tests
 
-Dans `backend/` (avec Docker MySQL démarré pour les tests d'intégration réels) :
+Les tests unitaires du backend fonctionnent sans serveur MySQL ni connexion réseau après installation des dépendances.
 
 ```bash
 cd backend
+npm ci
 npm test
 ```
 
-Pour forcer l'échec si MySQL n'est pas joignable :
+Pour mesurer la couverture de tous les fichiers JavaScript de `backend/src`, depuis `backend/` :
 
-```powershell
-$env:REQUIRE_MYSQL_TESTS="true"; npm test
+```bash
+npx c8@10 --all --include="src/**/*.js" node --test "test/*.test.js"
 ```
 
 Consultez également [`database/README.md`](database/README.md), [`backend/README.md`](backend/README.md) et [`frontend/README.md`](frontend/README.md).

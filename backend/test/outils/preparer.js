@@ -1,30 +1,15 @@
-// Outils des tests : un salon, un espion et un humain qui joue tout seul.
-
-import { RegistreSalons } from '../../src/services/salons/RegistreSalons.js';
-import { ObservateurSalon } from '../../src/services/salons/ObservateurSalon.js';
-import { FabriqueMoteurJeu } from '../../src/adaptateurs/MoteurCourseJeu.js';
-import { BotSimple } from '../../src/adaptateurs/BotSimple.js';
+// Un salon isolé avec une horloge manuelle et un espion.
+import { Salon } from '../../src/services/salons/Salon.js';
+import { Partie } from '../../src/services/partie/Partie.js';
 import { HorlogeManuelle } from './HorlogeManuelle.js';
 
 export const GRACE = 3000;
 
-export class Espion extends ObservateurSalon {
+class Espion {
   evenements = [];
 
   salonChange(salon) {
     this.evenements.push({ type: 'salon', statut: salon.statut });
-  }
-
-  selectionChangee() {
-    this.evenements.push({ type: 'selection' });
-  }
-
-  courseChangee() {
-    this.evenements.push({ type: 'course' });
-  }
-
-  courseFinie(salon, resultat) {
-    this.evenements.push({ type: 'fin', resultat });
   }
 
   avis(salon, avis) {
@@ -39,59 +24,25 @@ export class Espion extends ObservateurSalon {
     this.evenements.push({ type: 'ferme', avis });
   }
 
-  partieTerminee(salon, partie) {
-    this.evenements.push({ type: 'terminee', partie });
-  }
-
   de(type) {
     return this.evenements.filter((evenement) => evenement.type === type);
   }
 }
 
-export function preparerSalon({ pseudoHote = 'Alec', strategieBot = new BotSimple(), fabriqueMoteur = new FabriqueMoteurJeu() } = {}) {
+export function preparerSalon({ pseudoHote = 'Alec' } = {}) {
   const horloge = new HorlogeManuelle();
   const espion = new Espion();
-  const registre = new RegistreSalons({
-    dependances: { fabriqueMoteur, strategieBot, horloge, delaiGrace: GRACE },
-    observateurs: [espion],
+  const salon = new Salon({ code: 'ABCDEF', pseudoHote, horloge, delaiGrace: GRACE });
+  salon.abonner(espion);
+  return { salon, horloge, espion };
+}
+
+// Le salon construit lui-même la partie. On simule son démarrage pour ne jouer aucun tour.
+export function simulerPartie(t, statut) {
+  t.mock.method(Partie.prototype, 'demarrer', function () {
+    Object.defineProperty(this, 'statut', { value: statut });
+    this.controleChange = t.mock.fn();
+    this.arreter = t.mock.fn();
+    this.observateur.statutChange();
   });
-  const salon = registre.creer(pseudoHote);
-  return { salon, horloge, espion, registre };
-}
-
-// Clique la 1re action permise, comme l'interface.
-export function jouerHumain(salon, idMembre) {
-  if (salon.statut === 'selection') {
-    const vue = salon.vueSelection(idMembre);
-    if (!salon.membre(idMembre) || !vue.idChoisit || vue.idChoisit !== vue.idMoi) return false;
-    const libre = vue.personnagesTires.find((id) => !vue.choix.some(({ idPersonnage }) => idPersonnage === id));
-    salon.choisirPersonnage(idMembre, libre);
-    return true;
-  }
-  if (salon.statut === 'course') {
-    const vue = salon.vueCourse(idMembre);
-    if (vue.duel) {
-      if (vue.duel.valeurs || vue.duel.idDuelliste !== vue.idMoi) return false;
-      salon.repondreDuel(idMembre, true);
-      return true;
-    }
-    const [action] = vue.tour.actions;
-    if (vue.idActif !== vue.idMoi || !action) return false;
-    salon.jouerAction(idMembre, action.type, action.ciblesPossibles?.[0]);
-    return true;
-  }
-  if (salon.statut === 'fin' && salon.resultatCourse().numero < salon.resultatCourse().nombreCourses) {
-    salon.courseSuivante(); // le bouton « Course suivante »
-    return true;
-  }
-  return false;
-}
-
-export function jouerJusqua(salon, horloge, idsHumains, condition, maxEtapes = 20_000) {
-  for (let etape = 0; etape < maxEtapes; etape += 1) {
-    if (condition()) return;
-    const quelquUnAJoue = idsHumains.some((id) => jouerHumain(salon, id));
-    if (!quelquUnAJoue) horloge.avancer(500);
-  }
-  throw new Error("La partie n'a jamais atteint la condition attendue.");
 }

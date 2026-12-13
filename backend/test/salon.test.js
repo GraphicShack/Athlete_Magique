@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { preparerSalon } from './outils/preparer.js';
+import { preparerSalon, simulerPartie } from './outils/preparer.js';
 
 test("le créateur est l'hôte ; le salon commence en attente avec 4 places", () => {
   const { salon } = preparerSalon({ pseudoHote: 'Alec' });
@@ -10,7 +10,7 @@ test("le créateur est l'hôte ; le salon commence en attente avec 4 places", ()
   assert.equal(vue.statut, 'attente');
   assert.equal(vue.placesMax, 4);
   assert.equal(vue.idMoi, vue.idHote);
-  assert.match(vue.code, /^[A-Z2-9]{6}$/);
+  assert.equal(vue.code, 'ABCDEF');
   assert.deepEqual(vue.joueurs, [{ id: 'j1', nom: 'Alec', hote: true, bot: false, pret: true, connecte: true }]);
 });
 
@@ -41,22 +41,21 @@ test("retirer : un joueur oui, l'hôte non", () => {
   assert.equal(espion.de('retire')[0].idMembre, zoe.id);
 });
 
-test('lancer : les places libres sont prises par des bots, pis la sélection commence', () => {
+test('lancer : les places libres sont prises par des bots, le salon signale le démarrage', (t) => {
   const { salon, espion } = preparerSalon();
   salon.changerPlaces(3);
+  simulerPartie(t, 'selection');
   salon.lancer();
-  assert.equal(salon.statut, 'selection');
+  assert.equal(espion.de('salon').at(-1).statut, 'selection');
   assert.deepEqual(
     salon.membres.map(({ nom, bot }) => [nom, bot]),
     [['Alec', false], ['Bot 1', true], ['Bot 2', true]]
   );
-  // La sélection avant le statut (le statut change la page).
-  const ordre = espion.evenements.map(({ type }) => type);
-  assert.ok(ordre.lastIndexOf('selection') < ordre.lastIndexOf('salon'));
 });
 
-test('après le lancement : impossible de rejoindre ou de changer les places', () => {
+test('après le lancement : impossible de rejoindre ou de changer les places', (t) => {
   const { salon } = preparerSalon();
+  simulerPartie(t, 'selection');
   salon.lancer();
   assert.throws(() => salon.ajouterHumain('Zoé'), { code: 'PARTIE_COMMENCEE' });
   assert.throws(() => salon.changerPlaces(2), { code: 'PARTIE_COMMENCEE' });

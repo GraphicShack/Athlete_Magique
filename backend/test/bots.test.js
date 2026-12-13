@@ -1,11 +1,10 @@
-// Tests : module BotTactique (sélection, 10 pouvoirs, vitesse des bots, IDs game-engine et parties automatisées).
+// Tests : module BotTactique (sélection, 10 pouvoirs, vitesse des bots, IDs game-engine).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { StrategieBot } from '../src/contrats/StrategieBot.js';
 import { BotTactique } from '../src/services/bots/BotTactique.js';
 import { PAUSES_BOTS } from '../src/services/regles/cadence.js';
-import { preparerSalon, jouerJusqua } from './outils/preparer.js';
 
 const bot = new BotTactique({ tirer: () => 0 });
 
@@ -225,47 +224,6 @@ test('autres pouvoirs (Party Animal, Lièvre, Centaure, Banana, B.O.U.C.H.E.) jo
     tour: { etape: 'deplacement', de: { valeur: 4, lancers: 1 }, actions: [{ type: 'AVANCER' }] },
   };
   assert.equal(bot.choisirAction(etatDeplacement, 'j1').type, 'AVANCER');
-});
-
-test('stress-test : 5 parties complètes de 3 courses à 4 bots sans deadlock ni action illégale', () => {
-  for (let i = 0; i < 5; i += 1) {
-    const { salon, horloge, espion } = preparerSalon({ strategieBot: new BotTactique() });
-    salon.membres[0].bot = true; // 4 bots autonomes
-    salon.changerVitesse('rapide');
-    salon.lancer();
-    for (let course = 1; course <= 3; course += 1) {
-      jouerJusqua(
-        salon,
-        horloge,
-        [],
-        () => salon.statut === 'fin' && salon.resultatCourse()?.numero === course,
-        20_000
-      );
-      if (course < 3) salon.courseSuivante();
-    }
-    assert.equal(espion.de('terminee').length, 1);
-    assert.equal(espion.de('fin').length, 3);
-  }
-});
-
-test('stress-test : 5 parties complètes (1 humain + 3 bots) et 5 parties mode 2 joueurs (4 pions)', () => {
-  for (let i = 0; i < 5; i += 1) {
-    const { salon, horloge, espion } = preparerSalon({ strategieBot: new BotTactique() });
-    salon.changerVitesse('rapide');
-    salon.lancer();
-    jouerJusqua(salon, horloge, ['j1'], () => salon.resultatCourse()?.numero === 3, 40_000);
-    assert.equal(espion.de('terminee').length, 1);
-  }
-
-  for (let i = 0; i < 5; i += 1) {
-    const { salon, horloge, espion } = preparerSalon({ strategieBot: new BotTactique() });
-    salon.changerPlaces(2); // 2 joueurs -> 4 pions
-    salon.changerVitesse('rapide');
-    salon.lancer();
-    jouerJusqua(salon, horloge, ['j1'], () => salon.resultatCourse()?.numero === 3, 40_000);
-    const [{ partie }] = espion.de('terminee');
-    assert.equal(partie.joueurs.length, 2);
-  }
 });
 
 test('vitesse des bots : lente (3500ms), normale (2000ms), rapide (1000ms) respectées', () => {

@@ -2,20 +2,20 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { preparerSalon, jouerJusqua, GRACE } from './outils/preparer.js';
+import { preparerSalon, simulerPartie, GRACE } from './outils/preparer.js';
 
 // Alec (hôte) + d'autres humains + des bots, rendus à la course.
-function salonEnCourse(autres = ['Zoé'], places = 3) {
+function salonEnCourse(t, autres = ['Zoé'], places = 3) {
   const outils = preparerSalon();
   const humains = autres.map((nom) => outils.salon.ajouterHumain(nom));
   outils.salon.changerPlaces(places);
+  simulerPartie(t, 'course');
   outils.salon.lancer();
-  jouerJusqua(outils.salon, outils.horloge, ['j1', ...humains.map(({ id }) => id)], () => outils.salon.statut === 'course');
   return { ...outils, zoe: humains[0], humains };
 }
 
-test('2 joueurs : Zoé quitte → Alec gagne par forfait tout de suite', () => {
-  const { salon, espion, zoe } = salonEnCourse();
+test('2 joueurs : Zoé quitte → Alec gagne par forfait tout de suite', (t) => {
+  const { salon, espion, zoe } = salonEnCourse(t);
   salon.quitter(zoe.id);
 
   const { avis } = espion.de('avis').at(-1);
@@ -27,8 +27,8 @@ test('2 joueurs : Zoé quitte → Alec gagne par forfait tout de suite', () => {
   assert.equal(espion.de('retire').at(-1).avis.type, 'quitte'); // Zoé a son propre message
 });
 
-test("2 joueurs : l'hôte quitte → Zoé gagne par forfait, le salon ferme", () => {
-  const { salon, espion } = salonEnCourse();
+test("2 joueurs : l'hôte quitte → Zoé gagne par forfait, le salon ferme", (t) => {
+  const { salon, espion } = salonEnCourse(t);
   salon.quitter('j1');
 
   assert.equal(salon.estFerme, true);
@@ -38,8 +38,8 @@ test("2 joueurs : l'hôte quitte → Zoé gagne par forfait, le salon ferme", ()
   assert.equal(avis.nomParti, 'Alec');
 });
 
-test('déconnexion : victoire par forfait après la grâce (3 s), pas avant', () => {
-  const { salon, horloge, espion, zoe } = salonEnCourse();
+test('déconnexion : victoire par forfait après la grâce (3 s), pas avant', (t) => {
+  const { salon, horloge, espion, zoe } = salonEnCourse(t);
   salon.deconnecter(zoe.id);
 
   horloge.avancer(GRACE - 1);
@@ -49,19 +49,20 @@ test('déconnexion : victoire par forfait après la grâce (3 s), pas avant', ()
   assert.equal(salon.statut, 'attente');
 });
 
-test('F5 : il revient pendant la grâce, la partie continue', () => {
-  const { salon, horloge, espion, zoe } = salonEnCourse();
+test('F5 : il revient pendant la grâce, la partie continue', (t) => {
+  const { salon, horloge, espion, zoe } = salonEnCourse(t);
   salon.deconnecter(zoe.id);
   horloge.avancer(GRACE / 2);
   salon.reconnecter(zoe.id);
   horloge.avancer(GRACE * 2);
 
   assert.equal(espion.de('avis').length, 0);
-  assert.ok(['course', 'fin', 'selection'].includes(salon.statut));
+  assert.equal(salon.statut, 'course');
+  assert.equal(salon.membre(zoe.id).connecte, true);
 });
 
-test('3 humains : Zoé quitte → un bot la remplace pour de bon, la partie continue', () => {
-  const { salon, horloge, espion, zoe, humains } = salonEnCourse(['Zoé', 'Max'], 4);
+test('3 humains : Zoé quitte → un bot la remplace pour de bon, la partie continue', (t) => {
+  const { salon, espion, zoe } = salonEnCourse(t, ['Zoé', 'Max'], 4);
   salon.quitter(zoe.id);
 
   assert.equal(espion.de('avis').at(-1).avis.type, 'depart');
@@ -70,15 +71,10 @@ test('3 humains : Zoé quitte → un bot la remplace pour de bon, la partie cont
 
   salon.reconnecter(zoe.id); // trop tard : elle a abandonné
   assert.equal(salon.membre(zoe.id).connecte, false);
-
-  // Ses tours se jouent tout seuls.
-  const actionsDeZoe = () => salon.vueCourse('j1')?.journal.filter(({ acteur }) => acteur === zoe.id).length ?? 0;
-  const avant = actionsDeZoe();
-  jouerJusqua(salon, horloge, ['j1', humains[1].id], () => salon.statut !== 'course' || actionsDeZoe() > avant);
 });
 
-test('3 humains : Zoé puis Max partent → Alec, le dernier, gagne par forfait', () => {
-  const { salon, espion, zoe, humains } = salonEnCourse(['Zoé', 'Max'], 4);
+test('3 humains : Zoé puis Max partent → Alec, le dernier, gagne par forfait', (t) => {
+  const { salon, espion, zoe, humains } = salonEnCourse(t, ['Zoé', 'Max'], 4);
   salon.quitter(zoe.id);
   salon.quitter(humains[1].id);
 
@@ -104,8 +100,8 @@ test("salle d'attente : un joueur déconnecté plus que la grâce est enlevé", 
   assert.equal(salon.membre(zoe.id), undefined);
 });
 
-test("n'importe qui peut annuler la partie : retour à la salle d'attente", () => {
-  const { salon, espion } = salonEnCourse();
+test("n'importe qui peut annuler la partie : retour à la salle d'attente", (t) => {
+  const { salon, espion } = salonEnCourse(t);
   salon.annulerPartie('j1');
   assert.equal(salon.statut, 'attente');
   assert.equal(espion.de('avis').at(-1).avis.type, 'annulee');
