@@ -1,16 +1,24 @@
-// TEMPORAIRE : adapte le moteur de la simulation au contrat MoteurCourse.
+// Adapte le moteur game-engine (personne 1) au contrat MoteurCourse.
 
+import { MoteurJeu, RegleInvalide } from '@athlete-magique/game-engine';
 import { FabriqueMoteurCourse, MoteurCourse } from '../contrats/MoteurCourse.js';
 import { CODES, ErreurJeu, refuser } from '../services/erreurs/ErreurJeu.js';
-import { nouvelleCourse } from './moteurTemporaire/course.js';
-import { jouerAction, jouerFinDuel, jouerReponseDuel } from './moteurTemporaire/tour.js';
 
-export class MoteurCourseSimulation extends MoteurCourse {
+export class MoteurCourseJeu extends MoteurCourse {
+  #moteur;
   #partie;
 
-  constructor({ numero, pions, choix }) {
+  // Chaque pion est donné au moteur comme un joueur à 1 personnage.
+  constructor({ numero, pions, choix }, moteur = new MoteurJeu()) {
     super();
-    this.#partie = nouvelleCourse(numero, pions, choix, null);
+    this.#moteur = moteur;
+    const partie = moteur.creerCourse(numero, pions, choix);
+    // On remet le vrai propriétaire : les points d'une course touchent ses 2 pions.
+    const proprietaire = new Map(pions.map(({ id, idJoueur }) => [id, idJoueur ?? id]));
+    this.#partie = {
+      ...partie,
+      joueurs: partie.joueurs.map((pion) => ({ ...pion, idJoueur: proprietaire.get(pion.id) })),
+    };
   }
 
   etat() {
@@ -28,17 +36,17 @@ export class MoteurCourseSimulation extends MoteurCourse {
 
   jouerAction(idPion, type, cible) {
     this.#exiger('action', idPion);
-    this.#changer(() => jouerAction(this.#partie, type, cible));
+    this.#changer(() => this.#moteur.jouerAction(this.#partie, type, cible));
   }
 
   repondreDuel(idPion, accepter) {
     this.#exiger('duel', idPion);
-    this.#changer(() => jouerReponseDuel(this.#partie, accepter));
+    this.#changer(() => this.#moteur.jouerReponseDuel(this.#partie, accepter));
   }
 
   terminerDuel() {
     this.#exiger('finDuel');
-    this.#changer(() => jouerFinDuel(this.#partie));
+    this.#changer(() => this.#moteur.jouerFinDuel(this.#partie));
   }
 
   resultats() {
@@ -57,19 +65,27 @@ export class MoteurCourseSimulation extends MoteurCourse {
     if (attente.genre !== genre || !bonPion) refuser(CODES.PAS_MAINTENANT, 'Tu ne peux pas faire ça maintenant.');
   }
 
-  // Le moteur temporaire lance des Error simples.
+  // Règle refusée par le moteur : ErreurJeu pour le client.
   #changer(calculer) {
     try {
       this.#partie = calculer();
     } catch (erreur) {
       if (erreur instanceof ErreurJeu) throw erreur;
-      throw new ErreurJeu(CODES.ACTION_REFUSEE, erreur.message);
+      if (erreur instanceof RegleInvalide) throw new ErreurJeu(CODES.ACTION_REFUSEE, erreur.message);
+      throw erreur;
     }
   }
 }
 
-export class FabriqueMoteurSimulation extends FabriqueMoteurCourse {
+export class FabriqueMoteurJeu extends FabriqueMoteurCourse {
+  #moteur;
+
+  constructor({ tirer = Math.random } = {}) {
+    super();
+    this.#moteur = new MoteurJeu({ aleatoire: tirer });
+  }
+
   creerCourse({ numero, pions, choix }) {
-    return new MoteurCourseSimulation({ numero, pions, choix });
+    return new MoteurCourseJeu({ numero, pions, choix }, this.#moteur);
   }
 }

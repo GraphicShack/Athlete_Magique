@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { MoteurCourse, FabriqueMoteurCourse } from '../src/contrats/MoteurCourse.js';
 import { StrategieBot } from '../src/contrats/StrategieBot.js';
 import { DepotParties } from '../src/contrats/DepotParties.js';
-import { FabriqueMoteurSimulation } from '../src/adaptateurs/MoteurCourseSimulation.js';
+import { FabriqueMoteurJeu } from '../src/adaptateurs/MoteurCourseJeu.js';
 import { BotSimple } from '../src/adaptateurs/BotSimple.js';
 import { DepotMemoire } from '../src/adaptateurs/DepotMemoire.js';
 import { classerScores } from '../src/routes/routesHonneur.js';
@@ -22,7 +22,7 @@ test("une classe qui oublie une méthode le dit clairement", () => {
 });
 
 test('les adaptateurs temporaires respectent les contrats', () => {
-  assert.ok(new FabriqueMoteurSimulation() instanceof FabriqueMoteurCourse);
+  assert.ok(new FabriqueMoteurJeu() instanceof FabriqueMoteurCourse);
   assert.ok(new BotSimple() instanceof StrategieBot);
   assert.ok(new DepotMemoire() instanceof DepotParties);
 });
@@ -34,7 +34,7 @@ test('le moteur temporaire : une course neuve attend une action du 1er joueur', 
     { idJoueur: 'j2', idPersonnage: 'lievre' },
     { idJoueur: 'j3', idPersonnage: 'magicien' },
   ];
-  const moteur = new FabriqueMoteurSimulation().creerCourse({ numero: 1, nombreCourses: 3, pions, choix });
+  const moteur = new FabriqueMoteurJeu().creerCourse({ numero: 1, nombreCourses: 3, pions, choix });
   const attente = moteur.attente();
   assert.equal(attente.genre, 'action');
   assert.equal(attente.idPion, moteur.etat().idActif);

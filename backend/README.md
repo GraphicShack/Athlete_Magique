@@ -56,7 +56,7 @@ src/
   services/salons/           Salon, joueurs, départs, EnregistreurParties (persistance par course)
   services/partie/           Partie de 3 courses, sélection, Classement, ServiceChampionnat, phases
   contrats/                  interfaces pour brancher le travail des autres
-  adaptateurs/               DepotMySQL (production), DepotMemoire / BotSimple / MoteurCourseSimulation (tests)
+  adaptateurs/               MoteurCourseJeu (game-engine), DepotMySQL (production), DepotMemoire / BotSimple (tests)
 test/
 ```
 
@@ -70,7 +70,7 @@ Une demande passe par : socket → contrôleur → Salon → Partie → phase �
 | Observateur | `ObservateurSalon`, `DiffuseurSocket`, `EnregistreurParties` |
 | Stratégie | `StrategieBot` (`BotTactique`, `BotSimple`) |
 | Fabrique | `FabriqueMoteurCourse` |
-| Adaptateur | `MoteurCourseSimulation`, `DepotMySQL` (`DepotParties`) |
+| Adaptateur | `MoteurCourseJeu` (`MoteurCourse`), `DepotMySQL` (`DepotParties`) |
 | Façade | `Salon` |
 | Contrôleur (GRASP) | `ControleurSalon`, `ControleurPartie`, `ControleurAuth` |
 | Injection de dépendances | `creerApplication` (les tests donnent une fausse horloge ou des dépôts en mémoire) |
@@ -93,4 +93,4 @@ Une demande passe par : socket → contrôleur → Salon → Partie → phase �
 
 ## Temporaire
 
-`adaptateurs/MoteurCourseSimulation.js` + `moteurTemporaire/` restent en attente du branchement final de `game-engine/`. `BotSimple.js` et `DepotMemoire.js` servent aux tests unitaires et au mode sans MySQL (`DB_ENABLED=false`).
+`adaptateurs/MoteurCourseJeu.js` branche `game-engine/` (`MoteurJeu`) sur le contrat `MoteurCourse` : chaque pion est donné au moteur comme un joueur, pis son vrai propriétaire est remis dans `idJoueur`. `BotSimple.js` et `DepotMemoire.js` servent aux tests unitaires et au mode sans MySQL (`DB_ENABLED=false`).

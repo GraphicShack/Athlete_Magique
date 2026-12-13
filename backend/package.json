@@ -18,6 +18,7 @@
     "db:setup": "node src/database/initialiserBd.js --avec-migrations"
   },
   "dependencies": {
+    "@athlete-magique/game-engine": "file:../game-engine",
     "bcryptjs": "^2.4.3",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",

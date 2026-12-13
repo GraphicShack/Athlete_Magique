@@ -2,7 +2,7 @@
 
 import { RegistreSalons } from '../../src/services/salons/RegistreSalons.js';
 import { ObservateurSalon } from '../../src/services/salons/ObservateurSalon.js';
-import { FabriqueMoteurSimulation } from '../../src/adaptateurs/MoteurCourseSimulation.js';
+import { FabriqueMoteurJeu } from '../../src/adaptateurs/MoteurCourseJeu.js';
 import { BotSimple } from '../../src/adaptateurs/BotSimple.js';
 import { HorlogeManuelle } from './HorlogeManuelle.js';
 
@@ -48,7 +48,7 @@ export class Espion extends ObservateurSalon {
   }
 }
 
-export function preparerSalon({ pseudoHote = 'Alec', strategieBot = new BotSimple(), fabriqueMoteur = new FabriqueMoteurSimulation() } = {}) {
+export function preparerSalon({ pseudoHote = 'Alec', strategieBot = new BotSimple(), fabriqueMoteur = new FabriqueMoteurJeu() } = {}) {
   const horloge = new HorlogeManuelle();
   const espion = new Espion();
   const registre = new RegistreSalons({

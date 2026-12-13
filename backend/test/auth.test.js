@@ -296,7 +296,7 @@ test('PhaseCourse : 2 arrivées + 1 éliminé par B.O.U.C.H.E. conserve les poin
         idActif: 'j1',
         course: { numero: this.#numero, nombreCourses: 3 },
         rochers: [6, 14, 22],
-        // Volontairement sans propriété `arrivees` comme MoteurCourseSimulation
+        // Volontairement sans propriété `arrivees` comme MoteurCourseJeu
         joueurs: [
           { id: 'j1', numero: 1, idPersonnage: 'lievre', position: 31, etat: null, place: 1, pointsCourse: 3, etoiles: 1 },
           { id: 'j2', numero: 2, idPersonnage: 'magicien', position: 31, etat: null, place: 2, pointsCourse: 1, etoiles: 0 },

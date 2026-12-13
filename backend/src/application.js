@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import express from 'express';
 import { Server } from 'socket.io';
 
-import { FabriqueMoteurSimulation } from './adaptateurs/MoteurCourseSimulation.js';
+import { FabriqueMoteurJeu } from './adaptateurs/MoteurCourseJeu.js';
 import { DepotMemoire } from './adaptateurs/DepotMemoire.js';
 import { BotTactique } from './services/bots/BotTactique.js';
 import { ServiceAuthMemoire } from './services/auth/ServiceAuth.js';
@@ -23,7 +23,7 @@ import { creerMiddlewareCorsPersistance, creerRouteurPersistance } from './route
 
 export function creerApplication({
   config,
-  fabriqueMoteur = new FabriqueMoteurSimulation(), // personne 1 : remplacer par la fabrique de game-engine
+  fabriqueMoteur = new FabriqueMoteurJeu(), // personne 1 : game-engine
   strategieBot = new BotTactique(), // personne 4 : stratégie de bots couvrant les 10 personnages
   depot = new DepotMemoire(), // personne 4 : DepotMySQL en exécution locale
   serviceAuth = new ServiceAuthMemoire({
