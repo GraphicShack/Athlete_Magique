@@ -9,8 +9,8 @@ import { HorlogeManuelle } from './outils/HorlogeManuelle.js';
 
 function preparerPartie(t) {
   const membres = [
-    { id: 'j1', nom: 'Alec', hote: true, bot: false, deconnecte: false, type: 'compte', userId: 8 },
-    { id: 'j2', nom: 'Zoé', bot: false, deconnecte: false, guestSessionId: 'invite-zoe' },
+    { id: 'j1', nom: 'Alec', hote: true, bot: false, estAuto: false, deconnecte: false, type: 'compte', userId: 8 },
+    { id: 'j2', nom: 'Zoé', bot: false, estAuto: false, deconnecte: false, guestSessionId: 'invite-zoe' },
   ];
   const horloge = new HorlogeManuelle();
   const observateur = {
@@ -19,7 +19,7 @@ function preparerPartie(t) {
     retourAuSalon: t.mock.fn(),
   };
   const partie = new Partie({ membres, horloge, observateur, tirer: () => 0 });
-  return { partie, horloge, observateur };
+  return { partie, horloge, observateur, membres };
 }
 
 function faussePhase(t) {
@@ -173,4 +173,27 @@ test('retour au salon : la partie s’arrête et prévient son observateur', (t)
   partie.retourSalon();
   assert.equal(observateur.retourAuSalon.mock.callCount(), 1);
   assert.throws(() => partie.courseSuivante(), { code: 'PAS_MAINTENANT' });
+});
+
+test('les deux pions du bot sont automatiques, ceux du joueur connecté restent manuels', (t) => {
+  const { partie, membres } = preparerPartie(t);
+  Object.assign(membres[1], { bot: true, estAuto: true });
+
+  assert.equal(partie.estAuto('j1-1'), false);
+  assert.equal(partie.estAuto('j1-2'), false);
+  assert.equal(partie.estAuto('j2-1'), true);
+  assert.equal(partie.estAuto('j2-2'), true);
+});
+
+test('le contrôle des deux pions suit la déconnexion puis le retour du propriétaire', (t) => {
+  const { partie, membres } = preparerPartie(t);
+  const alec = membres[0];
+  Object.assign(alec, { deconnecte: true, estAuto: true });
+  assert.equal(partie.estAuto('j1-1'), true);
+  assert.equal(partie.estAuto('j1-2'), true);
+  assert.equal(partie.estAuto('j2-1'), false);
+
+  Object.assign(alec, { deconnecte: false, estAuto: false });
+  assert.equal(partie.estAuto('j1-1'), false);
+  assert.equal(partie.estAuto('j1-2'), false);
 });

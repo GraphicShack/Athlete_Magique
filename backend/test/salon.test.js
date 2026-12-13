@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { preparerSalon, simulerPartie } from './outils/preparer.js';
+import { preparerSalon, simulerPartie, lancerPartieSimulee } from './outils/preparer.js';
 
 test("le créateur est l'hôte ; le salon commence en attente avec 4 places", () => {
   const { salon } = preparerSalon({ pseudoHote: 'Alec' });
@@ -126,3 +126,87 @@ for (const identiteHote of [
     assert.equal('guestSessionId' in vue, false);
   });
 }
+
+for (const [vitesse, delai] of [['lente', 3500], ['normale', 2000], ['rapide', 1000]]) {
+  test(`le salon fournit à la partie une pause de ${delai} ms en vitesse ${vitesse}`, (t) => {
+    const { salon } = preparerSalon();
+    salon.changerVitesse(vitesse);
+    const partie = lancerPartieSimulee(t, salon);
+    assert.equal(partie.pauseBots(), delai);
+  });
+}
+
+test('un changement de vitesse atteint la partie déjà lancée', (t) => {
+  const { salon } = preparerSalon();
+  salon.changerVitesse('lente');
+  const partie = lancerPartieSimulee(t, salon);
+  assert.equal(partie.pauseBots(), 3500);
+
+  salon.changerVitesse('rapide');
+  assert.equal(partie.pauseBots(), 1000);
+});
+
+for (const [evenement, donnees] of [
+  ['selectionChangee', []],
+  ['courseChangee', []],
+  ['courseFinie', [{ numero: 2, ordreChoix: ['Zoé', 'Alec'] }]],
+  ['courseTermineeDetail', [{ numero: 2, journal: [{ acteur: 'j1', type: 'AVANCER' }] }]],
+]) {
+  test(`le salon relaie ${evenement} une seule fois avec les données de la partie`, (t) => {
+    const { salon } = preparerSalon();
+    const partie = lancerPartieSimulee(t, salon, evenement === 'selectionChangee' ? 'selection' : 'course');
+    const recevoir = t.mock.fn();
+    salon.abonner({ [evenement]: recevoir });
+
+    partie.observateur[evenement](...donnees);
+
+    assert.equal(recevoir.mock.callCount(), 1);
+    assert.equal(recevoir.mock.calls[0].arguments[0], salon);
+    assert.deepEqual(recevoir.mock.calls[0].arguments.slice(1), donnees);
+  });
+}
+
+test('un changement de statut avertit les observateurs du salon', (t) => {
+  const { salon } = preparerSalon();
+  const partie = lancerPartieSimulee(t, salon);
+  const salonChange = t.mock.fn();
+  salon.abonner({ salonChange });
+  partie.observateur.statutChange();
+
+  assert.equal(salonChange.mock.callCount(), 1);
+  assert.equal(salonChange.mock.calls[0].arguments[0], salon);
+});
+
+test('le résultat final est transmis avec le code du salon et les réglages de la partie', (t) => {
+  const { salon } = preparerSalon();
+  salon.changerVitesse('rapide');
+  salon.changerPlaces(2);
+  const partie = lancerPartieSimulee(t, salon, 'fin');
+  const partieTerminee = t.mock.fn();
+  salon.abonner({ partieTerminee });
+  const joueurs = [{ nom: 'Alec', total: 12, rang: 1 }, { nom: 'Bot 1', total: 7, rang: 2 }];
+
+  partie.observateur.resultatFinal({ joueurs });
+
+  assert.equal(partieTerminee.mock.callCount(), 1);
+  const [origine, resultat] = partieTerminee.mock.calls[0].arguments;
+  assert.equal(origine, salon);
+  assert.equal(resultat.code, salon.code);
+  assert.equal(resultat.placesMax, 2);
+  assert.equal(resultat.vitesseBots, 'rapide');
+  assert.deepEqual(resultat.joueurs, joueurs);
+  assert.ok(Number.isFinite(Date.parse(resultat.date)));
+});
+
+test('le retour au salon arrête la partie et annonce la salle d’attente', (t) => {
+  const { salon, espion } = preparerSalon();
+  const partie = lancerPartieSimulee(t, salon, 'fin');
+  assert.equal(salon.statut, 'fin');
+
+  partie.observateur.retourAuSalon();
+
+  assert.equal(partie.arreter.mock.callCount(), 1);
+  assert.equal(salon.statut, 'attente');
+  assert.equal(espion.de('salon').at(-1).statut, 'attente');
+  assert.equal(espion.de('abandon').length, 0);
+});

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PhaseSelection } from '../src/services/partie/phases/PhaseSelection.js';
 import { PhaseCourse } from '../src/services/partie/phases/PhaseCourse.js';
-import { PAUSES_BOTS, PAUSE_AVANT_COURSE } from '../src/services/regles/cadence.js';
+import { PAUSES_BOTS, PAUSE_AVANT_COURSE, PAUSE_FIN_COURSE } from '../src/services/regles/cadence.js';
 import { creerFaussePartie } from './outils/FaussePartie.js';
 
 function preparerSelection(t) {
@@ -95,4 +95,38 @@ test('le dernier choix déclenche la course après la pause prévue', (t) => {
 test('jouer une action de course pendant la sélection est refusé', (t) => {
   const { phase } = preparerSelection(t);
   assert.throws(() => phase.jouerAction('j3', 'AVANCER'), { code: 'PAS_MAINTENANT' });
+});
+
+test('la course reçoit les choix par pion et conserve le tirage complet pour le journal', (t) => {
+  const { partie, phase, personnages } = preparerSelection(t);
+  const choix = [
+    { idJoueur: 'j3', idPersonnage: personnages[4] },
+    { idJoueur: 'j2', idPersonnage: personnages[0] },
+    { idJoueur: 'j1', idPersonnage: personnages[2] },
+  ];
+  // Le moteur simulé annonce directement la fin, sans jouer de tour.
+  const creerCourse = t.mock.fn(() => ({
+    attente: () => ({ genre: 'fin' }),
+    etat: () => ({ joueurs: [] }),
+    resultats: () => [],
+  }));
+  partie.fabriqueMoteur = { creerCourse };
+
+  for (const { idJoueur, idPersonnage } of choix) {
+    phase.choisirPersonnage(idJoueur, idPersonnage);
+  }
+  phase.planifierSuite();
+  partie.horloge.avancer(PAUSE_AVANT_COURSE);
+  const [course] = partie.changerPhase.mock.calls[0].arguments;
+  course.entrer();
+
+  const [demande] = creerCourse.mock.calls[0].arguments;
+  assert.equal(demande.numero, 2);
+  assert.deepEqual(demande.choix, choix);
+
+  course.planifierSuite();
+  partie.horloge.avancer(PAUSE_FIN_COURSE);
+  const [detail] = partie.observateur.courseTermineeDetail.mock.calls[0].arguments;
+  assert.deepEqual(detail.drawnCharacters, personnages);
+  assert.deepEqual(detail.choix, choix);
 });

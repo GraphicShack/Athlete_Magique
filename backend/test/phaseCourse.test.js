@@ -129,18 +129,20 @@ test('le bot duelliste répond à la place du pion concerné', (t) => {
 for (const elimination of [true, false]) {
   const cas = elimination ? 'un seul arrivé et deux éliminés' : 'deux arrivés et un éliminé';
   test(`B.O.U.C.H.E. : ${cas} — fin par élimination = ${elimination}`, (t) => {
-    const { partie, phase, etat, moteur, horloge } = preparerCourse(t, 'fin');
+    const { partie, phase, etat, moteur, horloge, choix } = preparerCourse(t, 'fin');
     etat.joueurs[1].etat = elimination ? 'elimine' : null;
     etat.joueurs[2].etat = 'elimine';
-    moteur.resultats = () => [
-      { idPion: 'j1', place: 1 },
-      { idPion: 'j2', place: elimination ? null : 2 },
-      { idPion: 'j3', place: null },
-    ];
+    // Le classement retire les étoiles des pions éliminés et ajoute les points de la course.
+    moteur.resultats = () => choix.map(({ idJoueur, idPersonnage }, i) => ({
+      idPion: idJoueur, idPersonnage, place: [1, elimination ? null : 2, null][i], etoiles: [2, 1, 1][i],
+    }));
     const enregistrer = partie.classement.enregistrerCourse;
-    // Le classement fournit les points normalisés de la deuxième course.
-    enregistrer.mock.mockImplementation(() => ({
-      pions: moteur.resultats().map((p) => ({ ...p, pointsCourse: p.place === 1 ? 4 : p.place === 2 ? 2 : 0 })),
+    enregistrer.mock.mockImplementation((pions) => ({
+      pions: pions.map((pion) => ({
+        ...pion,
+        pointsCourse: pion.place === 1 ? 4 : pion.place === 2 ? 2 : 0,
+        etoiles: pion.etat === 'elimine' ? 0 : pion.etoiles,
+      })),
     }));
 
     phase.planifierSuite();
@@ -161,6 +163,16 @@ for (const elimination of [true, false]) {
     assert.deepEqual(detail.rockTiles, etat.rochers);
     assert.equal(detail.totalTurns, 8);
     assert.equal(partie.changerPhase.mock.callCount(), 1);
-    assert.ok(partie.changerPhase.mock.calls[0].arguments[0] instanceof PhaseFinCourse);
+    const [fin] = partie.changerPhase.mock.calls[0].arguments;
+    assert.ok(fin instanceof PhaseFinCourse);
+
+    fin.entrer();
+    const resultat = fin.resultatCourse();
+    assert.equal(resultat.numero, 2);
+    assert.deepEqual(resultat.joueurs.map((j) => [j.id, j.idPersonnage, j.place, j.pointsCourse, j.etoiles]), [
+      ['j1', 'lievre', 1, 4, 2],
+      ['j2', 'bouche', elimination ? null : 2, elimination ? 0 : 2, elimination ? 0 : 1],
+      ['j3', 'banana', null, 0, 0],
+    ]);
   });
 }

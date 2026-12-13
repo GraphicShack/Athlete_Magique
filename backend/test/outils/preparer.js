@@ -43,11 +43,18 @@ export function preparerSalon({ pseudoHote = 'Alec', identiteHote = {} } = {}) {
 
 // Le salon construit lui-même la partie. On simule son démarrage pour ne jouer aucun tour.
 export function simulerPartie(t, statut, { terminee = false } = {}) {
-  t.mock.method(Partie.prototype, 'demarrer', function () {
+  return t.mock.method(Partie.prototype, 'demarrer', function () {
     Object.defineProperty(this, 'statut', { value: statut });
     Object.defineProperty(this, 'estTerminee', { value: terminee });
     this.controleChange = t.mock.fn();
     this.arreter = t.mock.fn();
     this.observateur.statutChange();
   });
+}
+
+// Récupère la partie créée par le salon pour consulter ses réglages et simuler ses événements.
+export function lancerPartieSimulee(t, salon, statut = 'course') {
+  const demarrer = simulerPartie(t, statut);
+  salon.lancer();
+  return demarrer.mock.calls[0].this;
 }
