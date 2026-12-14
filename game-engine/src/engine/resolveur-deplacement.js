@@ -83,7 +83,9 @@ export class ResolveurDeplacement {
     // Les déplacements secondaires se terminent entièrement avant la reprise.
     for (const personnage of ordreDepuisActif(suite)) {
       if (suite.finie) break;
-      if (!enCourse(trouver(suite, personnage.id))) continue;
+      // Le premier arrivé termine les effets de son déplacement, dont le recul du Centaure.
+      const vientDArriver = personnage.id === id && arrivee === CASE_ARRIVEE;
+      if (!vientDArriver && !enCourse(trouver(suite, personnage.id))) continue;
       suite = this.pouvoirs.obtenir(personnage.idPersonnage)
         .apresDeplacement(suite, personnage, { id, depasses }, { deplacement: this });
     }

@@ -9,6 +9,13 @@ export function nombreDePersonnages(joueurs) {
   return joueurs.length === 2 ? 4 : joueurs.length;
 }
 
+export function validerIdentifiants(joueurs) {
+  const ids = joueurs.map((j) => j?.id);
+  exiger(ids.every((id) => typeof id === 'string' && id.length > 0) && new Set(ids).size === ids.length,
+    'Les identifiants des joueurs doivent être uniques.', 'JOUEURS_INVALIDES');
+  return ids;
+}
+
 export function duDernierAuPremier(joueurs, aleatoire = Math.random) {
   return melanger(joueurs, aleatoire).sort((a, b) => (a.points ?? 0) - (b.points ?? 0));
 }
@@ -29,9 +36,7 @@ export class Selection {
     exiger(Number.isInteger(numero) && numero >= 1 && numero <= NOMBRE_COURSES,
       'Numéro de course invalide.', 'COURSE_INVALIDE');
     const n = nombreDePersonnages(joueurs);
-    const ids = joueurs.map((j) => j.id);
-    exiger(ids.every((id) => typeof id === 'string' && id.length > 0) && new Set(ids).size === ids.length,
-      'Les identifiants des joueurs doivent être uniques.', 'JOUEURS_INVALIDES');
+    const ids = validerIdentifiants(joueurs);
     if (ordreJoueurs !== null) {
       exiger(Array.isArray(ordreJoueurs) && ordreJoueurs.length === joueurs.length &&
         new Set(ordreJoueurs).size === joueurs.length &&
