@@ -1,0 +1,10 @@
+{
+  "name": "athlete-magique",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:backend && npm run test:engine && npm run test:frontend",
+    "test:backend": "npm --prefix backend test",
+    "test:engine": "npm --prefix game-engine test",
+    "test:frontend": "npm --prefix frontend test"
+  }
+}
