@@ -2,6 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { Classement } from '../src/services/partie/Classement.js';
 import {
   BAREME_COURSES,
   calculerClassementGeneral,
@@ -10,7 +11,6 @@ import {
   determinerTransitionCourse,
   evaluerResultatsCourse,
 } from '../src/services/partie/ServiceChampionnat.js';
-import { Classement } from '../src/services/partie/Classement.js';
 
 test('barème officiel des 3 courses : (3/1, 4/2, 5/3) et règle B.O.U.C.H.E.', () => {
   assert.deepEqual(BAREME_COURSES[1], { premiere: 3, deuxieme: 1 });
@@ -83,26 +83,46 @@ test('transitions de championnat : ProchaineCourse (1, 2) -> PartieTerminee (3)'
   assert.equal(determinerTransitionCourse(3), 'PartieTerminee');
 });
 
-test('ServiceChampionnat reste cohérent avec le Classement d’origine du serveur', () => {
+test('à égalité de points et de victoires, les quatre membres gagnent ensemble', () => {
+  const scores = ['j1', 'j2', 'j3', 'j4'].map((idMembre) => ({
+    idMembre, totalPoints: 6, firstPlaceCount: 0,
+  }));
+  const classement = calculerClassementGeneral(scores);
+
+  assert.deepEqual(classement.map((j) => j.idMembre).sort(), ['j1', 'j2', 'j3', 'j4']);
+  for (const joueur of classement) {
+    assert.equal(joueur.finalRank, 1);
+    assert.equal(joueur.isWinner, true);
+  }
+});
+
+test('trois courses à deux joueurs : points, étoiles et victoires suivent le propriétaire des deux pions', () => {
   const classement = new Classement(['j1', 'j2']);
-  const pions = [
-    { idPion: 'j1', place: 1, pointsCourse: 3, etoiles: 2 },
-    { idPion: 'j2', place: 2, pointsCourse: 1, etoiles: 1 },
-  ];
-  classement.enregistrerCourse(pions, (id) => id);
+  const proprietaire = (id) => id.split('-')[0];
 
-  const evalCourse = evaluerResultatsCourse(1, pions, (id) => id);
-  const general = calculerClassementGeneral(
-    [...evalCourse.parMembre.values()].map((m) => ({
-      idMembre: m.idMembre,
-      totalPoints: m.pointsTotal,
-      firstPlaceCount: m.victoires,
-    }))
-  );
+  function enregistrer(numeroCourse, premier, deuxieme, etoiles) {
+    const resultats = ['j1-1', 'j2-1', 'j1-2', 'j2-2'].map((idPion) => ({
+      idPion,
+      place: idPion === premier ? 1 : idPion === deuxieme ? 2 : null,
+      etoiles: etoiles.includes(idPion) ? 1 : 0,
+    }));
+    classement.enregistrerCourse(resultats, proprietaire, { numeroCourse });
+  }
 
-  assert.equal(general[0].idMembre, 'j1');
-  assert.equal(general[0].totalPoints, classement.pointsDe('j1'));
-  assert.equal(general[0].finalRank, classement.rangDe('j1'));
-  assert.equal(general[1].totalPoints, classement.pointsDe('j2'));
-  assert.equal(general[1].finalRank, classement.rangDe('j2'));
+  function bilan(id) {
+    return [classement.pointsDe(id), classement.etoilesDe(id), classement.victoiresDe(id)];
+  }
+
+  enregistrer(1, 'j1-1', 'j2-1', ['j1-2', 'j2-1']);
+  assert.deepEqual(bilan('j1'), [4, 1, 1]);
+  assert.deepEqual(bilan('j2'), [2, 1, 0]);
+
+  enregistrer(2, 'j2-2', 'j1-2', ['j1-1', 'j2-2']);
+  assert.deepEqual(bilan('j1'), [7, 2, 1]);
+  assert.deepEqual(bilan('j2'), [7, 2, 1]);
+
+  enregistrer(3, 'j1-2', 'j2-1', ['j1-1', 'j2-2']);
+  assert.deepEqual(bilan('j1'), [13, 3, 2]);
+  assert.deepEqual(bilan('j2'), [11, 3, 1]);
+  assert.deepEqual(classement.ordreRang(), ['j1', 'j2']);
 });

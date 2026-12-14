@@ -30,15 +30,20 @@ test('à 2 joueurs : 2 pions par joueur, 4 couleurs différentes', () => {
   );
 });
 
-test('sélection : on tire 2 personnages de plus que le nombre de pions', () => {
-  const pions = creerPions(membres('A', 'B', 'C', 'D'));
-  const selection = Selection.preparer({
-    ordreMembres: ['j1', 'j2', 'j3', 'j4'],
-    pionsDe: (id) => pions.filter(({ idMembre }) => idMembre === id),
+for (const [nombre, attendus] of [[2, 6], [3, 5], [4, 6]]) {
+  test(`sélection à ${nombre} joueurs : ${attendus} personnages distincts pour les pions`, () => {
+    const joueurs = membres(...['Alec', 'Zoé', 'Max', 'Angie'].slice(0, nombre));
+    const pions = creerPions(joueurs);
+    const selection = Selection.preparer({
+      ordreMembres: joueurs.map(({ id }) => id),
+      pionsDe: (id) => pions.filter(({ idMembre }) => idMembre === id),
+      tirer: () => 0.5,
+    });
+
+    assert.equal(selection.personnagesTires.length, attendus);
+    assert.equal(new Set(selection.personnagesTires).size, attendus);
   });
-  assert.equal(selection.personnagesTires.length, 6);
-  assert.equal(new Set(selection.personnagesTires).size, 6);
-});
+}
 
 test("sélection à 2 joueurs : aller, puis retour dans l'ordre inverse", () => {
   const pions = creerPions(membres('Félix', 'Angie'));
@@ -109,4 +114,23 @@ test('classement : le moins de points choisit en premier', () => {
     (id) => id
   );
   assert.deepEqual(classement.ordrePoints(), ['j3', 'j2', 'j1']);
+});
+
+test('le tirage départage les ex æquo sans changer la priorité du dernier au classement', () => {
+  function ordreAvec(tirer) {
+    const classement = new Classement(['j1', 'j2', 'j3'], { tirer });
+    classement.enregistrerCourse([
+      { idPion: 'j1', place: 2, pointsCourse: 1, etoiles: 0 },
+      { idPion: 'j2', place: null, pointsCourse: 0, etoiles: 1 },
+      { idPion: 'j3', place: null, pointsCourse: 0, etoiles: 0 },
+    ], (id) => id);
+    return classement.ordrePoints();
+  }
+
+  const premier = ordreAvec(() => 0);
+  const second = ordreAvec(() => 0.99);
+  assert.equal(premier[0], 'j3');
+  assert.equal(second[0], 'j3');
+  assert.deepEqual(premier.slice(1).sort(), ['j1', 'j2']);
+  assert.deepEqual(second.slice(1), premier.slice(1).reverse());
 });
