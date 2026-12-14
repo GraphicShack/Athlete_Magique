@@ -8,6 +8,7 @@ Application web multijoueur (2 à 4 joueurs) en temps réel inspirée d'**Athlè
 
 ```text
 Athlete_Magique/
+├── package.json              # Commandes de tests unitaires
 ├── docker-compose.yml        # Environnement MySQL 8.0 + phpMyAdmin (optionnel) sur localhost
 ├── database/
 │   ├── schema/               # 01_schema.sql (8 tables cœur) + diagrammes PlantUML (.puml/.svg/.png)
@@ -15,7 +16,7 @@ Athlete_Magique/
 │   └── migrations/           # 5 scripts de migration incrémentaux (001 à 005)
 ├── backend/                  # Serveur Node.js + Express + Socket.IO + MySQL + Bots
 ├── frontend/                 # Interface React + Vite + styled-components
-└── game-engine/              # Emplacement réservé au moteur autonome (Personne 1)
+└── game-engine/              # Moteur de jeu et règles des courses
 ```
 
 - **Diagrammes de persistance (11 tables) :**
@@ -131,17 +132,47 @@ Implémenté dans `backend/src/services/bots/` (`BotTactique.js`, `selectionPers
 
 ---
 
-## Tests
+## Tests unitaires
 
-Les tests unitaires du backend fonctionnent sans serveur MySQL ni connexion réseau après installation des dépendances.
+Lancez les trois suites depuis la racine du dépôt. Elles ont été vérifiées avec Node.js 24 et npm 11.
+Les tests utilisent des données locales ou simulées. Vous pouvez laisser Docker,
+MySQL et le serveur de jeu arrêtés.
+
+### Première installation
+
+Installez les dépendances du backend et du frontend après le clonage ou après
+une modification de leurs fichiers `package-lock.json`.
 
 ```bash
-cd backend
-npm ci
+npm --prefix backend ci
+npm --prefix frontend ci
+```
+
+La racine et le moteur de jeu ne nécessitent aucune installation supplémentaire.
+
+### Exécution
+
+```bash
 npm test
 ```
 
-Pour mesurer la couverture de tous les fichiers JavaScript de `backend/src`, depuis `backend/` :
+La commande exécute le backend, puis le moteur de jeu, puis le frontend.
+Elle s’arrête à la première suite en échec et renvoie un code de sortie non nul.
+
+Pour exécuter une seule suite depuis la racine, utilisez la commande correspondante.
+
+| Module | Commande |
+| --- | --- |
+| Backend | `npm run test:backend` |
+| Moteur de jeu | `npm run test:engine` |
+| Frontend | `npm run test:frontend` |
+
+Vous pouvez aussi lancer `npm test` dans le dossier du module concerné.
+
+### Couverture du backend (facultatif)
+
+Depuis le dossier `backend/`, mesurez la couverture des fichiers JavaScript de `src/`
+avec la commande suivante.
 
 ```bash
 npx c8@10 --all --include="src/**/*.js" node --test "test/*.test.js"
