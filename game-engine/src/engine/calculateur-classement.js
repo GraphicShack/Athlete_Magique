@@ -1,4 +1,5 @@
 import { NOMBRE_COURSES } from '../rules/constantes.js';
+import { exiger } from '../utils/erreurs.js';
 import { Joueur } from '../models/joueur.js';
 import { duDernierAuPremier } from '../models/selection.js';
 
@@ -33,18 +34,16 @@ export class CalculateurClassement {
   }
 
   classementFinal(partie) {
-    if (!partie.finie || partie.course.numero !== NOMBRE_COURSES) {
-      throw new Error('Le classement final est disponible uniquement après la troisième course.');
-    }
+    exiger(partie.finie && partie.course.numero === NOMBRE_COURSES,
+      'Le classement final est disponible uniquement après la troisième course.', 'CLASSEMENT_INDISPONIBLE');
     const joueurs = this.ajouterRangs(this.regrouperJoueurs(partie));
     const gagnants = joueurs.filter((j) => j.rang === 1).map((j) => j.id);
     return { joueurs, gagnants, exAequo: gagnants.length > 1 };
   }
 
   joueursPourCourseSuivante(partie) {
-    if (!partie.finie || partie.course.numero >= NOMBRE_COURSES) {
-      throw new Error('Aucune course suivante disponible.');
-    }
+    exiger(partie.finie && partie.course.numero < NOMBRE_COURSES,
+      'Aucune course suivante disponible.', 'COURSE_SUIVANTE_INDISPONIBLE');
     return this.regrouperJoueurs(partie).map((j) => ({
       id: j.id, numero: j.numero, nom: j.nom, bot: j.bot,
       points: j.points, victoires: j.victoires,
