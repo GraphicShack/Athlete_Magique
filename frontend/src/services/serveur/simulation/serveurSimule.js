@@ -1,12 +1,12 @@
 ﻿// Responsabilité : simuler le transport et les autres joueurs; le moteur décide des règles.
 
-import { SALON_DEPART, repondreSalon, remplirDeBots, joueursDuSalon } from './salonSimule.aSupprimer.js';
+import { SALON_DEPART, repondreSalon, remplirDeBots, joueursDuSalon } from './salonSimule.js';
 import { moteur } from './moteur.js';
-import { persoLibre } from './selectionSimulee.aSupprimer.js';
-import { choisirAction } from './jeu/bot.aSupprimer.js';
-import { courseDemandee, partieDEssai, rapide } from './essais.aSupprimer.js';
-import { repondreScores } from './scoresSimules.aSupprimer.js';
-import { resultatCourse } from './finsSimulees.aSupprimer.js';
+import { persoLibre } from './selectionSimulee.js';
+import { choisirAction } from './jeu/bot.js';
+import { courseDemandee, partieDEssai, rapide } from './essais.js';
+import { repondreScores } from './scoresSimules.js';
+import { resultatCourse } from './finsSimulees.js';
 import { proprietaire } from '@/utils/course/joueurs.js';
 
 const DELAI = 200;

@@ -3,7 +3,7 @@
 const charger =
   import.meta.env.MODE === 'enligne'
     ? () => import('./serveurEnLigne.js')
-    : () => import('./simulation/serveurSimule.aSupprimer.js');
+    : () => import('./simulation/serveurSimule.js');
 
 const serveur = charger();
 

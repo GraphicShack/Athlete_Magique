@@ -1,6 +1,6 @@
 // Responsabilité : ce que le faux serveur répond pour le tableau d'honneur.
 
-import SCORES_EXEMPLE from '@/data/exemples/scoresExemple.aSupprimer.js';
+import SCORES_EXEMPLE from '@/data/exemples/scoresExemple.js';
 
 // Ajoute le rang : 1 + le nb de scores meilleurs (deux scores égaux ont donc le même rang).
 const classer = (scores) =>

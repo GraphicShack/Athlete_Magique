@@ -1,9 +1,9 @@
 // Responsabilité : produire des scénarios d'essai avec l'API publique du moteur.
 
 import { NOMBRE_COURSES, PERSONNAGES } from '@athlete-magique/game-engine';
-import PARTIE_EXEMPLE from '@/data/exemples/partieExemple.aSupprimer.js';
+import PARTIE_EXEMPLE from '@/data/exemples/partieExemple.js';
 import { moteur } from './moteur.js';
-import { choisirAction } from './jeu/bot.aSupprimer.js';
+import { choisirAction } from './jeu/bot.js';
 
 // /course?personnage=scientifique : mon premier pion utilise ce personnage.
 // /course?attente (ou ?attente=bot) : un autre joueur commence.
