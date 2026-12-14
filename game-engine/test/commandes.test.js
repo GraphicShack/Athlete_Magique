@@ -80,3 +80,54 @@ test('une commande permise reçoit la cible choisie et son résultat est conserv
   assert.equal(suite.tour.etape, 'lancer');
   assert.deepEqual(suite.tour.actions, [{ type: 'LANCER' }]);
 });
+
+for (const [type, methode] of [
+  ['COMMENCER', 'commencer'],
+  ['PASSER_POUVOIR', 'passerPouvoir'],
+  ['LANCER', 'lancer'],
+  ['RELANCER', 'lancer'],
+  ['GARDER', 'garder'],
+  ['AVANCER', 'avancer'],
+  ['FINIR_TOUR', 'finirTour'],
+]) {
+  test(`${type} appelle une seule fois la méthode ${methode} du gestionnaire de tour`, (t) => {
+    const commande = new RegistreCommandes().obtenir(type);
+    const partie = { idActif: 'a' };
+    const suite = { idActif: 'b' };
+    const traiter = t.mock.fn(() => suite);
+    const aleatoire = () => 0.5;
+    const contexte = { gestionnaireTour: { [methode]: traiter }, aleatoire };
+
+    const resultat = commande.executer(partie, undefined, contexte);
+
+    assert.equal(resultat, suite);
+    assert.equal(traiter.mock.callCount(), 1);
+    const attendus = methode === 'lancer' ? [partie, aleatoire] : [partie];
+    assert.deepEqual(traiter.mock.calls[0].arguments, attendus);
+  });
+}
+
+for (const [type, personnage, methode, cible] of [
+  ['HYPNOTISER', 'hypnotiste', 'hypnotiser', 'b'],
+  ['RASSEMBLER', 'partyanimal', 'rassembler'],
+  ['DOUBLER', 'scientifique', 'doubler'],
+  ['ECHANGER', 'flipflop', 'echanger', 'c'],
+]) {
+  test(`${type} utilise le pouvoir de ${personnage} avec les bons arguments`, (t) => {
+    const commande = new RegistreCommandes().obtenir(type);
+    const partie = { idActif: 'a' };
+    const suite = { bouges: [] };
+    const traiter = t.mock.fn(() => suite);
+    const obtenir = t.mock.fn(() => ({ [methode]: traiter }));
+    const contexte = { pouvoirs: { obtenir } };
+
+    const resultat = commande.executer(partie, cible, contexte);
+
+    assert.equal(resultat, suite);
+    assert.equal(obtenir.mock.callCount(), 1);
+    assert.deepEqual(obtenir.mock.calls[0].arguments, [personnage]);
+    assert.equal(traiter.mock.callCount(), 1);
+    const attendus = cible ? [partie, cible, contexte] : [partie, contexte];
+    assert.deepEqual(traiter.mock.calls[0].arguments, attendus);
+  });
+}

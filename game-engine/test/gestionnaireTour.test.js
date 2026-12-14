@@ -113,3 +113,46 @@ test('le nouveau tour efface le dé, les actions et les effets temporaires', () 
 
   assert.deepEqual(tour, { ...partieTour('debut').tour, numero: 5 });
 });
+
+function lievreEnTete() {
+  const partie = partieTour('debut', 'lievre');
+  partie.joueurs[0].position = 9;
+  return partie;
+}
+
+test('le Lièvre seul en tête passe directement à la fin du tour sans lancer le dé', () => {
+  const g = gestionnaire();
+  const debut = g.completer(lievreEnTete());
+
+  const suite = g.jouerAction(debut, 'COMMENCER', undefined, { aleatoire: sequence() });
+
+  assert.equal(suite.tour.etape, 'fin');
+  assert.deepEqual(suite.tour.actions, [{ type: 'FINIR_TOUR' }]);
+  assert.deepEqual(suite.tour.de, { valeur: null, lancers: 0 });
+  assert.equal(suite.joueurs[0].position, 9);
+});
+
+test('le saut de tour du Lièvre est inscrit une seule fois avec sa cause', () => {
+  const suite = gestionnaire().commencer(lievreEnTete());
+
+  assert.deepEqual(suite.journal.map((e) => e.type), ['TOUR_DEBUT', 'SAUTE']);
+  assert.equal(suite.journal[1].acteur, 'a');
+  assert.deepEqual(suite.journal[1].cause, { genre: 'pouvoir', id: 'lievre' });
+});
+
+test('le Lièvre tombé et seul en tête se relève sans subir une deuxième pénalité', () => {
+  const partie = lievreEnTete();
+  partie.joueurs[0].etat = 'tombe';
+  const g = gestionnaire();
+
+  const suite = g.commencer(partie);
+
+  assert.equal(suite.tour.etape, 'fin');
+  assert.equal(suite.joueurs[0].etat, null);
+  assert.deepEqual(suite.journal.map((e) => e.type), ['TOUR_DEBUT', 'RELEVE']);
+
+  const prochain = lievreEnTete();
+  prochain.joueurs[0] = suite.joueurs[0];
+  prochain.joueurs[1].position = 11;
+  assert.equal(g.commencer(prochain).tour.etape, 'lancer');
+});
