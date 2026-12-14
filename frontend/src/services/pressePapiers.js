@@ -1,5 +1,14 @@
 // Responsabilité : copie un texte dans le presse-papiers du navigateur.
 
-export function copierTexte(texte) {
-  return navigator.clipboard.writeText(texte);
+// si clipboard est absent (en http) ou refusé, on copie avec un champ temporaire
+export async function copierTexte(texte) {
+  try {
+    await navigator.clipboard.writeText(texte);
+  } catch {
+    const champ = document.body.appendChild(document.createElement('textarea'));
+    champ.value = texte;
+    champ.select();
+    document.execCommand('copy');
+    champ.remove();
+  }
 }
