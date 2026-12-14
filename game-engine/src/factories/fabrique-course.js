@@ -1,5 +1,5 @@
 import { CASES_ETOILE, NOMBRE_COURSES } from '../rules/constantes.js';
-import { duDernierAuPremier, nombreDePersonnages } from '../models/selection.js';
+import { duDernierAuPremier, nombreDePersonnages, validerIdentifiants } from '../models/selection.js';
 import { Tour } from '../models/tour.js';
 import { melanger } from '../utils/aleatoire.js';
 import { exiger } from '../utils/erreurs.js';
@@ -37,6 +37,7 @@ export class FabriqueCourse {
     exiger(Number.isInteger(numero) && numero >= 1 && numero <= NOMBRE_COURSES,
       'Numéro de course invalide.', 'COURSE_INVALIDE');
     const nombre = nombreDePersonnages(joueurs);
+    validerIdentifiants(joueurs);
     exiger(Array.isArray(choix) && choix.length === nombre &&
       new Set(choix.map((c) => c.idPersonnage)).size === nombre &&
       choix.every((c) => personnageValide(c.idPersonnage)),
