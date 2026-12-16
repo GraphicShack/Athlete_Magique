@@ -1,4 +1,3 @@
-/** Valeurs du règlement du TP INF1011, octobre 2026. */
 export const NOMBRE_CASES = 30;
 export const CASE_ARRIVEE = 31;
 export const CASES_ETOILE = Object.freeze([10, 20]);
